@@ -26,7 +26,7 @@ export function CrewPage() {
   }, [scope, searchTerm, state.crews]);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack page-stack--crew">
       <section className="crew-hero">
         <div>
           <span className="eyebrow"><Users size={15} /> 함께 만드는 경험</span>

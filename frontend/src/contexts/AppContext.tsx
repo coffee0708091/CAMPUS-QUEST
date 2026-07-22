@@ -47,7 +47,7 @@ const ONBOARDING_KEY = 'cq-onboarding-completed-v1';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useLocalStorage<AppState>(STORAGE_KEY, defaultState);
-  const [currentPage, setCurrentPage] = useState<PageId>('achievements');
+  const [currentPage, setCurrentPage] = useState<PageId>('home');
   const [searchTerm, setSearchTerm] = useState('');
   const [isExperienceModalOpen, setExperienceModalOpen] = useState(false);
   const [isOnboardingOpen, setOnboardingOpenState] = useState(() => {
@@ -171,7 +171,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     setState(defaultState);
     window.localStorage.removeItem(ONBOARDING_KEY);
     setOnboardingOpenState(true);
-    setCurrentPage('achievements');
+    setCurrentPage('home');
   };
 
   const value: AppContextValue = {

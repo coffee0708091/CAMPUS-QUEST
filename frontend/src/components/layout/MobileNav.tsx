@@ -18,7 +18,7 @@ export function MobileNav() {
       {items.map(({ id, label, icon: Icon }) => (
         <button
           key={id}
-          className={currentPage === id ? 'is-active' : ''}
+          className={currentPage === id || (id === 'achievements' && currentPage === 'ranking') ? 'is-active' : ''}
           onClick={() => setCurrentPage(id)}
         >
           <Icon size={20} />

@@ -7,6 +7,7 @@ import { ArchivePage } from './pages/ArchivePage';
 import { CrewPage } from './pages/CrewPage';
 import { GuidePage } from './pages/GuidePage';
 import { HomePage } from './pages/HomePage';
+import { RankingPage } from './pages/RankingPage';
 import { SettingsPage } from './pages/SettingsPage';
 
 /**
@@ -27,6 +28,7 @@ export default function App() {
     archive: <ArchivePage />,
     crew: <CrewPage />,
     achievements: <AchievementsPage />,
+    ranking: <RankingPage />,
     guide: <GuidePage />,
     settings: <SettingsPage />,
   }[currentPage];

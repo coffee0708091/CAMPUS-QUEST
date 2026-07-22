@@ -47,7 +47,7 @@ export function ArchivePage() {
   }, [filter, searchTerm, state.experiences]);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack page-stack--archive">
       <section className="archive-toolbar">
         <div className="filter-tabs filter-tabs--plain">
           {archiveFilters.map((item) => (

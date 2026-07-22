@@ -8,6 +8,7 @@ export type PageId =
   | 'archive'
   | 'crew'
   | 'achievements'
+  | 'ranking'
   | 'guide'
   | 'settings';
 

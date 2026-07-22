@@ -30,7 +30,7 @@ export function SettingsPage() {
   };
 
   return (
-    <div className="settings-layout">
+    <div className="settings-layout settings-layout--home-aligned">
       <section className="settings-profile-card">
         <div className="avatar avatar--xl">{profile.nickname.slice(0, 1)}</div>
         <h2>{profile.nickname}</h2>

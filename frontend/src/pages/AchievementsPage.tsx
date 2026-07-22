@@ -9,7 +9,7 @@ import { useApp } from '../contexts/AppContext';
 const filters = ['전체', 'PLAY', 'STUDY', 'CREW', 'PROJECT', 'CAREER'] as const;
 
 export function AchievementsPage() {
-  const { state, achievements, tier, searchTerm } = useApp();
+  const { state, achievements, tier, searchTerm, setCurrentPage } = useApp();
   const [filter, setFilter] = useState<(typeof filters)[number]>('전체');
 
   const featured = state.experiences.find((card) => card.title === '세종 탐험가') ?? state.experiences[0];
@@ -38,7 +38,15 @@ export function AchievementsPage() {
   }, [achievements, filter, searchTerm]);
 
   return (
-    <div className="page-stack">
+    <div className="page-stack page-stack--achievements">
+      <nav className="cq-ranking__primary-tabs" aria-label="업적 메뉴">
+        <button type="button" className="is-active" aria-current="page">
+          업적 보관소
+        </button>
+        <button type="button" onClick={() => setCurrentPage('ranking')}>
+          랭킹
+        </button>
+      </nav>
       <div className="filter-tabs" role="tablist" aria-label="업적 분류">
         {filters.map((item) => (
           <button
