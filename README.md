@@ -6,8 +6,10 @@
 
 ```text
 cq-achievement-platform/
-├─ backend/                 # 향후 API 서버가 들어갈 자리(현재는 문서만 포함)
+├─ backend/                 # 백엔드 진입 안내와 초기 API 초안
 ├─ frontend/                # React + TypeScript + Vite 프론트엔드
+├─ supabase/                # DB·RLS·Storage 정책·Edge Function
+├─ docs/backend-mvp-design.md # 백엔드 설계와 실제 계약
 └─ docs/reference-ui.png    # 제공된 디자인 참고 이미지
 ```
 
@@ -41,7 +43,19 @@ npm run build
 
 `frontend/src/services/api.ts`에 API 교체 지점을 모아 두었습니다. 현재는 모든 데이터가 프론트엔드 상태와 localStorage에서 동작합니다.
 
+백엔드 MVP는 Supabase Auth, PostgreSQL, Storage, Edge Function으로 구현되어 있습니다. 아직 현재 Vite 프론트엔드와 연결되지는 않았습니다.
+
+```bash
+supabase start
+supabase db reset
+supabase functions serve organize-experience \
+  --env-file supabase/functions/.env.local
+```
+
+환경변수 예시는 `supabase/functions/.env.example`, 세부 계약과 배포 절차는 `docs/backend-mvp-design.md`에서 확인할 수 있습니다.
+
 ## 추가 문서
 
 - `docs/open-questions.md`: 서비스 정책 확정이 필요한 항목
 - `docs/design-notes.md`: 디자인 수정 위치와 이미지 필드 안내
+- `docs/backend-mvp-design.md`: Supabase 백엔드 MVP 설계와 운영 경계
