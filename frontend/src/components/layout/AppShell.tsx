@@ -28,7 +28,15 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   };
 
-  const usesImmersiveHeader = ['home', 'ranking', 'guide'].includes(currentPage);
+  const usesImmersiveHeader = [
+    'home',
+    'archive',
+    'crew',
+    'achievements',
+    'ranking',
+    'guide',
+    'settings',
+  ].includes(currentPage);
 
   return (
     <div

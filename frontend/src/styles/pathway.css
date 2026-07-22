@@ -565,3 +565,72 @@
 @media (prefers-reduced-motion: reduce) {
   .pathway-tabs button { transition: none; }
 }
+
+/* Figma pathway alignment: crisp blue navigation with warm Campus Quest surfaces. */
+.pathway-page { color: #28272a; }
+
+.pathway-page__header {
+  min-height: 74px;
+  margin-bottom: 14px;
+  border-bottom-color: #e6ddd3;
+}
+
+.pathway-page__icon {
+  color: #3e6db5;
+  background: #edf4fc;
+  box-shadow: none;
+}
+
+.pathway-page__header span:not(.pathway-page__icon),
+.pathway-kicker { color: #3e6db5; }
+
+.pathway-tabs {
+  border-color: #e6ddd3;
+  background: #f7efe6;
+}
+
+.pathway-tabs button:hover,
+.pathway-tabs button.is-active { color: #3e6db5; }
+
+.pathway-tabs button.is-active {
+  background: #fffcf8;
+  box-shadow: 0 4px 12px rgba(64, 51, 38, 0.08);
+}
+
+.pathway-tabs button:focus-visible,
+.pathway-filters select:focus-visible,
+.pathway-outline-action:focus-visible,
+.pathway-empty--button:focus-visible { outline-color: rgba(62, 109, 181, 0.28); }
+
+.pathway-panel__heading {
+  border: 1px solid #e6ddd3;
+  background: linear-gradient(110deg, #edf4fc, #fffcf8 58%, #fff0e7);
+}
+
+.pathway-surface,
+.pathway-goal-summary {
+  border-color: #e6ddd3;
+  background-color: #fffcf8;
+  box-shadow: 0 10px 28px -4px rgba(64, 51, 38, 0.08), 0 2px 8px rgba(64, 51, 38, 0.04);
+}
+
+.pathway-section-heading > div > span {
+  color: #3e6db5;
+  background: #edf4fc;
+}
+
+.pathway-goal-summary {
+  border-color: #d9e3f2;
+  background: radial-gradient(circle at 82% 18%, rgba(233, 106, 50, 0.14), transparent 12rem), linear-gradient(135deg, #edf4fc, #fffcf8 66%);
+}
+
+.pathway-progress-ring { background: conic-gradient(#3e6db5 var(--pathway-progress), #e8edf4 0); }
+.pathway-progress-ring::before { background: #fffcf8; }
+.pathway-progress-ring strong { color: #3e6db5; }
+.pathway-skill-card__tip { color: #3e6db5; background: #edf4fc; }
+.pathway-skill-card__tip strong { color: #315d9f; }
+.pathway-outline-action { border-color: #d9e3f2; color: #3e6db5; background: #f5f9fe; }
+.pathway-section-heading--large > div > span { color: #fff; background: #3e6db5; }
+.pathway-intelligence__summary li svg { background: #3e6db5; }
+.pathway-timeline__meta > span,
+.pathway-timeline article > small { color: #3e6db5; }

@@ -13,7 +13,7 @@
 
 @media (max-width: 980px) {
   .app-main--immersive .page-content {
-    padding-top: 18px;
+    padding-top: 88px;
   }
 
   .app-frame.is-home .app-main--immersive .page-content {
@@ -22,5 +22,9 @@
 
   .app-main:not(.app-main--immersive) .top-header__actions {
     margin-top: 0;
+  }
+
+  .app-frame .floating-tools.floating-tools--bottom {
+    bottom: 92px;
   }
 }
