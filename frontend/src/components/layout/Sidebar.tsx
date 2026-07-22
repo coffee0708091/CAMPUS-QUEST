@@ -6,6 +6,7 @@ import {
   Settings,
   Trophy,
   Users,
+  ChevronLeft,
 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
 import type { PageId } from '../../types';
@@ -24,22 +25,26 @@ const navItems: Array<{
   { id: 'settings', label: '설정', icon: Settings },
 ];
 
-export function Sidebar() {
+export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { state, currentPage, setCurrentPage, achievements } = useApp();
   const joinedCrew = state.crews.find((crew) => crew.joined);
   const unlocked = achievements.filter((badge) => badge.unlocked).length;
 
   return (
-    <aside className="sidebar">
+    <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`}>
+      <button className="sidebar-toggle" onClick={onToggle} aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}>
+        <ChevronLeft size={20} />
+      </button>
       <button
         className="brand"
         onClick={() => setCurrentPage('home')}
         aria-label="홈으로 이동"
       >
-        CQ
+        <span className="brand-mark">C<span>•</span>Q</span>
+        <span className="brand-name">Campus<br />Quest</span>
       </button>
 
-      <section className="profile-compact">
+      <section className="profile-compact sidebar-expanded-only">
         <div className="avatar avatar--lg" aria-hidden="true">
           {state.profile.nickname.slice(0, 1)}
         </div>
@@ -116,8 +121,9 @@ export function Sidebar() {
       </section>
 
       <button className="profile-link" onClick={() => setCurrentPage('settings')}>
-        <span>프로필</span>
-        <ChevronRight size={17} />
+        <div className="avatar avatar--profile">{state.profile.nickname.slice(0, 1)}</div>
+        <span><strong>{state.profile.nickname}</strong><small>{state.profile.major} · {state.profile.grade}</small></span>
+        <ChevronRight className="sidebar-expanded-only" size={17} />
       </button>
     </aside>
   );
