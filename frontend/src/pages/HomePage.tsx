@@ -13,17 +13,24 @@ import { useMemo, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
 
 const activities = [
-  { category: '집중 학습', title: '도서로 깊이 공부', copy: '짧은 시간이라도 몰입의 힘을 길러요.', time: '25분', art: '📖', tone: 'blue' },
-  { category: '언어 학습', title: '영어 듣기 훈련', copy: '짧은 뉴스로 실력을 키워보세요.', time: '20분', art: '🎧', tone: 'blue' },
-  { category: '활동 · 습관', title: '감사 일기 쓰기', copy: '오늘의 고마웠던 순간을 기록해보세요.', time: '10분', art: '🪴', tone: 'orange' },
-  { category: '휴식 & 회복', title: '스트레칭 루틴', copy: '가볍게 몸을 풀고 에너지를 충전해요.', time: '15분', art: '🧘', tone: 'orange' },
+  { category: 'STUDY · 학술', title: '대학생 연합 학술제', copy: '전공 발표와 다양한 연구 프로젝트를 한자리에서 만나보세요.', time: '하루', art: '\u{1F393}', tone: 'blue' },
+  { category: 'STUDY · 진로', title: '캠퍼스 진로 박람회', copy: '현직자 강연과 직무 상담으로 진로의 방향을 구체화해보세요.', time: '3시간', art: '\u{1F4BC}', tone: 'blue' },
+  { category: 'PLAY · CAMPUS', title: '대학교 축제', copy: '공연과 부스, 새로운 사람들로 가득한 캠퍼스를 즐겨보세요.', time: '하루', art: '\u{1F3AA}', tone: 'orange' },
+  { category: 'PLAY · LOCAL', title: '지역 문화 축제', copy: '지역의 문화와 먹거리, 공연을 친구들과 함께 경험해보세요.', time: '반나절', art: '\u{1F386}', tone: 'orange' },
 ];
 
-const presets = [
-  { category: '집중 모드', title: '깊게 집중하기', copy: '방해 없이 몰입할 수 있는 환경', time: '50분', art: '📚', tone: 'blue' },
-  { category: '성장 모드', title: '꾸준히 성장하기', copy: '작은 목표를 쌓아 큰 변화를', time: '40분', art: '🌳', tone: 'green' },
-  { category: '밸런스 모드', title: '학습과 휴식 균형', copy: '공부와 휴식의 조화를 찾아요', time: '60분', art: '🌇', tone: 'orange' },
-  { category: '회복 모드', title: '마음 재충전하기', copy: '편안한 시간으로 나를 돌봐요', time: '30분', art: '🛋️', tone: 'orange' },
+const studyPresets = [
+  { category: 'STUDY · 집중', title: '전공 집중 스터디', copy: '이번 주 전공 목표를 정하고 함께 학습해요.', time: '90분', art: '\u{1F4DA}', tone: 'blue' },
+  { category: 'STUDY · 프로젝트', title: '포트폴리오 프로젝트', copy: '작은 결과물 하나를 완성해 경험으로 남겨보세요.', time: '2시간', art: '\u{1F4BB}', tone: 'blue' },
+  { category: 'STUDY · 진로', title: '현직자 직무 세미나', copy: '관심 직무의 실제 업무와 필요한 역량을 알아봐요.', time: '60분', art: '\u{1F9D1}\u200D\u{1F4BC}', tone: 'blue' },
+  { category: 'STUDY · 기록', title: '학습 회고 아카이브', copy: '이번 주 배운 내용과 성장을 경험카드로 정리해요.', time: '30분', art: '\u{1F4DD}', tone: 'blue' },
+];
+
+const playPresets = [
+  { category: 'PLAY · 문화', title: '전시와 공연 나들이', copy: '새로운 장면과 이야기를 만나 감각을 환기해보세요.', time: '2시간', art: '\u{1F3A8}', tone: 'orange' },
+  { category: 'PLAY · 스포츠', title: '친구들과 야외 스포츠', copy: '함께 움직이며 에너지를 채우는 시간을 가져요.', time: '90분', art: '\u{1F3C0}', tone: 'orange' },
+  { category: 'PLAY · 탐험', title: '동네 새로운 곳 탐방', copy: '익숙한 일상 밖의 공간과 사람을 발견해보세요.', time: '2시간', art: '\u{1F5FA}\uFE0F', tone: 'orange' },
+  { category: 'PLAY · 회복', title: '느긋한 피크닉', copy: '바쁜 일정을 잠시 내려놓고 충분히 쉬어가세요.', time: '반나절', art: '\u{1F9FA}', tone: 'orange' },
 ];
 
 export function HomePage() {
@@ -38,6 +45,12 @@ export function HomePage() {
   const recentAchievement = unlocked[unlocked.length - 1] ?? achievements[0];
   const joinedCrews = state.crews.filter((crew) => crew.joined).sort((a, b) => a.rank - b.rank);
   const recordLength = record.length;
+  const studyRatio = state.profile.studyRatio;
+  const presetItems = useMemo(() => {
+    const studyCount = studyRatio >= 80 ? 4 : studyRatio >= 60 ? 3 : studyRatio >= 40 ? 2 : studyRatio >= 20 ? 1 : 0;
+    return [...studyPresets.slice(0, studyCount), ...playPresets.slice(0, 4 - studyCount)];
+  }, [studyRatio]);
+  const presets = presetItems;
 
   const today = useMemo(() => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date()), []);
 

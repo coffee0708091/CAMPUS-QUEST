@@ -3551,7 +3551,7 @@
   display: block;
   appearance: none;
   border-radius: 99px;
-  background: linear-gradient(90deg, #3869b4 0 var(--ratio), #e7e4e1 var(--ratio) 100%);
+  background: linear-gradient(90deg, #3869b4 0%, #d8dfe9 50%, #ef6e38 100%);
   cursor: pointer;
 }
 
@@ -3611,14 +3611,17 @@
 }
 
 .home-page-section--record {
-  padding: 122px clamp(28px, 4vw, 62px) 78px;
+  padding: 104px clamp(28px, 4vw, 62px) 64px;
   display: grid;
   grid-template-columns: minmax(470px, 1.42fr) minmax(330px, 0.92fr);
   align-content: center;
-  gap: 22px;
+  gap: 20px;
 }
 
 .home-record-column { min-width: 0; }
+
+.home-page-section--record::before{content:'HOME';position:absolute;top:38px;left:clamp(28px,4vw,62px);color:#4774b9;font-size:17px;font-weight:900;letter-spacing:.14em}
+.home-page-section--record::after{content:'간단하게 기록해보세요!';position:absolute;top:65px;left:clamp(28px,4vw,62px);color:#8f8a84;font-size:11px;font-weight:600}
 
 .home-section-title,
 .recommendation-block h2 {
@@ -3642,19 +3645,19 @@
 
 .record-card,
 .achievement-showcase {
-  margin-top: 16px;
+  margin-top: 13px;
   border: 1px solid #e8e0d6;
   border-radius: 21px;
   background: rgba(255, 255, 255, 0.62);
   box-shadow: 0 12px 28px rgba(81, 69, 55, 0.07);
 }
 
-.record-card { min-height: 565px; padding: 27px 28px 20px; }
-.record-card h2 { font-size: 14px; }
+.record-card { min-height: 540px; padding: 25px 28px 21px; }
+.record-card h2 { font-size: 14px; line-height: 1.45; }
 
 .record-editor {
-  height: 218px;
-  margin-top: 14px;
+  height: 198px;
+  margin-top: 12px;
   position: relative;
   overflow: hidden;
   border: 1px solid #ddd8d2;
@@ -3678,13 +3681,13 @@
 .record-editor textarea::placeholder { color: #b2b0ac; }
 .record-editor > span { position: absolute; right: 14px; bottom: 10px; color: #8e8c88; font-size: 9px; }
 
-.record-label { margin-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.record-label { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
 .record-label strong { font-size: 12px; }
 .record-label small { color: #9b9893; font-size: 9px; }
 
 .record-dropzone {
-  height: 73px;
-  margin-top: 10px;
+  height: 68px;
+  margin-top: 9px;
   padding: 0 15px;
   position: relative;
   display: flex;
@@ -3709,7 +3712,7 @@
 .record-dropzone input,
 .file-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
 
-.record-attachments { margin-top: 17px; display: flex; align-items: flex-end; justify-content: space-between; }
+.record-attachments { margin-top: 14px; display: flex; align-items: flex-end; justify-content: space-between; }
 .record-attachments > div { display: flex; flex-direction: column; gap: 7px; }
 .record-attachments strong { font-size: 11px; }
 .record-attachments span { display: flex; gap: 8px; }
@@ -3733,7 +3736,7 @@
 .record-submit {
   width: 150px;
   height: 41px;
-  margin: 15px 0 0 auto;
+  margin: 13px 0 0 auto;
   display: block;
   border-radius: 12px;
   color: #fff;
@@ -3744,8 +3747,8 @@
 }
 
 .achievement-showcase {
-  min-height: 565px;
-  padding: 20px;
+  min-height: 540px;
+  padding: 19px 20px;
   position: relative;
   display: flex;
   flex-direction: column;
@@ -3753,7 +3756,7 @@
 }
 
 .showcase-slide {
-  min-height: 455px;
+  min-height: 432px;
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -3771,7 +3774,7 @@
 .showcase-arrow--right { right: -1px; transform: translateX(50%); }
 .showcase-arrow svg { width: 18px; }
 
-.trophy-art { height: 236px; display: grid; place-items: center; }
+.trophy-art { height: 218px; display: grid; place-items: center; }
 .trophy-art span { font-size: clamp(110px, 12vw, 170px); filter: drop-shadow(0 15px 10px rgba(105,65,10,.18)); }
 .showcase-owner { display: flex; align-items: center; gap: 13px; }
 .showcase-avatar { width: 54px; height: 54px; display: grid; place-items: center; border: 7px solid #4c79b7; border-radius: 50%; background: #f7bc66; font-size: 23px; }
@@ -3779,7 +3782,7 @@
 .showcase-owner small { font-size: 10px; font-weight: 750; }
 .showcase-owner strong { font-size: 16px; }
 
-.showcase-stats { min-height: 104px; margin-top: 22px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; border: 1px solid #e7dfd6; border-radius: 18px; text-align: center; }
+.showcase-stats { min-height: 96px; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; border: 1px solid #e7dfd6; border-radius: 18px; text-align: center; }
 .showcase-stats > div { min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
 .showcase-stats > div + div { border-left: 1px solid #e7dfd6; }
 .showcase-stats small { font-size: 9px; font-weight: 700; }
@@ -3836,31 +3839,37 @@
 .crew-ranking-item b { overflow: hidden; font-size: 11px; text-overflow: ellipsis; white-space: nowrap; }
 .crew-ranking-item small { color: #89847e; font-size: 8px; }
 
-.home-scroll-cue { position: absolute; bottom: 22px; left: 50%; padding: 10px 17px; display: inline-flex; align-items: center; gap: 8px; transform: translateX(-50%); border: 1px solid #ebe6e0; border-radius: 99px; color: #86827e; background: rgba(255,255,255,.75); box-shadow: 0 7px 18px rgba(70,65,59,.06); font-size: 9px; text-decoration: none; }
+.home-scroll-cue { position: absolute; z-index: 2; bottom: 15px; left: 50%; padding: 9px 18px; display: inline-flex; align-items: center; gap: 8px; transform: translateX(-50%); border: 1px solid #dfe5ee; border-radius: 99px; color: #5270a2; background: rgba(255,255,255,.92); box-shadow: 0 8px 20px rgba(70,65,59,.08); font-size: 9px; font-weight: 700; text-decoration: none; }
 .home-scroll-cue svg { width: 17px; }
 
-.home-page-section--recommendations { padding: 72px clamp(28px, 4vw, 62px) 90px; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
-.recommendation-block header { margin: 0 44px 15px; display: flex; align-items: center; justify-content: space-between; }
+.home-page-section--recommendations { padding: 76px clamp(28px, 4vw, 62px) 78px; display: flex; flex-direction: column; justify-content: center; gap: 38px; }
+.home-page-section--recommendations::before{content:'STUDY와 PLAY, 지금 나에게 맞는 활동을 발견해보세요.';position:absolute;top:34px;left:clamp(28px,4vw,62px);color:#8f8a84;font-size:12px;font-weight:650;letter-spacing:-.01em}
+.recommendation-block header { margin: 0 44px 17px; display: flex; align-items: center; justify-content: space-between; }
 .recommendation-block header button { display: inline-flex; align-items: center; gap: 5px; color: #3e6db5; background: transparent; font-size: 10px; }
 .recommendation-carousel { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
 .carousel-arrow { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #eee8e1; border-radius: 50%; color: #6c6259; background: rgba(255,255,255,.82); box-shadow: 0 5px 13px rgba(69,61,53,.07); }
 .carousel-arrow svg { width: 17px; }
-.recommendation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.recommendation-card { min-width: 0; min-height: 190px; overflow: hidden; border: 5px solid rgba(255,255,255,.85); border-radius: 18px; background: #f3f7f8; box-shadow: 0 4px 12px rgba(59,53,48,.06); }
+.recommendation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.recommendation-card { min-width: 0; min-height: 190px; overflow:hidden;border:1px solid #cbdcef;border-top:5px solid #4774b9;border-radius:18px;background:#f4f8fd;box-shadow:0 6px 16px rgba(59,86,126,.08); }
 .recommendation-art { height: 190px; display: grid; place-items: end center; background: radial-gradient(circle at 70% 30%, #fff 0 18%, transparent 45%), linear-gradient(145deg, #e5eef4, #d7e3e9); }
 .recommendation-art span { font-size: clamp(68px, 7vw, 102px); filter: drop-shadow(0 9px 7px rgba(44,44,44,.13)); }
+.recommendation-card--orange {border-color:#edc7b1;border-top-color:#df7545;background:#fff7f1;box-shadow:0 6px 16px rgba(169,92,55,.08)}
+.recommendation-card--green {border-color:#c7ddcd;border-top-color:#57966a;background:#f3faf5}
 .recommendation-card--orange .recommendation-art { background: radial-gradient(circle at 70% 30%, #fff6ed 0 18%, transparent 45%), linear-gradient(145deg, #f6e8d7, #f3d4b6); }
 .recommendation-card--green .recommendation-art { background: linear-gradient(145deg, #dce9df, #b9d1be); }
-.recommendation-copy { padding: 15px; }
+.recommendation-copy { padding: 16px; background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(244,248,253,.94)); }
+.recommendation-card--orange .recommendation-copy{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(255,247,241,.95))}
+.recommendation-card--green .recommendation-copy{background:linear-gradient(180deg,rgba(255,255,255,.72),rgba(243,250,245,.95))}
 .recommendation-copy small { color: #3c6cb6; font-size: 9px; font-weight: 750; }
 .recommendation-card--orange .recommendation-copy small { color: #d56637; }
 .recommendation-card--green .recommendation-copy small { color: #4b8759; }
-.recommendation-copy h3 { margin-top: 7px; font-size: 14px; }
-.recommendation-copy p { margin-top: 8px; overflow: hidden; color: #73716d; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
-.recommendation-copy > span { margin-top: 13px; display: flex; align-items: center; gap: 5px; color: #73716d; font-size: 9px; }
+.recommendation-card--blue .recommendation-copy h3{color:#304e78}.recommendation-card--orange .recommendation-copy h3{color:#7d452d}.recommendation-card--green .recommendation-copy h3{color:#365e42}
+.recommendation-copy h3 { margin-top: 7px; font-size: 14px; line-height: 1.4; }
+.recommendation-copy p { margin-top: 8px; overflow: hidden; color: #73716d; font-size: 9px; line-height: 1.55; text-overflow: ellipsis; white-space: nowrap; }
+.recommendation-copy > span { margin-top: 14px; display: flex; align-items: center; gap: 5px; color: #73716d; font-size: 9px; }
 .recommendation-block:not(.is-preset) .recommendation-card { min-height: 190px; display: grid; grid-template-columns: 1.05fr .95fr; }
 .recommendation-block:not(.is-preset) .recommendation-art { height: auto; min-height: 180px; order: 2; }
-.recommendation-block:not(.is-preset) .recommendation-copy { padding: 20px 10px 14px 16px; }
+.recommendation-block:not(.is-preset) .recommendation-copy { padding: 19px 12px 16px 17px; }
 .back-to-top { position: absolute; right: 25px; bottom: 25px; width: 66px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 50%; color: #fff; background: #4f5560; box-shadow: 0 9px 20px rgba(38,42,49,.22); font-size: 8px; }
 .back-to-top svg { width: 19px; transform: rotate(180deg); }
 
@@ -3882,7 +3891,7 @@
   .app-frame.is-home .app-main { padding-bottom: 84px; }
   .floating-tools { right: 16px; }
   .balance-slider-card { width: 230px; }
-  .home-page-section--record { padding-top: 120px; grid-template-columns: 1fr; }
+  .home-page-section--record { padding-top: 96px; grid-template-columns: 1fr; }
   .achievement-showcase { min-height: 520px; }
   .home-scroll-cue { display: none; }
   .home-page-section--recommendations { min-height: auto; padding-top: 50px; }
@@ -3895,11 +3904,14 @@
   .balance-slider-card__grip { top: 23px; }
   .floating-chat-button { width: 52px; height: 52px; }
   .home-page-section--record { padding: 94px 15px 30px; }
+  .home-page-section--record::before{top:27px;left:15px}
+  .home-page-section--record::after{top:49px;left:15px}
   .record-card { min-height: auto; padding: 20px 16px; }
   .record-editor { height: 190px; }
   .record-submit { width: 100%; }
   .achievement-showcase { min-height: 490px; }
-  .home-page-section--recommendations { padding: 42px 15px 100px; }
+  .home-page-section--recommendations { padding: 70px 15px 100px; }
+  .home-page-section--recommendations::before{top:26px;left:15px;text-align:left}
   .recommendation-block header { margin-right: 0; margin-left: 0; }
   .recommendation-carousel { grid-template-columns: 1fr; }
   .carousel-arrow { display: none; }
@@ -3907,3 +3919,50 @@
   .recommendation-card { min-width: 78%; scroll-snap-align: start; }
   .back-to-top { bottom: 88px; }
 }
+
+/* HOME visual language across feature pages. Layout and structure stay untouched. */
+.app-frame:not(.is-home){--home-canvas:#f8f5f0;--home-card:rgba(255,255,255,.72);--home-line:#e8e0d6;--home-shadow:0 12px 28px rgba(81,69,55,.06);--home-blue:#4774b9;--home-blue-soft:#edf3fb;--home-orange:#dd7547;--home-orange-soft:#fff1ea}
+.app-frame:not(.is-home) :is(.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--home-canvas);color:#292927}
+.app-frame:not(.is-home) :is(.archive-reference-panel,.archive-gallery-panel,.archive-detail-card,.archive-detail-hero,.achievement-badge-section,.achievement-badge,.rank-board,.crew-reference,.crew-reference-list,.crew-reference-card,.crew-action-banner,.crew-summary-strip,.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-future-summary,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap){border-color:var(--home-line);background-color:var(--home-card);box-shadow:var(--home-shadow);backdrop-filter:blur(12px)}
+.app-frame:not(.is-home) :is(.archive-reference-panel,.archive-gallery-panel,.archive-detail-card,.archive-detail-hero,.achievement-badge-section,.rank-board,.crew-reference,.crew-reference-list,.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-future-summary,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap){border-radius:21px}
+.app-frame:not(.is-home) :is(.archive-stat-grid article,.archive-recent-section,.archive-filter-card,.archive-progress-card,.archive-activity,.achievement-badge,.rank-list article,.crew-reference-card,.crew-action-banner,.pathways-experience-card,.pathways-skill-growth span,.pathways-gap-panel section,.pathways-action-panel section,.pathways-roadmap article){border-color:var(--home-line);border-radius:14px}
+.app-frame:not(.is-home) :is(.archive-reference-heading h1,.archive-gallery-top h1,.archive-detail-card h1,.achievement-head h1,.rank-head h1,.crew-reference-head h1,.pathways-career-head h1,.pathways-future-head h1){color:#292927;letter-spacing:-.045em}
+.app-frame:not(.is-home) :is(.archive-reference-heading p,.achievement-head svg,.rank-head>div>span,.pathways-career-head>span){color:var(--home-blue)}
+.app-frame:not(.is-home) :is(.archive-add-button,.archive-detail-add,.crew-action-banner button,.pathways-career-goal>button,.pathways-action-panel>button){border-radius:12px;background:linear-gradient(135deg,#4f7dc7,#345fa8);box-shadow:0 8px 18px rgba(52,95,168,.18)}
+.app-frame:not(.is-home) :is(.crew-action-banner--create button,.crew-discover button){background:linear-gradient(135deg,#e5865c,#cc6338);box-shadow:0 8px 18px rgba(204,99,56,.18)}
+.app-frame:not(.is-home) :is(.achievement-rank-tabs,.pathways-mode-tabs){border-color:var(--home-line);background:rgba(255,255,255,.58)}
+.app-frame:not(.is-home) :is(.achievement-rank-tabs button.is-active,.pathways-mode-tabs button.is-active){color:var(--home-blue);border-bottom-color:var(--home-blue);background:rgba(255,255,255,.82)}
+.app-frame:not(.is-home) :is(.achievement-filters button,.crew-reference-tabs,.archive-gallery-tabs button,.archive-gallery-tools select,.archive-gallery-tools button,.crew-head-tools label,.crew-head-tools>button,.achievement-search,.rank-head select){border-color:var(--home-line);background:rgba(255,255,255,.8);box-shadow:0 5px 14px rgba(70,65,59,.04)}
+.app-frame:not(.is-home) .achievement-filters button.is-active{border-color:var(--home-orange);background:var(--home-orange);box-shadow:0 6px 14px rgba(221,117,71,.18)}
+.app-frame:not(.is-home) .crew-reference-tabs button.is-active{color:var(--home-orange);background:var(--home-orange-soft)}
+.app-frame:not(.is-home) :is(.archive-gallery-card--study,.achievement-badge--study){border-top:4px solid var(--home-blue)}
+.app-frame:not(.is-home) :is(.archive-gallery-card--play,.achievement-badge--play){border-top:4px solid var(--home-orange)}
+.app-frame:not(.is-home) :is(.settings-layout,.settings-layout--home-aligned) :is(.settings-profile-card,.settings-form-card,.settings-danger-card){border-color:var(--home-line);border-radius:21px;background:var(--home-card);box-shadow:var(--home-shadow)}
+.app-frame:not(.is-home) :is(input,textarea,select):focus{border-color:rgba(71,116,185,.55);box-shadow:0 0 0 4px rgba(71,116,185,.09)}
+
+/* Shared spacing rhythm. Visual boxes and grid structures are unchanged. */
+.app-frame:not(.is-home){--ui-page-x:clamp(24px,5vw,74px);--ui-page-top:28px;--ui-page-bottom:50px;--ui-section-gap:16px;--ui-grid-gap:14px;--ui-card-pad:20px}
+.app-frame:not(.is-home) :is(.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.pathways-career-page,.pathways-future-page){padding:var(--ui-page-top) var(--ui-page-x) var(--ui-page-bottom)}
+.app-frame:not(.is-home) :is(.archive-stat-grid,.archive-reference-content,.archive-gallery-grid,.achievement-summary,.achievement-badge-section,.achievement-filters,.rank-board-grid,.crew-action-grid,.crew-summary-strip,.crew-reference-list,.pathways-career-top,.pathways-career-bottom,.pathways-future-summary,.pathways-future-grid,.pathways-roadmap){margin-top:var(--ui-section-gap)}
+.app-frame:not(.is-home) :is(.archive-reference-content,.archive-gallery-grid,.achievement-summary,.achievement-badge-scroll,.rank-board-grid,.crew-action-grid,.crew-reference-grid,.pathways-career-top,.pathways-career-bottom,.pathways-future-grid,.pathways-roadmap>div){gap:var(--ui-grid-gap)}
+.app-frame:not(.is-home) :is(.archive-recent-section,.archive-filter-card,.archive-progress-card,.achievement-badge-section,.rank-board,.crew-reference-list,.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap){padding:var(--ui-card-pad)}
+.app-frame:not(.is-home) .archive-reference-panel{padding:28px 30px 30px}
+.app-frame:not(.is-home) .archive-gallery-panel{padding:var(--ui-card-pad)}
+.app-frame:not(.is-home) .crew-reference{padding:22px 28px 42px}
+.app-frame:not(.is-home) :is(.archive-activity-list,.crew-reference-grid,.rank-list,.pathways-gap-panel>div,.pathways-action-panel>div){margin-top:14px}
+.app-frame:not(.is-home) :is(.archive-section-title p,.achievement-head p,.rank-head p,.crew-reference-head p,.pathways-career-head p,.pathways-future-head p){margin-top:6px;line-height:1.55}
+@media(max-width:650px){.app-frame:not(.is-home){--ui-page-x:14px;--ui-page-top:70px;--ui-page-bottom:32px;--ui-section-gap:14px;--ui-grid-gap:12px;--ui-card-pad:16px}.app-frame:not(.is-home) .archive-reference-panel{padding:20px 16px}.app-frame:not(.is-home) .crew-reference{padding:68px 14px 30px}}
+
+/* Unified rounded page shell, including HOME. Inner layouts are unchanged. */
+.app-main{padding:16px;background:#eee9e2}
+.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid #e8e0d6;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px rgba(81,69,55,.08)}
+.app-frame.is-home .home-dashboard{background:radial-gradient(circle at 80% 2%,rgba(228,221,210,.45),transparent 34rem),#f8f5f0}
+.app-frame:not(.is-home) .crew-reference{width:100%;margin:0;border-color:#e8e0d6;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.36),transparent 32rem),#f8f5f0;box-shadow:0 16px 38px rgba(81,69,55,.08)}
+@media(max-width:620px){.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px);border-radius:15px}}
+
+/* Final page-shell normalization. Every screen uses the exact same outer frame. */
+.app-frame{--page-shell-radius:18px;--page-shell-border:#ded7ce;--page-shell-canvas:#f8f5f0;--page-shell-gutter:#eee9e2;--page-shell-shadow:0 14px 34px rgba(73,63,52,.09)}
+.app-main{min-height:100vh;padding:16px;background:var(--page-shell-gutter)}
+.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid var(--page-shell-border);border-radius:var(--page-shell-radius);overflow:hidden;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow);isolation:isolate}
+.app-frame:not(.is-home) .crew-reference,.app-frame.is-home .home-dashboard{border-color:var(--page-shell-border);background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow)}
+@media(max-width:620px){.app-frame{--page-shell-radius:15px}.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px)}}

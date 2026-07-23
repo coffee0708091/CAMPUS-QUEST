@@ -73,10 +73,9 @@ export function FloatingControls() {
           type="range"
           min="0"
           max="100"
-          value={state.profile.studyRatio}
+          value={100 - state.profile.studyRatio}
           aria-label="Study와 Play 비율"
-          onChange={(event) => updateProfile({ ...state.profile, studyRatio: Number(event.target.value) })}
-          style={{ '--ratio': `${state.profile.studyRatio}%` } as React.CSSProperties}
+          onChange={(event) => updateProfile({ ...state.profile, studyRatio: 100 - Number(event.target.value) })}
         />
       </div>
       <button
