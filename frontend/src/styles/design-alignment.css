@@ -1,8 +1,14 @@
 /* Align feature pages with the warm, editorial visual language of the dev Home. */
 .app-main {
   background:
-    radial-gradient(circle at 88% 0, rgba(228, 221, 210, 0.32), transparent 30rem),
-    #f8f5f0;
+    radial-gradient(circle at 88% 0, rgba(228, 221, 210, 0.12), transparent 30rem),
+    #fdfcfb;
+}
+
+.app-frame:not(.is-home) .app-main {
+  background:
+    radial-gradient(circle at 88% 0, rgba(255, 255, 255, 0.58), transparent 30rem),
+    #f4eee6;
 }
 
 .app-frame:not(.is-home) {
@@ -132,7 +138,7 @@
 }
 
 .cq-ranking {
-  background: #f8f5f0;
+  background: #fdfcfb;
 }
 
 .cq-ranking__primary-tabs {
@@ -144,7 +150,7 @@
   background:
     radial-gradient(circle at 82% 8%, rgba(255, 184, 77, 0.13), transparent 23rem),
     radial-gradient(circle at 18% 70%, rgba(79, 125, 199, 0.08), transparent 28rem),
-    #f8f5f0;
+    #fdfcfb;
 }
 
 .cq-ranking__podium-card,

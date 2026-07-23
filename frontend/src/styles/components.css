@@ -3349,13 +3349,13 @@
   margin: 0;
   border: 0;
   border-radius: 0;
-  background: #f8f5f0;
+  background: #fdfcfb;
   box-shadow: none;
   overflow: visible;
 }
 
 .app-frame.is-home .app-main {
-  background: #f8f5f0;
+  background: #fdfcfb;
 }
 
 .app-frame.is-home .page-content {
@@ -3602,7 +3602,7 @@
   color: #292927;
   background:
     radial-gradient(circle at 80% 2%, rgba(228, 221, 210, 0.45), transparent 34rem),
-    #f8f5f0;
+    #fdfcfb;
 }
 
 .home-page-section {
@@ -3620,8 +3620,19 @@
 
 .home-record-column { min-width: 0; }
 
-.home-page-section--record::before{content:'HOME';position:absolute;top:38px;left:clamp(28px,4vw,62px);color:#4774b9;font-size:17px;font-weight:900;letter-spacing:.14em}
-.home-page-section--record::after{content:'간단하게 기록해보세요!';position:absolute;top:65px;left:clamp(28px,4vw,62px);color:#8f8a84;font-size:11px;font-weight:600}
+.home-page-section--record::before,
+.home-page-section--record::after { content: none; }
+
+.home-page-title {
+  position: absolute;
+  top: 43px;
+  left: clamp(31px, calc(4vw + 3px), 65px);
+  color: #22211f;
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.65px;
+}
 
 .home-section-title,
 .recommendation-block h2 {
@@ -3921,8 +3932,8 @@
 }
 
 /* HOME visual language across feature pages. Layout and structure stay untouched. */
-.app-frame:not(.is-home){--home-canvas:#f8f5f0;--home-card:rgba(255,255,255,.72);--home-line:#e8e0d6;--home-shadow:0 12px 28px rgba(81,69,55,.06);--home-blue:#4774b9;--home-blue-soft:#edf3fb;--home-orange:#dd7547;--home-orange-soft:#fff1ea}
-.app-frame:not(.is-home) :is(.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--home-canvas);color:#292927}
+.app-frame:not(.is-home){--home-canvas:#fdfcfb;--home-card:rgba(255,255,255,.72);--home-line:#e8e0d6;--home-shadow:0 12px 28px rgba(81,69,55,.06);--home-blue:#4774b9;--home-blue-soft:#edf3fb;--home-orange:#dd7547;--home-orange-soft:#fff1ea}
+.app-frame:not(.is-home) :is(.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),var(--home-canvas);color:#292927}
 .app-frame:not(.is-home) :is(.archive-reference-panel,.archive-gallery-panel,.archive-detail-card,.archive-detail-hero,.achievement-badge-section,.achievement-badge,.rank-board,.crew-reference,.crew-reference-list,.crew-reference-card,.crew-action-banner,.crew-summary-strip,.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-future-summary,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap){border-color:var(--home-line);background-color:var(--home-card);box-shadow:var(--home-shadow);backdrop-filter:blur(12px)}
 .app-frame:not(.is-home) :is(.archive-reference-panel,.archive-gallery-panel,.archive-detail-card,.archive-detail-hero,.achievement-badge-section,.rank-board,.crew-reference,.crew-reference-list,.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-future-summary,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap){border-radius:21px}
 .app-frame:not(.is-home) :is(.archive-stat-grid article,.archive-recent-section,.archive-filter-card,.archive-progress-card,.archive-activity,.achievement-badge,.rank-list article,.crew-reference-card,.crew-action-banner,.pathways-experience-card,.pathways-skill-growth span,.pathways-gap-panel section,.pathways-action-panel section,.pathways-roadmap article){border-color:var(--home-line);border-radius:14px}
@@ -3956,15 +3967,15 @@
 /* Unified rounded page shell, including HOME. Inner layouts are unchanged. */
 .app-main{padding:16px;background:#eee9e2}
 .app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid #e8e0d6;border-radius:18px;overflow:hidden;box-shadow:0 16px 38px rgba(81,69,55,.08)}
-.app-frame.is-home .home-dashboard{background:radial-gradient(circle at 80% 2%,rgba(228,221,210,.45),transparent 34rem),#f8f5f0}
-.app-frame:not(.is-home) .crew-reference{width:100%;margin:0;border-color:#e8e0d6;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.36),transparent 32rem),#f8f5f0;box-shadow:0 16px 38px rgba(81,69,55,.08)}
+.app-frame.is-home .home-dashboard{background:radial-gradient(circle at 80% 2%,rgba(228,221,210,.16),transparent 34rem),#fdfcfb}
+.app-frame:not(.is-home) .crew-reference{width:100%;margin:0;border-color:#e8e0d6;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.14),transparent 32rem),#fdfcfb;box-shadow:0 16px 38px rgba(81,69,55,.08)}
 @media(max-width:620px){.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px);border-radius:15px}}
 
 /* Final page-shell normalization. Every screen uses the exact same outer frame. */
-.app-frame{--page-shell-radius:18px;--page-shell-border:#ded7ce;--page-shell-canvas:#f8f5f0;--page-shell-gutter:#eee9e2;--page-shell-shadow:0 14px 34px rgba(73,63,52,.09)}
+.app-frame{--page-shell-radius:18px;--page-shell-border:#ded7ce;--page-shell-canvas:#fdfcfb;--page-shell-gutter:#eee9e2;--page-shell-shadow:0 14px 34px rgba(73,63,52,.09)}
 .app-main{min-height:100vh;padding:16px;background:var(--page-shell-gutter)}
-.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid var(--page-shell-border);border-radius:var(--page-shell-radius);overflow:hidden;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow);isolation:isolate}
-.app-frame:not(.is-home) .crew-reference,.app-frame.is-home .home-dashboard{border-color:var(--page-shell-border);background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow)}
+.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid var(--page-shell-border);border-radius:var(--page-shell-radius);overflow:hidden;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow);isolation:isolate}
+.app-frame:not(.is-home) .crew-reference,.app-frame.is-home .home-dashboard{border-color:var(--page-shell-border);background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow)}
 @media(max-width:620px){.app-frame{--page-shell-radius:15px}.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px)}}
 .settings-form-card .form-grid > label:nth-of-type(7),
 .settings-form-card .form-grid > label:nth-of-type(8) {

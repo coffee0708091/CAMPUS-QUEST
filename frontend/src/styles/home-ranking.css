@@ -1223,3 +1223,93 @@
     transition: none;
   }
 }
+
+/* Keep the ranking half of the achievement tabs in the same connected frame. */
+.cq-ranking { width: 100%; }
+
+.cq-ranking-page-intro {
+  margin-top: -56px;
+  margin-left: clamp(12px, 2vw, 32px);
+}
+
+.cq-ranking-page-intro h1 {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.65px;
+}
+
+.cq-ranking-page-intro p {
+  margin-top: 7px;
+  color: #74716c;
+  font-size: 12px;
+}
+
+.cq-ranking-tabs-shell {
+  width: calc(100% - 40px);
+  min-height: 820px;
+  margin: 86px auto 0;
+  padding: 20px;
+  position: relative;
+  border: 1px solid #e3ddd5;
+  border-radius: 20px;
+  background: #fffcf8;
+  box-shadow: 0 8px 24px rgba(64, 51, 38, .025);
+}
+
+.cq-ranking__primary-tabs {
+  width: 34%;
+  height: 38px;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  top: -38px;
+  left: 20px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+
+.cq-ranking__primary-tabs button {
+  min-height: 38px;
+  padding: 7px 14px;
+  border: 1px solid #e3ddd5;
+  border-radius: 13px 13px 0 0;
+  color: #74716c;
+  background: #fffcf8;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cq-ranking__primary-tabs button:hover,
+.cq-ranking__primary-tabs button.is-active {
+  color: #ff5a1f;
+  background: #fffcf8;
+}
+
+.cq-ranking__primary-tabs button.is-active {
+  border-bottom-color: #fffcf8;
+  box-shadow: none;
+}
+
+.cq-ranking__primary-tabs button.is-active::after { display: none; }
+
+@media (max-width: 760px) {
+  .cq-ranking-tabs-shell {
+    width: 100%;
+    margin-top: 40px;
+    padding: 12px;
+  }
+
+  .cq-ranking__primary-tabs {
+    width: calc(100% - 24px);
+    height: 40px;
+    top: -40px;
+    left: 12px;
+  }
+
+  .cq-ranking__primary-tabs button { min-height: 40px; }
+}

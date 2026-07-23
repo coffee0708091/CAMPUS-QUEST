@@ -29,7 +29,7 @@
 .pathways-roadmap article>span{background:var(--pw-blue)}.pathways-roadmap article small{color:var(--pw-orange)}.pathways-roadmap article p,.pathways-action-panel section p{color:var(--pw-muted);line-height:1.55}
 
 /* HOME alignment — pathways structures remain unchanged. */
-.pathways-career-page,.pathways-future-page{padding:36px clamp(28px,4vw,62px) 54px;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.45),transparent 34rem),#f8f5f0}
+.pathways-career-page,.pathways-future-page{padding:36px clamp(28px,4vw,62px) 54px;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),#fdfcfb}
 .pathways-mode-tabs{margin-bottom:18px;border-color:#e8e0d6;background:rgba(255,255,255,.46)}.pathways-mode-tabs button.is-active{color:#4774b9;border-bottom-color:#4774b9}
 .pathways-career-top,.pathways-career-bottom,.pathways-future-grid{margin-top:16px;gap:16px}.pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-future-summary,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap{border-color:#e8e0d6;border-radius:21px;background-color:rgba(255,255,255,.78);box-shadow:0 12px 28px rgba(81,69,55,.06)}
 .pathways-career-timeline,.pathways-career-goal,.pathways-experience-panel,.pathways-radar-panel,.pathways-gap-panel,.pathways-action-panel,.pathways-roadmap{padding:22px}.pathways-future-summary{margin-top:18px}.pathways-future-summary>div{padding:20px 22px}.pathways-roadmap{margin-top:16px}

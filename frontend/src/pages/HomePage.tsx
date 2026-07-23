@@ -69,8 +69,8 @@ export function HomePage() {
   return (
     <div className="home-dashboard">
       <section className="home-page-section home-page-section--record" aria-label="오늘의 기록">
+        <h1 className="home-page-title">Home</h1>
         <div className="home-record-column">
-          <h1 className="home-section-title">기록</h1>
           <article className="record-card">
             <h2>오늘의 기록을 남겨보세요.</h2>
             <div className="record-editor">

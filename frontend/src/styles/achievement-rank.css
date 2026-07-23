@@ -13,7 +13,7 @@
 @media(max-width:650px){.achievement-gold>div:last-child{grid-column:1/-1;max-width:none;text-align:left}.achievement-medal{grid-column:auto!important}}
 
 /* HOME alignment — achievement and ranking structures remain unchanged. */
-.achievement-reference,.rank-reference{padding:36px clamp(28px,4vw,62px) 54px;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.45),transparent 34rem),#f8f5f0}
+.achievement-reference,.rank-reference{padding:36px clamp(28px,4vw,62px) 54px;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),#fdfcfb}
 .achievement-rank-tabs{border-color:#e8e0d6;background:rgba(255,255,255,.64)}.achievement-rank-tabs button.is-active{color:#4774b9;border-bottom-color:#4774b9;background:rgba(255,255,255,.85)}
 .achievement-head,.rank-head{margin-top:24px}.achievement-filters{margin-top:18px;gap:8px}.achievement-filters button,.achievement-search,.rank-head select{border-color:#e8e0d6;background:rgba(255,255,255,.82);box-shadow:0 5px 14px rgba(81,69,55,.04)}
 .achievement-summary{margin-top:18px;gap:16px}.achievement-gold,.achievement-next,.achievement-badge-section,.rank-board{border-color:#e8e0d6;border-radius:21px;box-shadow:0 12px 28px rgba(81,69,55,.06)}.achievement-gold,.achievement-next{padding:26px}.achievement-badge-section,.rank-board{padding:22px;background-color:rgba(255,255,255,.78)}

@@ -1,24 +1,274 @@
-import{BookOpen,ChevronRight,FileText,Gamepad2,Plus,Users}from'lucide-react';
-import{useState}from'react';
-import{useApp}from'../contexts/AppContext';
-import{ArchiveAllView}from'../components/archive/ArchiveAllView';
-import type{ActivityCategory}from'../types';
-import'../styles/archive-reference.css';
-import{archiveSamples}from'../data/archiveSamples';
-const K={title:'\uC544\uCE74\uC774\uBE0C',desc:'\uB098\uC758 \uACBD\uD5D8\uACFC \uD65C\uB3D9\uC744 \uD55C\uACF3\uC5D0\uC11C \uCC28\uACE1\uCC28\uACE1 \uAE30\uB85D\uD574\uC694.',add:'\uC0C8 \uACBD\uD5D8 \uAE30\uB85D',all:'\uC804\uCCB4 \uACBD\uD5D8',pub:'\uACF5\uAC1C \uAE30\uB85D',point:'\uB204\uC801 \uD3EC\uC778\uD2B8',recent:'\uCD5C\uADFC \uD65C\uB3D9 \uAE30\uB85D',recentDesc:'\uCD5C\uADFC\uC5D0 \uC313\uC740 \uACBD\uD5D8\uC744 \uD655\uC778\uD574 \uBCF4\uC138\uC694.',view:'\uC804\uCCB4\uBCF4\uAE30',by:'\uD65C\uB3D9\uBCC4 \uC544\uCE74\uC774\uBE0C',month:'\uC774\uBC88 \uB2EC \uAE30\uB85D',goal:'\uC870\uAE08\uB9CC \uB354 \uAE30\uB85D\uD558\uBA74 \uC774\uBC88 \uB2EC \uBAA9\uD45C\uB97C \uB2EC\uC131\uD574\uC694!',note:'\uC790\uB8CC\uB97C \uCCA8\uBD80\uD558\uBA74 \uB354 \uD48D\uC131\uD55C \uAE30\uB85D\uC774 \uB3FC\uC694.'};
-const filters:Array<{label:string,value:'all'|ActivityCategory}>=[['ALL','all'],['STUDY','study'],['PLAY','play'],['CREW','community'],['PROJECT','project'],['CAREER','career']].map(([label,value])=>({label,value:value as'all'|ActivityCategory}));
-const icons={study:BookOpen,play:Gamepad2,community:Users,project:FileText,career:FileText};
-export function ArchivePage(){
- const{state,setExperienceModalOpen}=useApp(),[filter,setFilter]=useState<'all'|ActivityCategory>('all'),[showAll,setShowAll]=useState(false);
- const cards=state.experiences.filter(x=>filter==='all'||x.category===filter),pub=state.experiences.filter(x=>x.visibility==='public').length,points=state.experiences.reduce((n,x)=>n+x.points,0);
- if(showAll)return <ArchiveAllView cards={[...archiveSamples,...state.experiences]}onBack={()=>setShowAll(false)}onAdd={()=>setExperienceModalOpen(true)}/>;
- return <div className='archive-reference-page'><section className='archive-reference-panel'>
-  <header className='archive-reference-heading'><div><p>MY ACTIVITY</p><h1>{K.title}</h1><span>{K.desc}</span></div><button className='archive-add-button'onClick={()=>setExperienceModalOpen(true)}><Plus size={15}/>{K.add}</button></header>
-  <div className='archive-stat-grid'><article><span>{K.all}</span><strong>{state.experiences.length}<small>items</small></strong></article><article><span>{K.pub}</span><strong>{pub}<small>items</small></strong></article><article><span>{K.point}</span><strong>{points}<small>P</small></strong></article></div>
-  <div className='archive-reference-content'><section className='archive-recent-section'>
-   <div className='archive-section-title'><div><h2>{K.recent}</h2><p>{K.recentDesc}</p></div><button onClick={()=>setShowAll(true)}>{K.view}<ChevronRight size={13}/></button></div>
-   <div className='archive-activity-list'>{cards.slice(0,3).map(card=>{const Icon=icons[card.category];return <article key={card.id}className={`archive-activity archive-activity--${card.category}`}><div className='archive-activity-icon'><Icon size={17}/></div><div className='archive-activity-copy'><div><span>{card.category.toUpperCase()}</span><time>{card.date.replaceAll('-','.')}</time></div><h3>{card.title}</h3><p>{card.summary}</p></div><strong>+{card.points}P</strong><ChevronRight className='archive-activity-arrow'size={15}/></article>})}</div>
-  </section><aside className='archive-side-column'><section className='archive-filter-card'><div className='archive-section-title'><h2>{K.by}</h2></div><div className='archive-filter-list'>{filters.map(item=><button key={item.value}className={filter===item.value?'is-active':''}onClick={()=>setFilter(item.value)}><span>{item.label}</span><strong>{item.value==='all'?state.experiences.length:state.experiences.filter(x=>x.category===item.value).length}</strong></button>)}</div></section>
-  <section className='archive-progress-card'><div className='archive-progress-heading'><span>{K.month}</span><strong>4 / 6</strong></div><div className='archive-progress-track'><i/></div><p>{K.goal}</p><div className='archive-evidence-note'><FileText size={14}/>{K.note}</div></section></aside></div>
- </section></div>
+import {
+  Bookmark,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
+  Download,
+  ExternalLink,
+  Eye,
+  FileText,
+  Heart,
+  ImagePlus,
+  Link2,
+  MoreVertical,
+  Plus,
+  Search,
+  Sparkles,
+  Tag,
+  Target,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { useMemo, useState, type FormEvent } from 'react';
+import { useApp } from '../contexts/AppContext';
+import type { ActivityCategory, ExperienceCard } from '../types';
+import '../styles/archive-figma.css';
+import '../styles/archive-redesign.css';
+
+type ArchiveTab = 'home' | 'records' | 'storage';
+type StorageFilter = 'all' | 'play' | 'study' | 'community';
+
+const tabItems: Array<{ id: ArchiveTab; label: string }> = [
+  { id: 'home', label: '홈' },
+  { id: 'records', label: '기록' },
+  { id: 'storage', label: '저장소' },
+];
+
+const categoryLabels: Record<ActivityCategory, string> = {
+  study: 'Study',
+  play: 'Play',
+  community: 'Crew',
+  project: 'Project',
+  career: 'Career',
+};
+
+function prettyDate(date: string) {
+  return date.replaceAll('-', '.');
+}
+
+function ArchiveHome({
+  cards,
+  onRecord,
+  onOpenStorage,
+}: {
+  cards: ExperienceCard[];
+  onRecord: () => void;
+  onOpenStorage: () => void;
+}) {
+  const currentMonth = new Date().toISOString().slice(0, 7);
+  const monthCards = cards.filter((card) => card.date.startsWith(currentMonth));
+  const fileCount = cards.filter((card) => card.evidenceName).length;
+  const goal = 8;
+  const progress = Math.min(100, Math.round((monthCards.length / goal) * 100));
+
+  return (
+    <>
+      <header className="archive-home-hero">
+        <div>
+          <p>경험과 자료가 연결될수록 나만의 대학생활 아카이브가 더 선명해져요.</p>
+        </div>
+        <button type="button" onClick={onRecord}><Plus size={18} /> 새 경험 기록</button>
+      </header>
+
+      <section className="archive-home-metrics" aria-label="아카이브 요약">
+        <article><span><FileText /></span><div><small>전체 기록</small><strong>{cards.length}<em>개</em></strong><p>차곡차곡 쌓인 경험</p></div></article>
+        <article><span><CalendarDays /></span><div><small>이번 달 기록</small><strong>{monthCards.length}<em>개</em></strong><p>이번 달에 남긴 순간</p></div></article>
+        <article><span><ImagePlus /></span><div><small>첨부 자료</small><strong>{fileCount}<em>개</em></strong><p>사진·문서·링크</p></div></article>
+        <article><span><Sparkles /></span><div><small>누적 포인트</small><strong>{cards.reduce((sum, card) => sum + card.points, 0)}<em>P</em></strong><p>기록으로 만든 성장</p></div></article>
+      </section>
+
+      <div className="archive-home-grid">
+        <section className="archive-home-recent">
+          <header><div><small>RECENT RECORDS</small><h2>최근 기록</h2></div><button type="button" onClick={onOpenStorage}>모두 보기 <ChevronRight size={15} /></button></header>
+          <div>
+            {cards.slice(0, 4).map((card, index) => (
+              <article key={card.id}>
+                <span className={`archive-record-icon is-${card.category}`}>{index + 1}</span>
+                <div><small>{categoryLabels[card.category]} · {prettyDate(card.date)}</small><h3>{card.title}</h3><p>{card.summary}</p></div>
+                <strong>+{card.points}P</strong>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        <aside className="archive-home-side">
+          <article className="archive-month-goal">
+            <header><span><Target size={18} /></span><div><small>MONTHLY GOAL</small><h2>이번 달 기록 목표</h2></div></header>
+            <div><strong>{monthCards.length}</strong><span>/ {goal}개의 경험</span></div>
+            <div className="archive-goal-track"><span style={{ width: `${progress}%` }} /></div>
+            <p>{progress >= 100 ? '이번 달 목표를 달성했어요!' : `${goal - monthCards.length}개만 더 기록하면 목표를 달성해요.`}</p>
+          </article>
+          <article className="archive-tag-cloud">
+            <header><Tag size={16} /><h2>자주 기록한 태그</h2></header>
+            <div><span>#데이터분석</span><span>#스터디</span><span>#프로젝트</span><span>#캠퍼스</span><span>#성장기록</span></div>
+          </article>
+        </aside>
+      </div>
+    </>
+  );
+}
+
+function ArchiveRecordForm({ onSaved }: { onSaved: () => void }) {
+  const { addExperience } = useApp();
+  const [title, setTitle] = useState('');
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [category, setCategory] = useState<ActivityCategory>('study');
+  const [summary, setSummary] = useState('');
+  const [detail, setDetail] = useState('');
+  const [evidenceName, setEvidenceName] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  const submit = (event: FormEvent) => {
+    event.preventDefault();
+    if (!title.trim() || !summary.trim()) return;
+    addExperience({
+      title: title.trim(),
+      date,
+      category,
+      summary: summary.trim(),
+      detail: detail.trim() || summary.trim(),
+      evidenceName: evidenceName || undefined,
+      points: 120,
+      visibility: 'public',
+      accent: '#4d82d7',
+    });
+    setSaved(true);
+    window.setTimeout(() => {
+      setSaved(false);
+      onSaved();
+    }, 700);
+  };
+
+  return (
+    <form className="archive-record-form" onSubmit={submit}>
+      {saved && <div className="archive-save-toast">기록이 아카이브에 저장되었습니다.</div>}
+      <header>
+        <div><small>NEW EXPERIENCE</small><h1>경험 기록하기</h1><p>오늘의 경험을 구체적인 자료와 함께 남겨보세요.</p></div>
+        <button type="submit">기록 저장</button>
+      </header>
+
+      <section>
+        <div className="archive-form-section-title"><span>01</span><div><h2>기본 정보</h2><p>경험을 가장 잘 설명하는 정보를 입력해 주세요.</p></div></div>
+        <div className="archive-form-fields">
+          <label className="is-wide"><span>기록 제목</span><input required value={title} onChange={(event) => setTitle(event.target.value)} placeholder="경험의 제목을 입력하세요" /></label>
+          <label><span>분류</span><select value={category} onChange={(event) => setCategory(event.target.value as ActivityCategory)}><option value="study">Study</option><option value="play">Play</option><option value="community">Crew</option><option value="project">Project</option><option value="career">Career</option></select></label>
+          <label><span>날짜</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} /></label>
+          <label className="is-wide"><span>한 줄 요약</span><input required value={summary} onChange={(event) => setSummary(event.target.value)} placeholder="무엇을 경험했는지 한 문장으로 남겨보세요" /></label>
+          <label className="is-wide"><span>상세 기록</span><textarea value={detail} onChange={(event) => setDetail(event.target.value)} placeholder="배운 점, 어려웠던 점, 다음에 시도하고 싶은 것을 자유롭게 기록하세요." /></label>
+        </div>
+      </section>
+
+      <section>
+        <div className="archive-form-section-title"><span>02</span><div><h2>사진 및 자료</h2><p>기억을 생생하게 만드는 사진, 파일, 링크를 함께 보관해요.</p></div></div>
+        <label className="archive-record-upload">
+          <ImagePlus size={32} />
+          <strong>{evidenceName || '사진 또는 파일을 이곳에 놓아주세요'}</strong>
+          <span>PNG, JPG, PDF · 최대 20MB</span>
+          <em><Upload size={15} /> 파일 선택</em>
+          <input type="file" onChange={(event) => setEvidenceName(event.target.files?.[0]?.name ?? '')} />
+        </label>
+        <div className="archive-link-field"><Link2 size={18} /><input aria-label="관련 링크" placeholder="관련 링크를 붙여 넣으세요" /></div>
+      </section>
+    </form>
+  );
+}
+
+function StorageDetail({ card, index, onClose }: { card: ExperienceCard; index: number; onClose: () => void }) {
+  return (
+    <section className="archive-storage-detail">
+      <button className="archive-detail-close" type="button" onClick={onClose} aria-label="상세 닫기"><X /></button>
+      <div className="archive-detail-media">
+        <div className="archive-detail-gallery">
+          <button type="button" aria-label="이전 이미지"><ChevronLeft /></button>
+          <figure className={`archive-storage-thumb is-${index % 8}`}><span>프로젝트 대표 이미지</span></figure>
+          <figure className={`archive-storage-thumb is-${(index + 3) % 8}`}><span>분석 자료 일부</span></figure>
+          <button type="button" aria-label="다음 이미지"><ChevronRight /></button>
+        </div>
+        <div className="archive-detail-resources">
+          <article><header><FileText size={17} /><h3>파일 목록</h3><b>4</b></header>{['survey_data.csv', 'data_preprocessing.ipynb', 'analysis_code.py', card.evidenceName || 'result_visualization.png'].map((file) => <p key={file}><span>{file}</span><small>24.3 KB</small><Download size={14} /></p>)}<button type="button"><Download size={15} /> 전체 파일 다운로드</button></article>
+          <article><header><Link2 size={17} /><h3>관련 링크</h3><b>3</b></header>{['GitHub 저장소', '발표 자료 (PDF)', '프로젝트 보고서'].map((link) => <p key={link}><span><strong>{link}</strong><small>campus.quest/archive</small></span><ExternalLink size={14} /></p>)}</article>
+        </div>
+        <div className="archive-detail-tags"><strong>태그</strong><span>#데이터분석</span><span>#Python</span><span>#시각화</span><span>#프로젝트</span></div>
+      </div>
+      <article className="archive-detail-copy">
+        <header><span>{categoryLabels[card.category]}</span><time>{prettyDate(card.date)}</time><small>채원</small><button type="button"><MoreVertical /></button></header>
+        <h1>{card.title}</h1>
+        <p className="archive-detail-lead">{card.summary}</p>
+        <section><h2>핵심 내용</h2><ul><li>수집한 데이터를 정리하고 의미 있는 패턴을 찾았습니다.</li><li>다양한 관점으로 결과를 시각화하고 인사이트를 도출했습니다.</li><li>프로젝트 과정을 팀원들과 공유하고 다음 목표를 정했습니다.</li></ul></section>
+        <section><h2>소감</h2><p>{card.detail}</p></section>
+        <section><h2>어려운 점 / 극복 과정</h2><ol><li>결측치와 이상치 처리 방법을 비교해 해결</li><li>팀원과의 리뷰를 통해 결과 해석을 보완</li><li>우선순위를 정해 제한된 시간 안에 마무리</li></ol></section>
+        <footer><span><Eye size={18} />조회수<strong>124</strong></span><span><Heart size={18} />좋아요<strong>18</strong></span><span><Bookmark size={18} />저장<strong>32</strong></span></footer>
+      </article>
+    </section>
+  );
+}
+
+function ArchiveStorage({ cards, selected, onSelect, onClose }: { cards: ExperienceCard[]; selected: number | null; onSelect: (index: number) => void; onClose: () => void }) {
+  const [filter, setFilter] = useState<StorageFilter>('all');
+  const [query, setQuery] = useState('');
+  const repeated = cards.length > 0 ? Array.from({ length: Math.max(8, cards.length) }, (_, index) => cards[index % cards.length]) : [];
+  const visible = repeated.filter((card) => (filter === 'all' || card.category === filter) && (!query || `${card.title} ${card.summary}`.toLowerCase().includes(query.toLowerCase())));
+
+  if (selected !== null && repeated[selected]) return <StorageDetail card={repeated[selected]} index={selected} onClose={onClose} />;
+
+  return (
+    <section className="archive-storage">
+      <header><div><small>MY COLLECTION</small><h1>저장소</h1><p>기록에 첨부한 사진과 자료를 한눈에 살펴보세요.</p></div><label><Search size={17} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="저장 자료 검색" /></label></header>
+      <div className="archive-storage-toolbar">
+        <div>{([['all', '전체'], ['play', 'Play'], ['study', 'Study'], ['community', 'Crew']] as const).map(([id, label]) => <button type="button" key={id} className={filter === id ? 'is-active' : ''} onClick={() => setFilter(id)}>{label}</button>)}</div>
+        <select aria-label="저장소 정렬"><option>최신순</option><option>오래된순</option></select>
+      </div>
+      <div className="archive-storage-grid">
+        {visible.map((card, index) => (
+          <button type="button" className={`archive-storage-card is-${card.category}`} key={`${card.id}-${index}`} onClick={() => onSelect(index)}>
+            <span className={`archive-storage-thumb is-${index % 8}`} aria-hidden="true"><em>{index % 3 === 0 ? 'PROJECT' : index % 3 === 1 ? 'DATA' : 'NOTE'}</em></span>
+            <span className="archive-storage-card__copy"><small>{categoryLabels[card.category]}</small><strong>{card.title}</strong><p>{card.summary}</p></span>
+            <MoreVertical size={17} />
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function ArchivePage() {
+  const { state } = useApp();
+  const [activeTab, setActiveTab] = useState<ArchiveTab>('home');
+  const [selectedStorage, setSelectedStorage] = useState<number | null>(null);
+  const sortedCards = useMemo(() => [...state.experiences].sort((a, b) => b.date.localeCompare(a.date)), [state.experiences]);
+
+  const changeTab = (tab: ArchiveTab) => {
+    setActiveTab(tab);
+    setSelectedStorage(null);
+  };
+
+  return (
+    <main className="figma-archive archive-redesign" aria-label="경험 아카이브">
+      <header className="archive-page-intro">
+        <h1>Archive</h1>
+        <p>나의 모든 순간을 한 곳에</p>
+      </header>
+      <section className="archive-tabs-shell">
+        <nav className="archive-primary-tabs" aria-label="아카이브 메뉴">
+          {tabItems.map((tab) => <button type="button" key={tab.id} className={activeTab === tab.id ? 'is-active' : ''} aria-current={activeTab === tab.id ? 'page' : undefined} onClick={() => changeTab(tab.id)}>{tab.label}</button>)}
+        </nav>
+        <div className="archive-tab-panel">
+          {activeTab === 'home' && <ArchiveHome cards={sortedCards} onRecord={() => changeTab('records')} onOpenStorage={() => changeTab('storage')} />}
+          {activeTab === 'records' && <ArchiveRecordForm onSaved={() => changeTab('home')} />}
+          {activeTab === 'storage' && (
+            <ArchiveStorage
+              cards={sortedCards}
+              selected={selectedStorage}
+              onSelect={(index) => {
+                setSelectedStorage(index);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              onClose={() => setSelectedStorage(null)}
+            />
+          )}
+        </div>
+      </section>
+    </main>
+  );
 }
