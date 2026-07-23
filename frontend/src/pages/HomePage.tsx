@@ -9,7 +9,7 @@ import {
   Tag,
   Upload,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
 
 const activities = [
@@ -38,6 +38,8 @@ export function HomePage() {
   const [record, setRecord] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [showcaseIndex, setShowcaseIndex] = useState(0);
+  const [showBackToTop, setShowBackToTop] = useState(false);
+  const [showToBottom, setShowToBottom] = useState(false);
   const unlocked = achievements.filter((item) => item.unlocked);
   const points = state.experiences.reduce((sum, item) => sum + item.points, 0);
   const featured = unlocked[0];
@@ -53,6 +55,21 @@ export function HomePage() {
   const presets = presetItems;
 
   const today = useMemo(() => new Intl.DateTimeFormat('ko-KR', { month: 'long', day: 'numeric' }).format(new Date()), []);
+
+  useEffect(() => {
+    const updateScrollActions = () => {
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      setShowBackToTop(window.scrollY > 96);
+      setShowToBottom(maxScroll > 96 && maxScroll - window.scrollY > 96);
+    };
+    updateScrollActions();
+    window.addEventListener('scroll', updateScrollActions, { passive: true });
+    window.addEventListener('resize', updateScrollActions);
+    return () => {
+      window.removeEventListener('scroll', updateScrollActions);
+      window.removeEventListener('resize', updateScrollActions);
+    };
+  }, []);
 
   const submitRecord = () => {
     const value = record.trim();
@@ -73,12 +90,12 @@ export function HomePage() {
         <div className="home-record-column">
           <article className="record-card">
             <h2>오늘의 기록을 남겨보세요.</h2>
+            <div className="record-label"><strong>사진 추가</strong><small>사진을 드래그하거나 버튼을 눌러 추가하세요.</small></div>
+            <label className="record-dropzone"><ImagePlus size={34} /><input type="file" accept="image/*" aria-label="사진 추가" /></label>
             <div className="record-editor">
               <textarea maxLength={2000} value={record} onChange={(event) => setRecord(event.target.value)} placeholder={'오늘은 어떤 하루였나요?\n자유롭게 작성해보세요.'} />
               <span>{recordLength.toLocaleString()} / 2,000</span>
             </div>
-            <div className="record-label"><strong>사진 추가</strong><small>사진을 드래그하거나 버튼을 눌러 추가하세요.</small></div>
-            <label className="record-dropzone"><ImagePlus size={30} /><span>사진 추가</span><input type="file" accept="image/*" /></label>
             <div className="record-attachments">
               <div><strong>첨부</strong><span><button aria-label="링크 첨부"><Link2 /></button><button aria-label="태그 추가"><Tag /></button><button aria-label="이모지 추가"><Smile /></button></span></div>
               <button className="file-upload"><Upload size={17} /> 파일 업로드<input type="file" /></button>
@@ -131,14 +148,30 @@ export function HomePage() {
 
           <div className="showcase-dots">{[0, 1, 2].map((index) => <button key={index} className={showcaseIndex === index ? 'is-active' : ''} onClick={() => setShowcaseIndex(index)} aria-label={`${index + 1}번 섹션 보기`} />)}</div>
         </article>
-        <a className="home-scroll-cue" href="#recommendations"><ChevronDown /> 스크롤 다운</a>
       </section>
 
       <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="추천 활동">
         <RecommendationRow title="추천활동" items={activities} />
         <RecommendationRow title="프리셋 추천활동" items={presets} preset />
-        <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ChevronDown />맨 위로</button>
       </section>
+      {(showBackToTop || showToBottom) && (
+        <div className="home-scroll-actions" aria-label="페이지 이동">
+          {showBackToTop && (
+            <button className="home-scroll-action back-to-top" aria-label="맨 위로 이동" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>
+              <ChevronDown />맨 위로
+            </button>
+          )}
+          {showToBottom && (
+            <button
+              className="home-scroll-action scroll-to-bottom"
+              aria-label="맨 밑으로 이동"
+              onClick={() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'smooth' })}
+            >
+              <ChevronDown />맨 밑으로
+            </button>
+          )}
+        </div>
+      )}
     </div>
   );
 }

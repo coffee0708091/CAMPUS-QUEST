@@ -3,6 +3,7 @@ import {
   BookOpenCheck,
   ChevronRight,
   Home,
+  Menu,
   Trophy,
   Users,
   ChevronLeft,
@@ -28,7 +29,7 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
   return (
     <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`}>
       <button className="sidebar-toggle" onClick={onToggle} aria-label={collapsed ? '사이드바 펼치기' : '사이드바 접기'}>
-        <ChevronLeft size={20} />
+        {collapsed ? <Menu size={20} /> : <ChevronLeft size={20} />}
       </button>
       <button
         className="brand"
