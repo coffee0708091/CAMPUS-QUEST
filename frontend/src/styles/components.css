@@ -3966,3 +3966,7 @@
 .app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid var(--page-shell-border);border-radius:var(--page-shell-radius);overflow:hidden;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow);isolation:isolate}
 .app-frame:not(.is-home) .crew-reference,.app-frame.is-home .home-dashboard{border-color:var(--page-shell-border);background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.42),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow)}
 @media(max-width:620px){.app-frame{--page-shell-radius:15px}.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px)}}
+.settings-form-card .form-grid > label:nth-of-type(7),
+.settings-form-card .form-grid > label:nth-of-type(8) {
+  display: none;
+}

@@ -32,3 +32,6 @@ file_size_limit = "5MiB"
 
 [functions.organize-experience]
 verify_jwt = true
+
+[functions.analysis-orchestrator]
+verify_jwt = true

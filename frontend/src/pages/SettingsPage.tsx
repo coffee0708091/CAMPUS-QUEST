@@ -1,11 +1,12 @@
-import { RotateCcw, Save, SlidersHorizontal, UserRound } from 'lucide-react';
+import { LogOut, RotateCcw, Save, SlidersHorizontal, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../components/common/Button';
 import { useApp } from '../contexts/AppContext';
+import { logoutLocalAccount } from '../services/localAuth';
 import type { UserProfile } from '../types';
 
 export function SettingsPage() {
-  const { state, updateProfile, resetDemo, setOnboardingOpen } = useApp();
+  const { state, updateProfile, resetDemo, setOnboardingOpen, setCurrentPage } = useApp();
   const [profile, setProfile] = useState<UserProfile>(state.profile);
   const [hobbies, setHobbies] = useState(state.profile.hobbies.join(', '));
   const [saved, setSaved] = useState(false);
@@ -21,12 +22,14 @@ export function SettingsPage() {
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
-    updateProfile({
-      ...profile,
-      hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean),
-    });
+    updateProfile({ ...profile, hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean) });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1800);
+  };
+
+  const logout = () => {
+    logoutLocalAccount();
+    setCurrentPage('login');
   };
 
   return (
@@ -39,6 +42,7 @@ export function SettingsPage() {
           <span>{profile.university}</span>
           <strong>{profile.major || '전공 미설정'}</strong>
         </div>
+        <Button variant='ghost' icon={<LogOut size={17} />} onClick={logout}>로그아웃</Button>
         <Button variant="secondary" onClick={() => setOnboardingOpen(true)}>시작 설정 다시 보기</Button>
       </section>
 

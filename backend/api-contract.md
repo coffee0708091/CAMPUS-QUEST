@@ -2,7 +2,7 @@
 
 > 프론트엔드 구현을 기준으로 정리한 초안입니다. 실제 백엔드 설계 시 인증·권한·파일 저장 정책을 함께 확정해야 합니다.
 
-> 현재 구현된 Supabase MVP 계약은 `../docs/backend-mvp-design.md`와 `../supabase/`를 기준으로 합니다. 아래 REST 경로는 초기 프론트엔드 초안의 참고 목록이며 아직 구현된 엔드포인트가 아닙니다.
+> 현재 구현된 Supabase MVP 계약은 `./docs/backend-mvp-design.md`와 `./supabase/`를 기준으로 합니다. 아래 REST 경로는 초기 프론트엔드 초안의 참고 목록이며 아직 구현된 엔드포인트가 아닙니다.
 
 ## Profile
 
@@ -43,3 +43,11 @@
 ## Files
 
 실제 서비스에서는 이미지·PDF·자격증 증빙 파일을 객체 스토리지에 저장하고, DB에는 메타데이터와 접근 권한만 보관하는 구성을 권장합니다.
+
+## Mock AI Analysis Scaffold
+
+- `POST /functions/v1/analysis-orchestrator`
+  - experience action: 경험 요약, 업무 관련성, 표준 역량 저장
+  - career action: 진로 프로필 캐시와 필요 역량 저장
+
+현재는 외부 AI API를 호출하지 않는다. 상세 설계는 `./docs/AI_BACKEND_SCAFFOLD.md`를 따른다.

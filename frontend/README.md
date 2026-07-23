@@ -18,10 +18,13 @@ npm run dev
 - 향후 API 교체 지점: `src/services/api.ts`
 - 디자인 토큰: `src/styles/globals.css`
 - 화면별 세부 스타일: `src/styles/components.css`
+- UI 구현 정리: `docs/UI_IMPLEMENTATION_SUMMARY.md`
+- 디자인 수정 안내: `docs/design-notes.md`
+- 제품 정책 미확정 항목: `docs/open-questions.md`
 
 ## 환경 변수
 
-백엔드가 연결되면 프로젝트 루트에 `.env`를 만들고 아래 값을 설정할 수 있습니다.
+백엔드가 연결되면 `frontend/.env`를 만들고 아래 값을 설정할 수 있습니다.
 
 ```env
 VITE_API_BASE_URL=http://localhost:3000/api

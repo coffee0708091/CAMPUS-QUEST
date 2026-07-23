@@ -44,10 +44,13 @@ const AppContext = createContext<AppContextValue | null>(null);
 
 const STORAGE_KEY = 'cq-platform-state-v1';
 const ONBOARDING_KEY = 'cq-onboarding-completed-v1';
+const SIGNUP_KEY = 'cq-signup-completed-v1';
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useLocalStorage<AppState>(STORAGE_KEY, defaultState);
-  const [currentPage, setCurrentPage] = useState<PageId>('home');
+  const [currentPage, setCurrentPage] = useState<PageId>(() => {
+    return window.localStorage.getItem(SIGNUP_KEY) === 'true' ? 'home' : 'login';
+  });
   const [searchTerm, setSearchTerm] = useState('');
   const [isExperienceModalOpen, setExperienceModalOpen] = useState(false);
   const [isOnboardingOpen, setOnboardingOpenState] = useState(() => {

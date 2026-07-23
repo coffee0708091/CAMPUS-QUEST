@@ -3,6 +3,8 @@ import { useApp } from '../../contexts/AppContext';
 import { Button } from '../common/Button';
 
 const pageLabels = {
+  login: ['로그인', 'CAMPUS QUEST에 다시 오신 것을 환영합니다.'],
+  signup: ['회원가입', 'CAMPUS QUEST를 시작합니다.'],
   home: ['오늘의 CQ', '오늘의 작은 경험이 내일의 업적이 됩니다.'],
   archive: ['나의 아카이브', '공부와 놀이를 가리지 않고 경험을 기록하세요.'],
   crew: ['CREW', '함께할수록 더 오래 기억되는 경험을 만들어보세요.'],

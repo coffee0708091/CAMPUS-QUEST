@@ -6,4 +6,4 @@ dist/
 !**/.env.example
 .DS_Store
 *.log
-supabase/.temp/
+backend/supabase/.temp/

@@ -19,6 +19,12 @@ const radarSkills=[
 ];
 const radarPoint=(value:number,index:number,radius=102)=>{const angle=-Math.PI/2+index*Math.PI/3,r=radius*value/100;return`${180+Math.cos(angle)*r},${142+Math.sin(angle)*r}`};
 function scoreSkills(cards:ExperienceCard[]){return radarSkills.map(skill=>Math.min(100,Math.round(cards.reduce((sum,card)=>sum+card.points*skill.weights[card.category]*(card.evidenceName?1.12:1),0)*.42)))}
+const careerSignals=['기획','운영','협업','팀','리더','발표','프로젝트','제작','연구','공모전','대회','축제','봉사','멘토','인턴','직무'];
+function isCareerRelevant(card:ExperienceCard){
+ if(card.category!=='play')return true;
+ const text=`${card.title} ${card.summary} ${card.detail}`;
+ return careerSignals.some(signal=>text.includes(signal));
+}
 const actionMap=[
  '\uC804\uACF5 \uC2EC\uD654 \uC2A4\uD130\uB514\uB97C \uC9C4\uD589\uD558\uACE0 \uD559\uC2B5 \uACB0\uACFC\uB97C \uC815\uB9AC\uD558\uAE30',
  '\uC2E4\uC81C \uBD88\uD3B8\uC744 \uD574\uACB0\uD558\uB294 \uC18C\uADDC\uBAA8 \uD504\uB85C\uC81D\uD2B8 \uC9C4\uD589\uD558\uAE30',
@@ -41,7 +47,7 @@ function FuturePathway({onPast}:{onPast:()=>void}){
 }
 export function GuidePage(){
  const{state,setCurrentPage}=useApp(),[selected,setSelected]=useState(0),[mode,setMode]=useState<'past'|'future'>('past');
- const milestones=useMemo(()=>[...state.experiences].sort((a,b)=>a.date.localeCompare(b.date)).slice(-8),[state.experiences]),active=milestones[selected]??milestones[0];
+ const milestones=useMemo(()=>state.experiences.filter(isCareerRelevant).sort((a,b)=>a.date.localeCompare(b.date)).slice(-8),[state.experiences]),active=milestones[selected]??milestones[0];
  const career=state.profile.careerInterest||'\uC544\uC9C1 \uC9C4\uB85C\uB97C \uC124\uC815\uD558\uC9C0 \uC54A\uC558\uC5B4\uC694';
  const radarScores=scoreSkills(state.experiences),currentPoints=radarScores.map((value,index)=>radarPoint(value,index)).join(' '),targetPoints=radarSkills.map((skill,index)=>radarPoint(skill.target,index)).join(' '),fit=Math.round(radarScores.reduce((sum,value,index)=>sum+Math.min(value,radarSkills[index].target)/radarSkills[index].target,0)/radarSkills.length*100);
  const selectedScores=active?scoreSkills([active]):[0,0,0,0,0,0],strongest=radarSkills[selectedScores.indexOf(Math.max(...selectedScores))]?.label;

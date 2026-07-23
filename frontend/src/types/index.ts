@@ -4,6 +4,8 @@
  */
 
 export type PageId =
+  | 'login'
+  | 'signup'
   | 'home'
   | 'archive'
   | 'crew'
