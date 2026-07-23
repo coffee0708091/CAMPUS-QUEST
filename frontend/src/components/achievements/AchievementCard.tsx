@@ -9,6 +9,7 @@ const categoryClass = {
   project: 'purple',
   career: 'green',
   balance: 'gold',
+  evidence: 'green',
 } as const;
 
 export function AchievementCard({ badge }: { badge: AchievementBadge }) {

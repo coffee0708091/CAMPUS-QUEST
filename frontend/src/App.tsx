@@ -1,6 +1,5 @@
 import { AppShell } from './components/layout/AppShell';
 import { ExperienceCardModal } from './components/achievements/ExperienceCardModal';
-import { OnboardingModal } from './components/onboarding/OnboardingModal';
 import { useApp } from './contexts/AppContext';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { ArchivePage } from './pages/ArchivePage';
@@ -18,8 +17,6 @@ export default function App() {
     currentPage,
     isExperienceModalOpen,
     setExperienceModalOpen,
-    isOnboardingOpen,
-    setOnboardingOpen,
   } = useApp();
 
   const page = {
@@ -37,10 +34,6 @@ export default function App() {
       <ExperienceCardModal
         open={isExperienceModalOpen}
         onClose={() => setExperienceModalOpen(false)}
-      />
-      <OnboardingModal
-        open={isOnboardingOpen}
-        onClose={() => setOnboardingOpen(false)}
       />
     </>
   );

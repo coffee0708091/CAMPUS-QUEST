@@ -1,7 +1,8 @@
-import { FileText, Sparkles, UploadCloud } from 'lucide-react';
-import { useMemo, useState, type FormEvent } from 'react';
+import { FileText, Sparkles } from 'lucide-react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useApp } from '../../contexts/AppContext';
-import type { ActivityCategory, Visibility } from '../../types';
+import { confirmExperience } from '../../services/api';
+import type { ActivityCategory, ActivityType, EvidenceType } from '../../types';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
@@ -10,183 +11,162 @@ interface ExperienceCardModalProps {
   onClose: () => void;
 }
 
-const accentByCategory: Record<ActivityCategory, string> = {
-  study: 'blue',
-  play: 'orange',
-  community: 'amber',
-  project: 'indigo',
-  career: 'green',
-};
+const categoryOptions: Array<{ value: ActivityCategory; label: string }> = [
+  { value: 'study', label: 'STUDY · 공부' },
+  { value: 'play', label: 'PLAY · 취미/여가' },
+  { value: 'community', label: 'COMMUNITY · 공동체' },
+  { value: 'project', label: 'PROJECT · 프로젝트' },
+  { value: 'career', label: 'CAREER · 진로/취업' },
+];
+
+const activityTypeOptions: Array<{ value: ActivityType; label: string }> = [
+  { value: 'project', label: '프로젝트' },
+  { value: 'competition', label: '대회·공모전' },
+  { value: 'club', label: '동아리' },
+  { value: 'course', label: '수업·학습' },
+  { value: 'volunteer', label: '봉사' },
+  { value: 'internship', label: '인턴십' },
+  { value: 'part_time', label: '아르바이트' },
+  { value: 'research', label: '연구' },
+  { value: 'certificate', label: '자격·인증' },
+  { value: 'other', label: '기타' },
+];
+
+const evidenceTypeOptions: Array<{ value: EvidenceType; label: string }> = [
+  { value: 'text_only', label: '텍스트 기록' },
+  { value: 'photo', label: '사진' },
+  { value: 'participation_document', label: '참여 문서' },
+  { value: 'result_document', label: '결과물 문서' },
+  { value: 'certificate', label: '수료증·인증서' },
+  { value: 'presentation', label: '발표 자료' },
+  { value: 'link', label: '링크' },
+  { value: 'other', label: '기타' },
+];
 
 export function ExperienceCardModal({ open, onClose }: ExperienceCardModalProps) {
-  const { addExperience } = useApp();
+  const { candidate, clearCandidate, refreshServerData } = useApp();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ActivityCategory>('study');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [detail, setDetail] = useState('');
-  const [summary, setSummary] = useState('');
-  const [visibility, setVisibility] = useState<Visibility>('private');
-  const [evidenceName, setEvidenceName] = useState('');
+  const [activityType, setActivityType] = useState<ActivityType>('other');
+  const [date, setDate] = useState('');
+  const [organization, setOrganization] = useState('');
+  const [description, setDescription] = useState('');
+  const [evidenceType, setEvidenceType] = useState<EvidenceType>('text_only');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const generatedSummary = useMemo(() => {
-    if (!detail.trim()) return '';
-    const cleaned = detail.trim().replace(/\s+/g, ' ');
-    return cleaned.length > 72 ? `${cleaned.slice(0, 72)}…` : cleaned;
-  }, [detail]);
+  useEffect(() => {
+    if (!candidate) return;
+    setTitle(candidate.title);
+    setCategory(candidate.category);
+    setActivityType(candidate.activity_type);
+    setDate(candidate.activity_date ?? '');
+    setOrganization(candidate.organization ?? '');
+    setDescription(candidate.description);
+    setEvidenceType(candidate.evidence_type);
+    setError('');
+  }, [candidate]);
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    if (!title.trim() || !detail.trim()) return;
-
-    addExperience({
-      title: title.trim(),
-      category,
-      date,
-      summary: summary.trim() || generatedSummary,
-      detail: detail.trim(),
-      evidenceName: evidenceName || undefined,
-      points: evidenceName ? 30 : 20,
-      visibility,
-      accent: accentByCategory[category],
-    });
-
-    setTitle('');
-    setCategory('study');
-    setDetail('');
-    setSummary('');
-    setEvidenceName('');
-    setVisibility('private');
-    onClose();
+    if (!candidate || !title.trim() || !description.trim()) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      await confirmExperience({
+        experienceId: candidate.id,
+        expectedVersion: candidate.version,
+        title: title.trim(),
+        category,
+        activityType,
+        activityDate: date || null,
+        organization: organization.trim() || null,
+        description: description.trim(),
+        evidenceType,
+      });
+      clearCandidate();
+      await refreshServerData();
+    } catch (caught) {
+      setError(caught instanceof Error ? caught.message : '경험을 확정하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
     <Modal
-      open={open}
+      open={open && Boolean(candidate)}
       onClose={onClose}
-      title="새 경험 카드 만들기"
-      description="작은 활동도 충분합니다. 기록이 쌓이면 업적과 칭호로 연결됩니다."
+      title="AI가 정리한 경험을 확인해 주세요"
+      description="확정하기 전에는 점수와 업적에 반영되지 않습니다. 필요한 항목을 직접 고칠 수 있어요."
       width="lg"
     >
-      <form className="form-grid" onSubmit={handleSubmit}>
-        <label className="field field--wide">
-          <span>경험 제목 *</span>
-          <input
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-            placeholder="예: 첫 해커톤에서 사용자 인터뷰 진행"
-            required
-          />
-        </label>
-
-        <label className="field">
-          <span>분류 *</span>
-          <select
-            value={category}
-            onChange={(event) => setCategory(event.target.value as ActivityCategory)}
-          >
-            <option value="study">STUDY · 공부</option>
-            <option value="play">PLAY · 취미/여가</option>
-            <option value="community">CREW · 커뮤니티</option>
-            <option value="project">PROJECT · 프로젝트</option>
-            <option value="career">CAREER · 진로/취업</option>
-          </select>
-        </label>
-
-        <label className="field">
-          <span>날짜 *</span>
-          <input
-            type="date"
-            value={date}
-            onChange={(event) => setDate(event.target.value)}
-            required
-          />
-        </label>
-
-        <label className="field field--wide">
-          <span>무엇을 했나요? *</span>
-          <textarea
-            value={detail}
-            onChange={(event) => setDetail(event.target.value)}
-            placeholder="활동 과정, 맡은 역할, 어려웠던 점, 배운 점을 자유롭게 적어주세요."
-            rows={5}
-            required
-          />
-        </label>
-
-        <div className="ai-summary-box field--wide">
-          <div>
-            <Sparkles size={18} />
-            <strong>AI 요약 미리보기</strong>
+      {candidate && (
+        <form className="form-grid" onSubmit={(event) => void handleSubmit(event)}>
+          <div className="ai-summary-box field--wide candidate-status">
+            <div><Sparkles size={18} /><strong>AI 후보</strong></div>
+            <p>신뢰도 {Math.round(candidate.confidence * 100)}% · 버전 {candidate.version}</p>
+            {candidate.needs_confirmation && <small>정확도가 낮은 항목을 특히 확인해 주세요.</small>}
           </div>
-          <p>{summary || generatedSummary || '내용을 입력하면 카드용 한 줄 요약이 나타납니다.'}</p>
-          <button
-            type="button"
-            onClick={() => setSummary(generatedSummary)}
-            disabled={!generatedSummary}
-          >
-            요약 적용
-          </button>
-        </div>
 
-        <label className="field field--wide">
-          <span>카드 요약</span>
-          <input
-            value={summary}
-            onChange={(event) => setSummary(event.target.value)}
-            placeholder="AI 요약을 적용하거나 직접 수정할 수 있어요."
-          />
-        </label>
+          <label className="field field--wide">
+            <span>경험 제목 *</span>
+            <input value={title} onChange={(event) => setTitle(event.target.value)} required />
+          </label>
 
-        <label className="upload-field field--wide">
-          <UploadCloud size={24} />
-          <div>
-            <strong>사진·파일 첨부</strong>
-            <span>프로토타입에서는 파일명만 저장합니다.</span>
-          </div>
-          <input
-            type="file"
-            onChange={(event) => setEvidenceName(event.target.files?.[0]?.name ?? '')}
-          />
-          {evidenceName && (
-            <small>
-              <FileText size={14} /> {evidenceName}
-            </small>
+          <label className="field">
+            <span>분류 *</span>
+            <select value={category} onChange={(event) => setCategory(event.target.value as ActivityCategory)}>
+              {categoryOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+
+          <label className="field">
+            <span>활동 유형 *</span>
+            <select value={activityType} onChange={(event) => setActivityType(event.target.value as ActivityType)}>
+              {activityTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+
+          <label className="field">
+            <span>날짜</span>
+            <input type="date" value={date} onChange={(event) => setDate(event.target.value)} />
+          </label>
+
+          <label className="field">
+            <span>기관·단체</span>
+            <input value={organization} onChange={(event) => setOrganization(event.target.value)} placeholder="없으면 비워두세요" />
+          </label>
+
+          <label className="field field--wide">
+            <span>경험 설명 *</span>
+            <textarea value={description} onChange={(event) => setDescription(event.target.value)} rows={6} required />
+          </label>
+
+          <label className="field field--wide">
+            <span>증빙 유형</span>
+            <select value={evidenceType} onChange={(event) => setEvidenceType(event.target.value as EvidenceType)}>
+              {evidenceTypeOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+
+          {candidate.attachments && candidate.attachments.length > 0 && (
+            <div className="candidate-attachments field--wide">
+              <strong>첨부된 이미지</strong>
+              {candidate.attachments.map((attachment) => (
+                <span key={attachment.id}><FileText size={14} /> {attachment.original_name}</span>
+              ))}
+            </div>
           )}
-        </label>
 
-        <fieldset className="field field--wide radio-fieldset">
-          <legend>공개 범위</legend>
-          <label>
-            <input
-              type="radio"
-              checked={visibility === 'private'}
-              onChange={() => setVisibility('private')}
-            />
-            <span>
-              <strong>나만 보기</strong>
-              <small>개인 추억과 학습 기록으로 보관</small>
-            </span>
-          </label>
-          <label>
-            <input
-              type="radio"
-              checked={visibility === 'public'}
-              onChange={() => setVisibility('public')}
-            />
-            <span>
-              <strong>공개하기</strong>
-              <small>다른 사용자와 크루가 참고할 수 있음</small>
-            </span>
-          </label>
-        </fieldset>
+          {error && <p className="form-error field--wide" role="alert">{error}</p>}
 
-        <div className="modal-actions field--wide">
-          <Button type="button" variant="ghost" onClick={onClose}>
-            취소
-          </Button>
-          <Button type="submit">경험 카드 저장</Button>
-        </div>
-      </form>
+          <div className="modal-actions field--wide">
+            <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>나중에 확인</Button>
+            <Button type="submit" disabled={submitting}>{submitting ? '확정 중…' : '확정하고 점수 받기'}</Button>
+          </div>
+        </form>
+      )}
     </Modal>
   );
 }

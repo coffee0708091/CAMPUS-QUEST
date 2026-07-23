@@ -1,21 +1,38 @@
 import {
   createContext,
+  useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
 import { defaultState } from '../data/mockData';
-import { useLocalStorage } from '../hooks/useLocalStorage';
-import { buildAchievements, getTier } from '../services/achievementEngine';
+import {
+  getAchievementProgress,
+  getExperienceDetail,
+  getUserProgress,
+  listArchiveExperiences,
+} from '../services/api';
+import type { getTier } from '../services/achievementEngine';
 import type {
+  AchievementBadge,
   AppState,
+  CandidateExperience,
   Crew,
-  ExperienceCard,
   Goal,
   PageId,
   UserProfile,
+  UserProgress,
 } from '../types';
+import { useAuth } from './AuthContext';
+
+const ACTIVE_CANDIDATE_KEY = 'cq-active-candidate-id';
+
+function getActiveCandidateKey(userId: string) {
+  return `${ACTIVE_CANDIDATE_KEY}:${userId}`;
+}
 
 interface AppContextValue {
   state: AppState;
@@ -25,119 +42,209 @@ interface AppContextValue {
   setSearchTerm: (value: string) => void;
   isExperienceModalOpen: boolean;
   setExperienceModalOpen: (open: boolean) => void;
-  isOnboardingOpen: boolean;
-  setOnboardingOpen: (open: boolean) => void;
-  achievements: ReturnType<typeof buildAchievements>;
+  achievements: AchievementBadge[];
   tier: ReturnType<typeof getTier>;
+  userProgress: UserProgress | null;
+  candidate: CandidateExperience | null;
+  dataLoading: boolean;
+  dataError: string;
+  openCandidate: (value: CandidateExperience) => void;
+  clearCandidate: () => void;
+  refreshServerData: () => Promise<void>;
+  navigateToRecorder: () => void;
   updateProfile: (profile: UserProfile) => void;
-  addExperience: (card: Omit<ExperienceCard, 'id' | 'createdAt'>) => void;
-  updateExperience: (card: ExperienceCard) => void;
-  removeExperience: (id: string) => void;
+  setOnboardingOpen: (open: boolean) => void;
+  resetDemo: () => void;
   addCrew: (crew: Omit<Crew, 'id' | 'rank' | 'activityScore' | 'joined'>) => void;
   toggleCrewJoin: (id: string) => void;
   addGoal: (goal: Omit<Goal, 'id' | 'progress'>) => void;
   toggleGoalItem: (goalId: string, itemId: string) => void;
-  resetDemo: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
 
-const STORAGE_KEY = 'cq-platform-state-v1';
-const ONBOARDING_KEY = 'cq-onboarding-completed-v1';
+const tierByKey: Record<string, ReturnType<typeof getTier>> = {
+  record_starter: { level: 4, name: '기록 입문자', min: 0, max: 180 },
+  growth_explorer: { level: 5, name: '성장 탐험가', min: 180, max: 350 },
+  study_master: { level: 6, name: '스터디 마스터', min: 350, max: 600 },
+  gold_curator: { level: 7, name: '골드 큐레이터', min: 600, max: 900 },
+  platinum_curator: { level: 8, name: '플래티넘 큐레이터', min: 900, max: 1200 },
+};
 
 export function AppProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useLocalStorage<AppState>(STORAGE_KEY, defaultState);
+  const { user } = useAuth();
+  const userId = user?.id ?? null;
+  const [state, setState] = useState<AppState>(() => ({
+    ...defaultState,
+    experiences: [],
+  }));
   const [currentPage, setCurrentPage] = useState<PageId>('home');
   const [searchTerm, setSearchTerm] = useState('');
-  const [isExperienceModalOpen, setExperienceModalOpen] = useState(false);
-  const [isOnboardingOpen, setOnboardingOpenState] = useState(() => {
-    return window.localStorage.getItem(ONBOARDING_KEY) !== 'true';
-  });
+  const [isExperienceModalOpen, setModalOpen] = useState(false);
+  const [candidate, setCandidate] = useState<CandidateExperience | null>(null);
+  const [userProgress, setUserProgress] = useState<UserProgress | null>(null);
+  const [achievements, setAchievements] = useState<AchievementBadge[]>([]);
+  const [dataLoading, setDataLoading] = useState(true);
+  const [dataError, setDataError] = useState('');
+  const latestUserIdRef = useRef(userId);
+  const refreshSequenceRef = useRef(0);
+  latestUserIdRef.current = userId;
 
-  const achievements = useMemo(
-    () => buildAchievements(state.experiences),
-    [state.experiences],
+  const refreshServerData = useCallback(async () => {
+    if (!userId) return;
+    const expectedUserId = userId;
+    const sequence = ++refreshSequenceRef.current;
+    const isCurrentRequest = () =>
+      latestUserIdRef.current === expectedUserId &&
+      refreshSequenceRef.current === sequence;
+    setDataLoading(true);
+    setDataError('');
+    try {
+      const [experiences, progress, progressRows] = await Promise.all([
+        listArchiveExperiences(),
+        getUserProgress(),
+        getAchievementProgress(),
+      ]);
+      if (!isCurrentRequest()) return;
+      setState((previous) => ({ ...previous, experiences }));
+      setUserProgress(progress);
+      setAchievements(progressRows.map((row) => ({
+        id: row.achievement_id,
+        title: row.name,
+        description: row.description,
+        category: row.category,
+        requirementLabel: row.next_target
+          ? `다음 단계 ${row.next_target}`
+          : '최고 단계 달성',
+        progress: row.progress_value,
+        total: row.next_target ?? Math.max(1, row.progress_value),
+        tier: row.current_tier ?? 'bronze',
+        unlocked: row.current_tier !== null,
+        icon: row.icon,
+        earnedAt: row.first_unlocked_at ?? undefined,
+      })));
+    } catch {
+      if (!isCurrentRequest()) return;
+      setDataError('데이터를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+    } finally {
+      if (isCurrentRequest()) setDataLoading(false);
+    }
+  }, [userId]);
+
+  useEffect(() => {
+    let active = true;
+
+    setCandidate(null);
+    setModalOpen(false);
+    setState((previous) => ({ ...previous, experiences: [] }));
+    setUserProgress(null);
+    setAchievements([]);
+    refreshSequenceRef.current += 1;
+
+    if (!userId) {
+      setDataLoading(false);
+      setDataError('');
+      return () => {
+        active = false;
+      };
+    }
+
+    void refreshServerData();
+
+    const activeCandidateKey = getActiveCandidateKey(userId);
+    const activeCandidateId = window.sessionStorage.getItem(activeCandidateKey);
+    if (!activeCandidateId) {
+      return () => {
+        active = false;
+      };
+    }
+
+    void getExperienceDetail(activeCandidateId)
+      .then((value) => {
+        if (!active) return;
+        if (window.sessionStorage.getItem(activeCandidateKey) !== activeCandidateId) return;
+
+        if (value.status !== 'candidate') {
+          window.sessionStorage.removeItem(activeCandidateKey);
+          return;
+        }
+        setCandidate(value);
+        setCurrentPage('archive');
+        setModalOpen(true);
+      })
+      .catch(() => {
+        if (!active) return;
+        setDataError('이전 AI 정리 결과를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.');
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [refreshServerData, userId]);
+
+  const tier = useMemo(
+    () => tierByKey[userProgress?.tier_key ?? 'record_starter'] ?? tierByKey.record_starter,
+    [userProgress?.tier_key],
   );
-  const tier = useMemo(() => getTier(state.experiences), [state.experiences]);
 
-  const setOnboardingOpen = (open: boolean) => {
-    setOnboardingOpenState(open);
-    if (!open) window.localStorage.setItem(ONBOARDING_KEY, 'true');
+  const navigateToRecorder = useCallback(() => {
+    setModalOpen(false);
+    setCurrentPage('home');
+    window.setTimeout(() => {
+      document.querySelector<HTMLTextAreaElement>('#home-record-input')?.focus();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }, 0);
+  }, []);
+
+  const setExperienceModalOpen = (open: boolean) => {
+    if (open && !candidate) {
+      navigateToRecorder();
+      return;
+    }
+    setModalOpen(open);
+  };
+
+  const openCandidate = (value: CandidateExperience) => {
+    setCandidate(value);
+    if (userId) {
+      window.sessionStorage.setItem(getActiveCandidateKey(userId), value.id);
+    }
+    setCurrentPage('archive');
+    setModalOpen(true);
+  };
+
+  const clearCandidate = () => {
+    setCandidate(null);
+    setModalOpen(false);
+    if (userId) {
+      window.sessionStorage.removeItem(getActiveCandidateKey(userId));
+    }
   };
 
   const updateProfile = (profile: UserProfile) => {
     setState((previous) => ({ ...previous, profile }));
   };
 
-  const addExperience: AppContextValue['addExperience'] = (card) => {
-    const experience: ExperienceCard = {
-      ...card,
-      id: `exp-${crypto.randomUUID()}`,
-      createdAt: new Date().toISOString(),
-    };
-
-    setState((previous) => ({
-      ...previous,
-      experiences: [experience, ...previous.experiences],
-    }));
-  };
-
-  const updateExperience = (card: ExperienceCard) => {
-    setState((previous) => ({
-      ...previous,
-      experiences: previous.experiences.map((item) =>
-        item.id === card.id ? card : item,
-      ),
-    }));
-  };
-
-  const removeExperience = (id: string) => {
-    setState((previous) => ({
-      ...previous,
-      experiences: previous.experiences.filter((item) => item.id !== id),
-    }));
-  };
-
   const addCrew: AppContextValue['addCrew'] = (crew) => {
-    const newCrew: Crew = {
-      ...crew,
-      id: `crew-${crypto.randomUUID()}`,
-      rank: state.crews.length + 1,
-      activityScore: 0,
-      joined: true,
-    };
-
     setState((previous) => ({
       ...previous,
-      crews: [newCrew, ...previous.crews],
+      crews: [{ ...crew, id: `crew-${crypto.randomUUID()}`, rank: previous.crews.length + 1, activityScore: 0, joined: true }, ...previous.crews],
     }));
   };
 
   const toggleCrewJoin = (id: string) => {
     setState((previous) => ({
       ...previous,
-      crews: previous.crews.map((crew) => {
-        if (crew.id !== id) return crew;
-        const joined = !crew.joined;
-        return {
-          ...crew,
-          joined,
-          memberCount: Math.max(0, crew.memberCount + (joined ? 1 : -1)),
-        };
-      }),
+      crews: previous.crews.map((crew) => crew.id === id
+        ? { ...crew, joined: !crew.joined, memberCount: Math.max(0, crew.memberCount + (crew.joined ? -1 : 1)) }
+        : crew),
     }));
   };
 
   const addGoal: AppContextValue['addGoal'] = (goal) => {
-    const newGoal: Goal = {
-      ...goal,
-      id: `goal-${crypto.randomUUID()}`,
-      progress: 0,
-    };
-
     setState((previous) => ({
       ...previous,
-      goals: [newGoal, ...previous.goals],
+      goals: [{ ...goal, id: `goal-${crypto.randomUUID()}`, progress: 0 }, ...previous.goals],
     }));
   };
 
@@ -146,58 +253,52 @@ export function AppProvider({ children }: { children: ReactNode }) {
       ...previous,
       goals: previous.goals.map((goal) => {
         if (goal.id !== goalId) return goal;
-
-        const toggle = (items: Goal['required']) =>
-          items.map((item) =>
-            item.id === itemId ? { ...item, done: !item.done } : item,
-          );
-
+        const toggle = (items: Goal['required']) => items.map((item) => (
+          item.id === itemId ? { ...item, done: !item.done } : item
+        ));
         const required = toggle(goal.required);
         const optional = toggle(goal.optional);
         const allItems = [...required, ...optional];
         const progress = allItems.length
-          ? Math.round(
-              (allItems.filter((item) => item.done).length / allItems.length) *
-                100,
-            )
+          ? Math.round((allItems.filter((item) => item.done).length / allItems.length) * 100)
           : 0;
-
         return { ...goal, required, optional, progress };
       }),
     }));
   };
 
-  const resetDemo = () => {
-    setState(defaultState);
-    window.localStorage.removeItem(ONBOARDING_KEY);
-    setOnboardingOpenState(true);
-    setCurrentPage('home');
-  };
-
-  const value: AppContextValue = {
-    state,
-    currentPage,
-    setCurrentPage,
-    searchTerm,
-    setSearchTerm,
-    isExperienceModalOpen,
-    setExperienceModalOpen,
-    isOnboardingOpen,
-    setOnboardingOpen,
-    achievements,
-    tier,
-    updateProfile,
-    addExperience,
-    updateExperience,
-    removeExperience,
-    addCrew,
-    toggleCrewJoin,
-    addGoal,
-    toggleGoalItem,
-    resetDemo,
-  };
-
-  return <AppContext.Provider value={value}>{children}</AppContext.Provider>;
+  return (
+    <AppContext.Provider value={{
+      state,
+      currentPage,
+      setCurrentPage,
+      searchTerm,
+      setSearchTerm,
+      isExperienceModalOpen,
+      setExperienceModalOpen,
+      achievements,
+      tier,
+      userProgress,
+      candidate,
+      dataLoading,
+      dataError,
+      openCandidate,
+      clearCandidate,
+      refreshServerData,
+      navigateToRecorder,
+      updateProfile,
+      setOnboardingOpen: (open) => {
+        if (open) setCurrentPage('settings');
+      },
+      resetDemo: () => void refreshServerData(),
+      addCrew,
+      toggleCrewJoin,
+      addGoal,
+      toggleGoalItem,
+    }}>
+      {children}
+    </AppContext.Provider>
+  );
 }
 
 export function useApp() {

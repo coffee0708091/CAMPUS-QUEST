@@ -9,11 +9,11 @@ import { useApp } from '../contexts/AppContext';
 const filters = ['전체', 'PLAY', 'STUDY', 'CREW', 'PROJECT', 'CAREER'] as const;
 
 export function AchievementsPage() {
-  const { state, achievements, tier, searchTerm } = useApp();
+  const { state, achievements, tier, searchTerm, userProgress, dataLoading, dataError, refreshServerData } = useApp();
   const [filter, setFilter] = useState<(typeof filters)[number]>('전체');
 
   const featured = state.experiences.find((card) => card.title === '세종 탐험가') ?? state.experiences[0];
-  const totalPoints = state.experiences.reduce((sum, card) => sum + card.points, 0);
+  const totalPoints = userProgress?.total_points ?? 0;
   const unlockedCount = achievements.filter((badge) => badge.unlocked).length;
 
   const filtered = useMemo(() => {
@@ -39,6 +39,13 @@ export function AchievementsPage() {
 
   return (
     <div className="page-stack">
+      {dataError && (
+        <section className="data-error-banner" role="alert">
+          <span>{dataError}</span>
+          <button onClick={() => void refreshServerData()}>다시 불러오기</button>
+        </section>
+      )}
+      {dataLoading && <p className="data-loading" role="status">서버에서 업적을 계산하는 중입니다.</p>}
       <div className="filter-tabs" role="tablist" aria-label="업적 분류">
         {filters.map((item) => (
           <button
@@ -65,14 +72,14 @@ export function AchievementsPage() {
           icon={<Gamepad2 size={22} />}
           label="플레이 업적"
           value={state.experiences.filter((card) => card.category === 'play').length}
-          caption="최근 한 달 2개"
+          caption="확정된 경험 기준"
           tone="orange"
         />
         <MetricCard
           icon={<BookOpen size={22} />}
           label="스터디 업적"
           value={state.experiences.filter((card) => card.category === 'study').length}
-          caption="최근 한 달 3개"
+          caption="확정된 경험 기준"
           tone="blue"
         />
         <MetricCard
@@ -86,7 +93,7 @@ export function AchievementsPage() {
           icon={<Sparkles size={22} />}
           label="경험 점수"
           value={totalPoints}
-          caption="이번 달 +18%"
+          caption="서버 원장 기준"
           tone="purple"
         />
       </section>

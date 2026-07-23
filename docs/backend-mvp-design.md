@@ -1,480 +1,221 @@
 # CampusQuest 백엔드 MVP 설계
 
-상태: 설계 확정안 v1.0
-범위: Supabase Auth, PostgreSQL, Storage, Edge Function, 외부 AI API
-제외: 프런트엔드, OAuth, 학교 SSO, 대용량 업로드, 작업 큐, 자체 OCR·모델 서버
+상태: 마이그레이션 `001`~`009` 기준 구현 계약 (`007`은 미사용)
+범위: Supabase Auth, PostgreSQL, Private Storage, Edge Function, 외부 AI 제공자
+제외: frontend 구현, 중앙 VM 상시 worker, 결제, 광고, 장기 보존 자동화
 
 ## 1. 목표
 
-CampusQuest 백엔드 MVP는 사용자가 짧은 활동 설명 또는 5MB 이하의 증빙 파일을 남기면, 이를 검증된 경험 카드 후보로 구조화해 저장하는 데 집중한다.
+CampusQuest의 백엔드는 사용자가 거친 자료를 넣으면 비공개 경험 후보로 정리하고, 사용자가 확인한 뒤에만 기록·점수·선택적 공개로 이어지게 한다. 핵심은 AI 호출 자체보다 다음 불변 조건이다.
 
-완료 기준은 다음과 같다.
+1. 원문과 첨부는 기본 비공개다.
+2. 티켓은 작업 성공 전에 소비하지 않는다.
+3. 사용자와 worker의 재시도는 멱등이다.
+4. 공개 데이터는 원문이 아닌 파생 스냅샷이다.
+5. 모델·토큰·비용 메타데이터는 사용자 데이터와 분리한다.
+6. 삭제는 DB 의도를 먼저 확정하고 Storage를 비동기로 정리한다.
+7. 운영 중 새 작업을 안전하게 차단하고 감사할 수 있다.
 
-1. 이메일과 비밀번호로 가입하고 프로필을 저장할 수 있다.
-2. 본인만 경험 초안과 비공개 증빙 파일에 접근할 수 있다.
-3. 파일은 확장자뿐 아니라 실제 바이트 형식까지 서버에서 다시 검사한다.
-4. AI 출력은 고정 JSON 스키마와 서버 검증을 모두 통과해야 저장된다.
-5. 사용자는 AI 전용 필드, 처리 상태, 업적을 직접 위조할 수 없다.
-6. 같은 경험을 중복 처리해도 AI 호출이 겹치지 않는다.
-7. UI 구현과 무관한 안정적인 RPC·Edge Function 계약을 제공한다.
-
-## 2. 전체 구조
+## 2. 구조
 
 ```mermaid
 flowchart LR
-    UI["임의의 프런트엔드"] --> AUTH["Supabase Auth"]
-    UI --> RPC["PostgreSQL RPC"]
+    UI["Frontend<br/>anon key + user JWT"] --> AUTH["Supabase Auth"]
+    UI --> RPC["Owner RPC"]
     UI --> STORAGE["Private Storage"]
-    UI --> EDGE["organize-experience Edge Function"]
-    EDGE --> AUTH
-    EDGE --> DB["PostgreSQL"]
+    UI --> EDGE["organize-experience"]
+    EDGE --> QUEUE["analysis_jobs<br/>ticket reservation + lease"]
     EDGE --> STORAGE
-    EDGE --> AI["외부 AI Responses API"]
-    DB --> ACH["업적 판정"]
+    EDGE --> PROVIDER["AI provider"]
+    EDGE --> RESULT["experiences + analysis_results"]
+    OPS["service_role + ops_auditor"] --> CONTROL["ops settings + audit"]
+    CONTROL --> QUEUE
+    DELETE["DB lifecycle"] --> OUTBOX["storage_deletion_outbox"]
+    CLEANER["cleanup-storage-outbox<br/>service_role scheduler"] --> OUTBOX
+    CLEANER --> STORAGE
 ```
 
-브라우저에는 `SUPABASE_ANON_KEY`만 둔다. `SUPABASE_SERVICE_ROLE_KEY`와 `OPENAI_API_KEY`는 Edge Function 비밀값으로만 사용한다.
+브라우저에는 anon key만 둔다. `SUPABASE_SERVICE_ROLE_KEY`, 제공자 키, 내부 모델 정책은 Edge와 운영 환경에만 둔다.
 
-## 3. 신뢰 경계
+## 3. 마이그레이션별 책임
 
-### 브라우저를 신뢰하지 않는 값
-
-- `user_id`
-- 파일 크기, MIME, 확장자
-- 경험 카드의 AI 생성 필드
-- `status`, `processing_mode`, `confidence`
-- 업적 해금 여부
-- CREW 소유자·역할
-
-사용자 ID는 항상 검증된 JWT의 `auth.uid()`에서 가져온다. 클라이언트가 요청 본문에 보낸 `user_id`는 받지 않는다.
-
-### Edge Function의 권한
-
-Edge Function은 두 개의 Supabase 클라이언트를 분리해서 쓴다.
-
-| 클라이언트 | 용도 | 권한 |
-|---|---|---|
-| 사용자 클라이언트 | JWT 검증, 본인 소유 확인 | 사용자 RLS 적용 |
-| 서버 클라이언트 | 처리 상태·AI 결과·업적 관련 쓰기 | Service Role, 함수 내부에서만 사용 |
-
-서버 클라이언트는 JWT 검증과 경험 소유권 확인이 끝나기 전에는 어떤 사용자 데이터도 변경하지 않는다.
-
-## 4. 인증과 프로필
-
-### 가입 흐름
-
-```text
-signUp(email, password, nickname, department, grade, play_ratio)
-→ auth.users 생성
-→ DB trigger로 profiles 기본 행 생성
-→ RPC update_my_profile 호출
-→ 온보딩 완료
-```
-
-해커톤 환경에서는 이메일 확인을 끈다. 원격 Supabase 프로젝트의 Auth 설정도 별도로 확인해야 하며, `supabase/config.toml`은 로컬 설정만 담당한다.
-
-### `profiles`
-
-| 필드 | 형식 | 제약 |
-|---|---|---|
-| `user_id` | `uuid` | PK, `auth.users.id`, 삭제 연동 |
-| `nickname` | `text` | 1~24자 |
-| `department` | `text` | 1~60자 |
-| `grade` | `smallint` | 1~6 |
-| `play_ratio` | `smallint` | 0~100, STUDY 비율은 `100 - play_ratio` |
-| `onboarding_completed_at` | `timestamptz` | 필수 프로필 입력이 끝난 시점 |
-| `created_at`, `updated_at` | `timestamptz` | 서버 생성 |
-
-프로필은 본인만 조회·수정한다. `user_id`, 생성 시각은 수정할 수 없다.
-
-## 5. 경험 데이터 모델
-
-### `experiences`
-
-| 구분 | 필드 |
+| 마이그레이션 | 책임 |
 |---|---|
-| 식별 | `id`, `user_id` |
-| 사용자 입력 | `source_text` |
-| AI 결과 | `title`, `category`, `study_play`, `activity_date`, `organization`, `description`, `evidence_type`, `confidence`, `needs_confirmation` |
-| 파일 | `file_path`, `file_name`, `file_mime`, `file_size` |
-| 처리 제어 | `status`, `processing_mode`, `processing_started_at`, `processing_attempts`, `processing_request_id`, `error_code` |
-| 감사 | `created_at`, `updated_at`, `confirmed_at` |
+| `001` | 사용자·경험·첨부·점수·업적 기본 스키마와 RLS |
+| `002` | draft 생성, 업로드 예약, 원자적 처리, candidate 저장, confirm |
+| `003` | 확인된 학교 이메일 티켓, reserve/settle/refund, 작업 queue와 lease |
+| `004` | 비공개 기본값, 공개 스냅샷, trash/purge, DB 우선 삭제 outbox |
+| `005` | 불변 분석 결과 리비전, 내부 메타 분리, 수동 기록, 활동 폴더 |
+| `006` | kill switch, 모델·티어 정책, 비용 이벤트·경보, 운영자 감사 |
+| `008` | Auth 이메일 확인 trigger, 정확한 학교 도메인 allowlist, 기관 단위 학교 범위 |
+| `009` | Storage 삭제 outbox의 lease·재시도와 service-only consumer 계약 |
 
-### 상태 머신
+`007`은 생성하지 않았다. 배포 순서는 파일명 기준이며 빈 번호를 별도 마이그레이션으로 채울 필요가 없다.
+
+## 4. 상태 모델
+
+### 경험 처리 상태
 
 ```mermaid
 stateDiagram-v2
-    [*] --> draft: create_experience_draft
-    draft --> processing: Edge가 원자적으로 점유
-    failed --> processing: 재시도
-    processing --> candidate: 검증된 AI 결과 저장
-    processing --> failed: 파일·AI·검증 오류
-    candidate --> confirmed: confirm_experience
-    candidate --> processing: 사용자가 재분석 요청
-    draft --> deleted: delete_experience
-    failed --> deleted: delete_experience
-    candidate --> deleted: delete_experience
-    confirmed --> deleted: delete_experience
+    [*] --> draft
+    draft --> queued: enqueue
+    queued --> processing: lease
+    processing --> candidate: 검증된 결과 저장
+    processing --> failed: 실패와 ticket refund
+    failed --> queued: 재enqueue
+    candidate --> confirmed: 사용자 확정
+    draft --> deleted: discard + outbox
+    failed --> deleted: discard + outbox
 ```
 
-`processing` 점유는 조건부 업데이트 한 번으로 처리한다. 상태가 `draft`, `failed`, `candidate` 중 하나이고 최근 처리 중이 아닐 때만 성공한다. 점유에 실패하면 AI API를 호출하지 않고 `INVALID_STATE` 또는 `ALREADY_PROCESSING`을 반환한다.
+`processing_attempts`는 관측값이다. `003` 이후에는 경험 평생 5회 제한으로 사용하지 않는다. enqueue의 최근 요청 제한은 사용자당 분당 3건이며, 동시 lease는 Free 1개, Pro 3개다.
 
-### 필드 쓰기 권한
+### 티켓 상태
 
-| 주체 | 허용 |
-|---|---|
-| 사용자 | 본인 행 조회 |
-| `create_experience_draft` RPC | `source_text`와 소유자만 생성 |
-| Storage | 본인 경험 경로에 파일 1개 업로드 |
-| Edge Function | 파일 메타데이터, AI 결과, 처리 상태 |
-| `confirm_experience` RPC | 허용된 교정 필드와 `confirmed` 전환 |
-| `delete_experience` RPC | 본인 경험과 연결된 Storage 객체 삭제 절차 시작 |
-
-클라이언트에 `experiences` 직접 `INSERT`, `UPDATE` 권한을 주지 않는다. RLS만으로는 같은 행 안의 AI 전용 열까지 보호할 수 없으므로 열 권한과 RPC 경계를 함께 사용한다.
-
-## 6. 외부 계약
-
-### 6.1 `create_experience_draft`
-
-PostgreSQL RPC다.
-
-요청:
-
-```json
-{
-  "p_source_text": "교내 AI 해커톤에서 데이터베이스 설계를 담당함"
-}
+```mermaid
+stateDiagram-v2
+    [*] --> reserved: enqueue
+    reserved --> settled: 작업 성공
+    reserved --> refunded: 실패·취소
 ```
 
-응답:
+Basic과 Precision의 텍스트 기본가는 1장, 3장이다. 이미지·PDF 가산은 아직 설정값이 없으므로 계산하지 않는다. 제공자 설정, 키, 크레딧, 모델 오류는 `refunded`로 끝난다.
 
-```json
-{
-  "id": "uuid",
-  "status": "draft",
-  "upload_prefix": "{auth.uid()}/{experience_id}/"
-}
+학교 이메일 확인 지급은 현재 10장·90일 만료로 부트스트랩돼 있지만 제품 최종 정책으로 고정된 값은 아니다.
+
+학교 기관과 정확한 이메일 도메인은 운영자가 등록한다. 기본 allowlist는 비어 있고 wildcard·suffix 일치는 없다. `auth.users.email_confirmed_at` trigger가 확인된 Auth 이메일, 활성 도메인, 활성 기관을 모두 검증해 한 사용자에게 한 번만 지급한다. 기존 service RPC도 같은 검증 함수를 사용한다.
+
+### 개인정보 수명주기
+
+```mermaid
+stateDiagram-v2
+    active --> trashed: owner trash
+    trashed --> active: restore within window
+    trashed --> purge_pending: owner request after reauthentication
+    purge_pending --> purged: service purge
 ```
 
-규칙:
+purge는 공개 스냅샷, 점수, 분석 리비전, 폴더 링크, 처리 기록, 첨부를 정리한다. 경험 행은 원문 필드를 비운 tombstone으로 남겨 수명주기 감사와 참조 안정성을 유지한다.
 
-- `source_text`는 공백 정리 후 최대 3,000자다.
-- 텍스트가 비어 있어도 파일 업로드를 위해 초안은 만들 수 있다.
-- `user_id`는 RPC 내부의 `auth.uid()`로 고정한다.
+## 5. 신뢰 경계와 권한
 
-### 6.2 Storage 업로드
-
-버킷: `experience-files`
-공개 여부: 비공개
-경로: `{user_id}/{experience_id}/original.{ext}`
-
-허용 범위:
-
-- JPG, PNG, WEBP, PDF
-- 파일 1개
-- 1바이트 이상 5MiB 이하
-- 경험 하나에 객체 하나
-- 객체 이름 변경과 경로 이동 금지
-
-Storage 정책은 다음을 모두 확인한다.
-
-1. 첫 번째 폴더가 `auth.uid()`와 같다.
-2. 두 번째 폴더가 실제 본인 소유 경험 ID다.
-3. 파일명이 `original`이고 확장자가 허용 목록에 있다.
-4. 같은 경험 경로에 기존 파일이 없다.
-
-Edge Function은 업로드 선언값을 신뢰하지 않고 객체를 내려받아 크기와 매직 바이트를 다시 검사한다.
-
-PDF 최대 10페이지는 이번 MVP의 강제 조건에서 제외한다. 별도 PDF 파서 없이 페이지 수를 확실히 검증할 수 없기 때문이다. 현재 서버의 실제 계약은 `PDF 1개, 5MiB 이하`다.
-
-### 6.3 `POST /functions/v1/organize-experience`
-
-요청 헤더:
-
-```text
-Authorization: Bearer <Supabase access token>
-Content-Type: application/json
-```
-
-요청 본문:
-
-```json
-{
-  "experience_id": "uuid"
-}
-```
-
-성공 응답:
-
-```json
-{
-  "ok": true,
-  "request_id": "uuid",
-  "mode": "ai",
-  "experience": {
-    "id": "uuid",
-    "status": "candidate",
-    "title": "교내 AI 해커톤 참가",
-    "category": "project",
-    "study_play": "study",
-    "activity_date": "2026-07-21",
-    "organization": "고려대학교 세종캠퍼스",
-    "description": "4인 팀으로 해커톤에 참가해 데이터베이스 설계를 담당했습니다.",
-    "evidence_type": "participation_document",
-    "confidence": 0.91,
-    "needs_confirmation": false
-  }
-}
-```
-
-실패 응답:
-
-```json
-{
-  "ok": false,
-  "request_id": "uuid",
-  "error": {
-    "code": "AI_TIMEOUT",
-    "message": "분석 시간이 초과됐습니다. 잠시 후 다시 시도해주세요.",
-    "retryable": true
-  }
-}
-```
-
-HTTP 상태와 오류 코드는 다음과 같이 고정한다.
-
-| HTTP | 코드 | 의미 | 재시도 |
-|---:|---|---|---|
-| 400 | `INVALID_REQUEST` | JSON·UUID·입력 형식 오류 | 아니오 |
-| 401 | `AUTH_REQUIRED` | 토큰 없음·만료 | 로그인 후 |
-| 403 | `ORIGIN_NOT_ALLOWED` | 허용하지 않은 Origin | 아니오 |
-| 404 | `EXPERIENCE_NOT_FOUND` | 본인 소유 경험 없음 | 아니오 |
-| 409 | `ALREADY_PROCESSING` | 이미 처리 중 | 나중에 |
-| 409 | `INVALID_STATE` | 처리할 수 없는 상태 | 아니오 |
-| 413 | `FILE_TOO_LARGE` | 5MiB 초과 | 파일 교체 |
-| 415 | `UNSUPPORTED_FILE` | 허용하지 않은 실제 형식 | 파일 교체 |
-| 422 | `EMPTY_EVIDENCE` | 텍스트와 파일 모두 없음 | 입력 보완 |
-| 422 | `AI_INVALID_OUTPUT` | AI JSON 검증 실패 | 가능 |
-| 429 | `RATE_LIMITED` | 사용자 처리 한도 초과 | 나중에 |
-| 502 | `AI_UNAVAILABLE` | AI 제공자 오류 | 가능 |
-| 504 | `AI_TIMEOUT` | AI 요청 시간 초과 | 가능 |
-| 500 | `INTERNAL_ERROR` | 내부 오류 | 가능 |
-
-내부 예외 메시지와 AI 제공자의 원문 오류는 응답에 노출하지 않는다. DB에는 `error_code`와 `request_id`만 저장하고, 비밀값·파일 바이트·사용자 원문은 로그에 남기지 않는다.
-
-### 6.4 `confirm_experience`
-
-사용자가 카드 후보를 검토한 뒤 호출하는 PostgreSQL RPC다.
-
-수정 허용 필드:
-
-- `title`
-- `category`
-- `study_play`
-- `activity_date`
-- `organization`
-- `description`
-- `evidence_type`
-
-수정 금지 필드:
-
-- `user_id`
-- `confidence`
-- `processing_mode`
-- 파일 메타데이터
-- 처리 횟수와 오류 정보
-
-`candidate` 상태에서만 호출할 수 있고, 성공하면 `status=confirmed`, `needs_confirmation=false`, `confirmed_at=now()`로 바뀐다.
-
-## 7. Edge Function 처리 순서
-
-1. `OPTIONS` 요청은 허용 Origin에 대해서만 응답한다.
-2. Origin이 설정된 환경에서는 불일치 요청을 작업 전에 거부한다.
-3. Bearer 토큰을 검증하고 사용자 ID를 얻는다.
-4. 엄격한 UUID 형식의 `experience_id`를 읽는다.
-5. 사용자 권한으로 경험 소유권을 확인한다.
-6. 서버 권한의 조건부 업데이트로 처리 상태를 원자적으로 점유한다.
-7. Storage 경로에서 객체가 0개 또는 1개인지 확인한다.
-8. 텍스트와 파일이 모두 없으면 실패 처리한다.
-9. 파일을 읽어 5MiB 제한과 매직 바이트를 검사한다.
-10. AI 요청에 45초 제한 시간을 적용한다.
-11. AI의 Strict JSON Schema 출력을 다시 애플리케이션 코드로 검증한다.
-12. 서버 권한으로 결과와 실제 파일 메타데이터를 한 번에 저장한다.
-13. 경험 상태 변경 트리거가 업적을 멱등적으로 판정한다.
-14. 안정적인 응답 형식과 `request_id`를 반환한다.
-
-요청 도중 실패하면 처리 상태를 `failed`로 바꾼다. 예기치 않게 함수 실행이 끊겨 `processing`에 남은 행은 `processing_started_at`이 2분 이상 지난 경우 다음 요청이 회수할 수 있게 한다. 별도 Cron이나 Worker는 두지 않는다.
-
-## 8. AI 계약
-
-AI에는 사용자 설명과 검증된 파일만 전달한다. 다른 사용자 데이터, 전체 프로필, CREW 데이터는 보내지 않는다.
-
-출력 JSON은 정확히 아래 아홉 필드만 허용한다.
-
-```json
-{
-  "title": "교내 AI 해커톤 참가",
-  "category": "project",
-  "study_play": "study",
-  "activity_date": "2026-07-21",
-  "organization": "고려대학교 세종캠퍼스",
-  "description": "4인 팀으로 해커톤에 참가해 데이터베이스 설계를 담당했습니다.",
-  "evidence_type": "participation_document",
-  "confidence": 0.91,
-  "needs_confirmation": false
-}
-```
-
-규칙:
-
-- 추가 필드는 거부한다.
-- 날짜는 `YYYY-MM-DD` 또는 `null`만 허용한다.
-- 근거 없는 기관명·역할·인원·성과는 생성하지 않는다.
-- 불확실하면 `needs_confirmation=true`로 둔다.
-- `confidence`는 화면 장식이 아니라 사용자 확인을 요구할지 판단하는 보조값이다.
-- JSON Schema 검증 후에도 길이, enum, 실제 날짜, 정확한 키 집합을 서버 코드에서 재검사한다.
-
-OpenAI Responses API는 이미지·PDF 입력과 JSON Schema 기반 구조화 출력을 지원하므로 이 계약에 맞는다. 공급자 교체가 필요하면 Edge Function 내부 어댑터만 바꾸고 DB·RPC 응답은 유지한다.
-
-### 데모 모드
-
-자동 데모 대체는 기본적으로 끈다.
-
-```text
-ENABLE_DEMO_FALLBACK=false
-```
-
-해커톤 시연 환경에서 명시적으로 `true`로 설정했을 때만 규칙 기반 후보를 만들고 `processing_mode=demo`, `needs_confirmation=true`로 저장한다. 운영 환경에서 API 키 누락을 성공처럼 숨기지 않는다.
-
-## 9. RLS와 권한표
-
-| 리소스 | 조회 | 생성·수정·삭제 |
+| 데이터·동작 | 사용자 JWT | `service_role` |
 |---|---|---|
-| `profiles` | 본인 | 제한된 본인 프로필 필드 |
-| `experiences` | 본인 | 직접 쓰기 금지, RPC·Edge만 |
-| `achievements` | 로그인 사용자 | 서버 전용 |
-| `user_achievements` | 본인 | 서버 전용 |
-| `crews` | 멤버 | RPC 전용 |
-| `crew_members` | 같은 CREW 멤버 | RPC 전용 |
-| `storage.objects` | 본인 경로 | 본인 경험 경로에 1회 업로드·삭제 |
+| 본인 경험·첨부·점수·진행도 읽기 | RLS로 허용 | 허용 |
+| 경험 직접 INSERT/UPDATE/DELETE | 금지 | 필요한 RPC 내부만 |
+| draft·manual·confirm·revision·folder RPC | 소유자에게 허용 | 계약에 따라 제한 |
+| enqueue | 소유자에게 허용 | 직접 사용자 대행 경로 아님 |
+| lease/heartbeat/settle/fail | 금지 | 허용 |
+| `processing_runs`, job, ticket 내부 원장 | 직접 읽기 금지 | 허용 |
+| `analysis_results` | 소유자 SELECT | 허용 |
+| `internal.analysis_result_metadata` | schema usage와 SELECT 모두 금지 | 허용 |
+| publication staging·purge | 금지 | 허용 |
+| publication approval·trash·restore·purge request | 소유자 RPC | 금지 또는 별도 service RPC |
+| ops 변경 | 금지 | 활성 `ops_auditor` actor도 필요 |
 
-모든 `SECURITY DEFINER` 함수는 다음 기준을 지킨다.
+RLS만으로 같은 행의 AI 전용 열을 보호하지 않는다. 직접 쓰기 권한을 제거하고 `SECURITY DEFINER` RPC에서 소유권·상태·버전·입력 allowlist를 함께 검증한다.
 
-- `set search_path = ''`
-- 테이블과 함수 이름을 스키마까지 완전히 명시
-- `PUBLIC` 실행 권한 회수
-- 필요한 `authenticated` 또는 서버 역할에만 실행 권한 부여
-- 함수 내부에서 `auth.uid()`가 비어 있으면 즉시 실패
+## 6. AI 작업과 장애 처리
 
-업적 판정 함수는 클라이언트가 직접 호출할 수 없고, 서버가 확정한 상태만 기준으로 계산한다.
+`organize-experience`는 사용자 JWT를 검증하고, 신규 작업이면 `check_ai_admission`으로 kill switch·활성 모델 정책·티어 한도를 확인한 뒤 `enqueue_analysis_job`을 호출한다. 접수·처리·성공·실패는 운영 이벤트로 기록한다.
 
-## 10. CREW 최소 설계
+클라이언트는 경험·상품별 `client_request_id`를 안정적으로 보존한다. 재호출은 기존 durable job을 조회해 성공 결과를 복구하거나 terminal 실패를 명시한다. 빠른 경로에서는 같은 요청 안에서 특정 job을 lease하고 처리한다. 즉시 lease할 수 없으면 `202`와 작업 상태를 반환한다.
 
-CREW는 경험 구조화와 분리한다. MVP에서 필요한 계약은 세 개뿐이다.
+worker는 lease token으로 heartbeat, 정산, 실패를 기록한다. 만료 lease는 이전 처리 run을 `STALE_LEASE`로 닫고 job을 다시 queue에 넣는다. 새 lease는 새 token과 `processing_request_id`를 사용한다.
 
-- `create_crew(name, description)`
-- `join_crew(invite_code)`
-- `leave_crew(crew_id)`
+Edge의 service-only `drain`은 MVP 내 제한된 queue 처리 수단이다. 여러 프로세스가 지속적으로 소비하는 중앙 VM worker는 Post-MVP다.
 
-초대 코드는 서버에서 8자리 대문자·숫자로 생성한다. 사용자가 `owner_id`나 `role`을 보낼 수 없게 한다. 소유자는 나갈 수 없으며, CREW 삭제 또는 소유권 이전을 먼저 해야 한다. 다른 사용자의 개인 경험 카드는 CREW에 자동 공개하지 않는다.
+## 7. 결과와 내부 메타데이터
 
-## 11. 업적 판정
+`analysis_results`는 사용자에게 보여줄 파생 구조만 저장한다.
 
-MVP 업적은 세 가지다.
+- `analysis_product`: `basic | precision`
+- `revision_source`: `ai | user`
+- `title`, `summary`, `classification`, `keywords`
+- `traits`, `competencies`, `details`
+- 경험별 current 리비전 하나
 
-| ID | 조건 |
-|---|---|
-| `first_record` | `candidate` 또는 `confirmed` 경험 1개 |
-| `evidence_collector` | 파일이 있는 `candidate` 또는 `confirmed` 경험 3개 |
-| `balanced_campus` | STUDY와 PLAY 경험이 각각 1개 이상 |
+사용자 수정은 새 리비전이다. 기존 행 UPDATE는 외부 계약이 아니다.
 
-해금은 `INSERT ... ON CONFLICT DO NOTHING`으로 멱등 처리한다. 경험 삭제로 조건을 잃어도 이미 해금한 업적은 회수하지 않는다.
+`internal.analysis_result_metadata`에는 모델 식별자, 정책·프롬프트·도구 버전, 제공자 요청 ID, 토큰, 추정 비용만 저장한다. 원문과 자유형 제공자 오류는 운영 이벤트에 복제하지 않는다.
 
-## 12. 비용·남용 제어
+## 8. 공개 설계
 
-해커톤 기본값:
+공개 단위는 `experiences`가 아니라 검토된 `experience_public_snapshots`다. snapshot staging은 service가 담당하고 최종 공개는 소유자가 예상 경험 버전과 범위를 확인해 승인한다.
 
-- 사용자당 1분에 3회
-- 사용자당 하루 20회
-- 경험 하나당 실패 포함 최대 5회
-- AI 요청 제한 시간 45초
-- 동시 처리 1개
+`public`, `school`, `crew`, `private` 범위는 RLS에서 판정한다. 신규 학교 범위는 확인된 `institution_id`를 사용하고 `008` 이전 행에만 도메인 fallback을 둔다. 공개 snapshot 스키마는 원문, Storage key, 원본 파일명, 제공자 ID, 원시 분석 JSON을 받을 열 자체가 없다.
 
-최소 구현은 `experience_processing_runs` 테이블에 `user_id`, `experience_id`, `request_id`, `status`, `error_code`, `started_at`, `completed_at`, `input_bytes`, `model`을 기록한다. 사용자는 본인 실행 기록의 상태만 볼 수 있고, 삽입·수정은 서버 전용이다. 요청 원문이나 파일 내용은 기록하지 않는다.
+## 9. 삭제와 감사 보존
 
-## 13. 배포 설정
+`discard_experience_draft`와 `purge_experience`는 행을 잠근 뒤 `storage_deletion_outbox`에 삭제 의도를 기록한다. 트랜잭션이 커밋된 뒤 service consumer가 Storage 객체를 삭제한다. 사용자 Storage DELETE는 허용하지 않는다.
 
-필수 비밀값:
+실패·환불된 draft 폐기 시 experience, job, reservation은 cascade로 제거한다. `ticket_ledger`는 감사 이력으로 남기고 삭제된 `job_id`, `reservation_id` FK만 `ON DELETE SET NULL`로 비식별화한다. 이 원장 보존은 DB 우선 폐기와 함께 회귀 테스트한다.
 
-```text
-OPENAI_API_KEY
-OPENAI_MODEL
-APP_ORIGINS
-ENABLE_DEMO_FALLBACK
-```
+`009` consumer는 service-role Bearer만 받아 최대 25건을 `SKIP LOCKED`로 claim한다. 각 항목은 2분 lease, 최대 10회, 지수 backoff를 적용하고 Storage 삭제 성공 후에만 ack한다. 객체 경로는 로그나 응답에 노출하지 않는다. Edge 배포와 scheduler는 운영 환경에서 연결한다.
 
-Supabase Edge Function이 제공하는 `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`를 사용한다. Service Role 키는 프런트 `.env`나 응답, 로그에 절대 포함하지 않는다.
+## 10. 운영 제어
 
-원격 배포 전 확인:
+초기 `ai_model_policies`는 Basic/Precision 모두 비활성이다. 모델과 입력·출력 token cap이 설정돼야 활성 정책이 될 수 있다. 파일 가산값은 nullable이다.
 
-1. Confirm Email 비활성화 여부
-2. `experience-files`가 private인지
-3. 버킷 파일 제한이 5MiB인지
-4. MIME allow list가 네 종류인지
-5. RLS가 모든 사용자 데이터 테이블에 켜져 있는지
-6. `authenticated`가 경험·업적 보호 열을 직접 쓸 수 없는지
-7. 허용 Origin 외 요청이 실제로 403인지
-8. API 키가 없고 데모 모드도 꺼졌을 때 명확히 실패하는지
+비용 경보 임계값 테이블은 만들지만 승인되지 않은 50/75/90% 기본값은 seed하지 않는다.
 
-## 14. 구현 순서
+`set_ai_ops_settings`는 다음을 하나의 트랜잭션에서 수행한다.
 
-1. 기존 마이그레이션을 이 설계의 열·권한·RPC 기준으로 수정한다.
-2. SQL lint와 임시 PostgreSQL에서 마이그레이션 전체 적용·롤백을 검증한다.
-3. Auth 트리거와 각 RPC에 대한 SQL 테스트를 작성한다.
-4. Storage의 허용·차단 경로를 각각 테스트한다.
-5. Edge Function을 사용자 클라이언트와 서버 클라이언트로 분리한다.
-6. 중복 호출, CORS, 시간 초과, 오류 코드, 데모 모드 게이트를 구현한다.
-7. AI 정상·잘못된 JSON·제공자 장애를 fixture로 테스트한다.
-8. 원격 Supabase 스테이징 프로젝트에 적용하고 RLS를 실제 JWT로 검증한다.
-9. 이 계약이 고정된 뒤 프런트엔드를 맞춘다.
+1. 호출이 `service_role`인지 확인한다.
+2. actor가 활성 `ops_auditor`인지 확인한다.
+3. 운영 설정을 갱신한다.
+4. `ai_runtime_config.accepting_new_jobs/reason`을 동기화한다.
+5. `admin_audit_logs`에 request ID와 reason code를 남긴다.
 
-## 15. 현재 백엔드 초안과의 차이
+kill switch가 비활성화된 동안 enqueue는 티켓 예약 전에 거부된다.
 
-현재 `supabase/` 초안은 기본 테이블, 본인 소유 RLS, 비공개 5MiB 버킷, 파일 매직 바이트 검사, AI JSON 이중 검증까지 갖추고 있다. 다만 이 설계 기준으로 아래 수정이 먼저 필요하다.
+## 11. Frontend 호환성
 
-| 우선순위 | 차이 | 조치 |
-|---:|---|---|
-| P0 | 사용자가 본인 경험 행의 AI 필드와 `status`를 직접 수정할 수 있음 | 직접 쓰기 권한 회수, RPC·Service Role 경계 적용 |
-| P0 | 사용자 권한 클라이언트가 Edge 결과까지 저장함 | JWT 확인용·서버 저장용 클라이언트 분리 |
-| P0 | 중복 요청을 막는 원자적 상태 점유가 없음 | 상태 전이 RPC 또는 조건부 서버 업데이트 추가 |
-| P0 | Origin 불일치 요청도 서버 작업을 계속할 수 있음 | 처리 시작 전 403 반환 |
-| P1 | API 키가 없으면 자동으로 데모 성공 처리 | 명시적 `ENABLE_DEMO_FALLBACK` 게이트 추가 |
-| P1 | 제공자·내부 오류 원문을 사용자에게 노출 | 안정적인 오류 코드와 `request_id`로 치환 |
-| P1 | AI 호출 제한 시간과 처리 고착 회수가 없음 | 45초 timeout, 2분 stale claim 추가 |
-| P1 | Storage 객체의 업데이트·경로 이동 정책이 느슨함 | rename/update 금지, 고정 파일명·한 객체 제한 |
-| P1 | `SECURITY DEFINER` 함수 일부가 실행 권한을 명시적으로 회수하지 않음 | 모든 함수 `REVOKE`·필요 역할 `GRANT` 적용 |
-| P2 | 엄격하지 않은 UUID 정규식 | 표준 UUID 검증 적용 |
-| P2 | 처리 횟수·요청 감사 기록이 없음 | `experience_processing_runs` 추가 |
-| P2 | CREW 초대 코드 가입 RPC가 없음 | 서버 생성·가입 RPC 추가 |
+GitHub 원격 frontend 기준 SHA는 `500ddf5f31117d366fe10f96b8d473ed4ccf552e`다. 해당 SHA는 localStorage 기반이며 Supabase 네트워크 계약을 구현하지 않았다. 현재 로컬 미커밋 frontend는 Auth, `001`~`002` 골든 패스, DB 우선 discard, 안정적 요청 ID·제한된 queue polling, 학교 이메일 확인 대기 UX를 보완했지만 배포 상태가 아니다.
 
-이 차이를 반영하기 전의 `supabase/` 코드는 실행 가능한 초안이지, 최종 권한 모델은 아니다.
+| 영역 | 원격 SHA | 로컬 미커밋 | 검증 |
+|---|---|---|---|
+| Auth, 학교 이메일 확인 대기, draft/upload/Basic/confirm | 아직 UI 미구현 | 로컬에서 이미 보완 | 런타임 E2E 미검증 |
+| 안정적 요청 ID와 제한된 queue polling | 아직 UI 미구현 | 로컬에서 이미 보완 | background drain E2E 미검증 |
+| DB 우선 draft discard | 아직 UI 미구현 | 로컬에서 이미 보완 | 런타임 E2E 미검증 |
+| Precision 선택과 티켓 잔액 UI | 아직 UI 미구현 | 아직 UI 미구현 | 런타임 E2E 미검증 |
+| 공개·trash/purge·manual·revision·folder UI | 아직 UI 미구현 | 아직 UI 미구현 | 런타임 E2E 미검증 |
+| service-only 운영·Storage cleanup 계약과 일반 UI 분리 | 즉시 호환 | 즉시 호환 | 배포·scheduler E2E 미검증 |
 
-## 16. 이번 MVP에서 하지 않는 것
+상세 근거는 [`golden-path.md`](golden-path.md#frontend-호환성-매트릭스)에 둔다.
 
-- 소셜 로그인과 학교 SSO
-- 이메일 찾기·비밀번호 복구 화면
-- 5MiB 초과 파일과 resumable upload
-- 여러 파일, 다중 PDF, ZIP, 영상, 음성
-- 서버 OCR, PDF 페이지 수 파싱
-- 비동기 큐, Cron Worker, 별도 VM
-- 자체 모델 호스팅, 모델 자동 라우팅
-- 이력서 생성, 합격 확률, 장기 커리어 분석
-- CREW 안에서 개인 경험 원문 자동 공유
+## 12. 검증과 출시 경계
 
-## 17. 참고 문서
+PGlite 회귀로 확인할 수 있는 범위:
 
-- [Supabase Password-based Auth](https://supabase.com/docs/guides/auth/passwords)
-- [Supabase Row Level Security](https://supabase.com/docs/guides/database/postgres/row-level-security)
-- [Supabase Storage access control](https://supabase.com/docs/guides/storage/security/access-control)
-- [Supabase Storage upload limits](https://supabase.com/docs/guides/storage/uploads/file-limits)
-- [OpenAI Responses API](https://platform.openai.com/docs/api-reference/responses/create)
+- `001`→`009` 파일명 순차 적용
+- RPC 권한과 RLS
+- 학교 allowlist·Auth 확인 trigger·티켓 멱등성
+- reserve/settle/refund와 감사 원장 보존
+- Free/Pro lease, stale recovery
+- 수동 기록, 결과 리비전, 공개 snapshot, purge
+- kill switch와 운영 감사
+- Storage cleanup lease·ack·fail·재시도
+
+별도 런타임 E2E가 필요한 범위:
+
+- Supabase Auth JWT
+- 실제 Storage 업로드와 cleanup consumer
+- Edge 배포 환경과 제공자 호출
+- frontend의 202 queue 복구와 browser-independent drain
+- 다중 사용자 공개 범위
+- 학교 allowlist·SMTP·redirect와 실제 Auth 확인
+- 활성 모델 정책·provider 환경값 일치
+
+정적 테스트 성공을 배포 또는 런타임 E2E 성공으로 표현하지 않는다.
+
+## 13. Post-MVP
+
+- 중앙 VM 상시 queue consumer
+- 결제와 티켓 구매
+- 광고 보상
+- 장기 보존·대규모 retention 자동화
+- 운영자·공개·리비전 관리 UI
+
+현재 마이그레이션과 Edge의 계약은 이 확장 지점을 열어 두되, 해당 기능의 완료를 주장하지 않는다.

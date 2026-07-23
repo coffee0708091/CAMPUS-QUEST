@@ -17,18 +17,21 @@ port = 54323
 
 [auth]
 enabled = true
-site_url = "http://localhost:3000"
-additional_redirect_urls = ["http://127.0.0.1:3000"]
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://127.0.0.1:5173", "http://localhost:3000", "http://127.0.0.1:3000"]
 enable_signup = true
 
 [auth.email]
 enable_signup = true
 double_confirm_changes = true
-enable_confirmations = false
+enable_confirmations = true
 
 [storage]
 enabled = true
 file_size_limit = "5MiB"
 
 [functions.organize-experience]
+verify_jwt = true
+
+[functions.cleanup-storage-outbox]
 verify_jwt = true

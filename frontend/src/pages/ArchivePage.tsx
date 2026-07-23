@@ -6,7 +6,6 @@ import {
   LockKeyhole,
   Plus,
   SearchX,
-  Trash2,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CategoryPill } from '../components/common/CategoryPill';
@@ -28,7 +27,10 @@ export function ArchivePage() {
     state,
     searchTerm,
     setExperienceModalOpen,
-    removeExperience,
+    candidate,
+    dataLoading,
+    dataError,
+    refreshServerData,
   } = useApp();
   const [filter, setFilter] = useState<'all' | ActivityCategory>('all');
   const [view, setView] = useState<'grid' | 'list'>('grid');
@@ -92,7 +94,26 @@ export function ArchivePage() {
         </button>
       </section>
 
-      {cards.length === 0 ? (
+      {candidate && (
+        <section className="candidate-resume-banner">
+          <div>
+            <strong>확정하지 않은 AI 후보가 있습니다.</strong>
+            <span>{candidate.title}</span>
+          </div>
+          <button onClick={() => setExperienceModalOpen(true)}>검토 이어서 하기</button>
+        </section>
+      )}
+
+      {dataError && (
+        <section className="data-error-banner" role="alert">
+          <span>{dataError}</span>
+          <button onClick={() => void refreshServerData()}>다시 불러오기</button>
+        </section>
+      )}
+
+      {dataLoading && <p className="data-loading" role="status">확정된 경험을 불러오는 중입니다.</p>}
+
+      {!dataLoading && cards.length === 0 ? (
         <EmptyState
           title="조건에 맞는 경험 카드가 없습니다."
           description="검색어 또는 필터를 바꾸거나 새로운 경험을 기록해보세요."
@@ -132,17 +153,6 @@ export function ArchivePage() {
                     {card.visibility === 'public' ? '공개' : '나만 보기'}
                   </span>
                   <strong>+{card.points}P</strong>
-                  <button
-                    className="delete-button"
-                    onClick={() => {
-                      if (window.confirm(`“${card.title}” 경험 카드를 삭제할까요?`)) {
-                        removeExperience(card.id);
-                      }
-                    }}
-                    aria-label={`${card.title} 삭제`}
-                  >
-                    <Trash2 size={15} />
-                  </button>
                 </footer>
               </div>
             </article>

@@ -1,16 +1,13 @@
 import {
   Archive,
-  BookOpenCheck,
-  ChevronRight,
   Home,
-  Settings,
   Trophy,
-  Users,
   ChevronLeft,
+  LogOut,
 } from 'lucide-react';
 import { useApp } from '../../contexts/AppContext';
+import { useAuth } from '../../contexts/AuthContext';
 import type { PageId } from '../../types';
-import { ProgressBar } from '../common/ProgressBar';
 
 const navItems: Array<{
   id: PageId;
@@ -19,16 +16,14 @@ const navItems: Array<{
 }> = [
   { id: 'home', label: '홈', icon: Home },
   { id: 'archive', label: '아카이브', icon: Archive },
-  { id: 'crew', label: 'CREW', icon: Users },
   { id: 'achievements', label: '업적', icon: Trophy },
-  { id: 'guide', label: 'PATHWAYS', icon: BookOpenCheck },
-  { id: 'settings', label: '설정', icon: Settings },
 ];
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
   const { state, currentPage, setCurrentPage, achievements } = useApp();
-  const joinedCrew = state.crews.find((crew) => crew.joined);
+  const { user, signOut } = useAuth();
   const unlocked = achievements.filter((badge) => badge.unlocked).length;
+  const userLabel = user?.email?.split('@')[0] || 'Campus Quester';
 
   return (
     <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`}>
@@ -46,12 +41,12 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
 
       <section className="profile-compact sidebar-expanded-only">
         <div className="avatar avatar--lg" aria-hidden="true">
-          {state.profile.nickname.slice(0, 1)}
+          {userLabel.slice(0, 1).toUpperCase()}
         </div>
         <div>
-          <strong>{state.profile.nickname}</strong>
-          <span>{state.profile.university || '대학교 미설정'}</span>
-          <small>{state.profile.major || '전공 미설정'}</small>
+          <strong>{userLabel}</strong>
+          <span>내 경험은 비공개로 저장됩니다.</span>
+          <small>{user?.email}</small>
         </div>
       </section>
 
@@ -67,34 +62,6 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
           </button>
         ))}
       </nav>
-
-      {joinedCrew && (
-        <section className="sidebar-card sidebar-card--crew">
-          <div className="sidebar-card__heading">
-            <span>내 CREW</span>
-            <span className="count-badge">{state.crews.filter((c) => c.joined).length}</span>
-          </div>
-          <div className="crew-mini">
-            <div className="avatar avatar--stack">CQ</div>
-            <div>
-              <strong>{joinedCrew.name}</strong>
-              <span>랭킹 {joinedCrew.rank}위</span>
-            </div>
-          </div>
-          <ProgressBar
-            value={joinedCrew.memberCount}
-            max={joinedCrew.capacity}
-            compact
-            tone="orange"
-          />
-          <div className="sidebar-card__footer">
-            <span>이번 주 활동</span>
-            <strong>
-              {joinedCrew.memberCount}/{joinedCrew.capacity}
-            </strong>
-          </div>
-        </section>
-      )}
 
       <section className="sidebar-card">
         <div className="sidebar-card__heading">
@@ -120,10 +87,9 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         </div>
       </section>
 
-      <button className="profile-link" onClick={() => setCurrentPage('settings')}>
-        <div className="avatar avatar--profile">{state.profile.nickname.slice(0, 1)}</div>
-        <span><strong>{state.profile.nickname}</strong><small>{state.profile.major} · {state.profile.grade}</small></span>
-        <ChevronRight className="sidebar-expanded-only" size={17} />
+      <button className="profile-link" onClick={() => void signOut()}>
+        <div className="avatar avatar--profile"><LogOut size={16} /></div>
+        <span><strong>로그아웃</strong><small>{user?.email}</small></span>
       </button>
     </aside>
   );
