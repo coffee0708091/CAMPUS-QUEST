@@ -3618,10 +3618,13 @@
   gap: 20px;
 }
 
-.home-record-column { min-width: 0; }
+.home-record-column {
+  min-width: 0;
+  display: flex;
+  align-self: stretch;
+}
 
-.home-page-section--record::before{content:'HOME';position:absolute;top:38px;left:clamp(28px,4vw,62px);color:#4774b9;font-size:17px;font-weight:900;letter-spacing:.14em}
-.home-page-section--record::after{content:'간단하게 기록해보세요!';position:absolute;top:65px;left:clamp(28px,4vw,62px);color:#8f8a84;font-size:11px;font-weight:600}
+.home-page-title{position:absolute;top:38px;left:clamp(28px,4vw,62px);color:#4774b9;font-size:25px;font-weight:900;letter-spacing:-.045em}
 
 .home-section-title,
 .recommendation-block h2 {
@@ -3652,12 +3655,12 @@
   box-shadow: 0 12px 28px rgba(81, 69, 55, 0.07);
 }
 
-.record-card { min-height: 540px; padding: 25px 28px 21px; }
+.record-card { width: 100%; min-height: 540px; padding: 25px 28px 21px; flex: 1; }
 .record-card h2 { font-size: 14px; line-height: 1.45; }
 
 .record-editor {
-  height: 198px;
-  margin-top: 12px;
+  height: 132px;
+  margin-top: 16px;
   position: relative;
   overflow: hidden;
   border: 1px solid #ddd8d2;
@@ -3686,7 +3689,7 @@
 .record-label small { color: #9b9893; font-size: 9px; }
 
 .record-dropzone {
-  height: 68px;
+  height: 176px;
   margin-top: 9px;
   padding: 0 15px;
   position: relative;
@@ -3870,8 +3873,11 @@
 .recommendation-block:not(.is-preset) .recommendation-card { min-height: 190px; display: grid; grid-template-columns: 1.05fr .95fr; }
 .recommendation-block:not(.is-preset) .recommendation-art { height: auto; min-height: 180px; order: 2; }
 .recommendation-block:not(.is-preset) .recommendation-copy { padding: 19px 12px 16px 17px; }
-.back-to-top { position: absolute; right: 25px; bottom: 25px; width: 66px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 50%; color: #fff; background: #4f5560; box-shadow: 0 9px 20px rgba(38,42,49,.22); font-size: 8px; }
+.back-to-top { position: fixed; z-index: 80; right: 28px; bottom: 28px; width: 66px; height: 66px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 50%; color: #fff; background: #4f5560; box-shadow: 0 9px 20px rgba(38,42,49,.22); font-size: 8px; animation: back-to-top-in 160ms ease both; transition: bottom 220ms ease, transform 160ms ease; }
+.app-frame:has(.floating-tools--bottom) .back-to-top { bottom: 116px; }
+.back-to-top:hover { transform: translateY(-2px); }
 .back-to-top svg { width: 19px; transform: rotate(180deg); }
+@keyframes back-to-top-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 
 @media (min-width: 981px) {
   html { scroll-behavior: smooth; scroll-snap-type: y proximity; }
@@ -3903,11 +3909,11 @@
   .balance-slider-card { width: min(250px, calc(100vw - 82px)); min-height: 62px; padding-top: 11px; padding-bottom: 10px; }
   .balance-slider-card__grip { top: 23px; }
   .floating-chat-button { width: 52px; height: 52px; }
-  .home-page-section--record { padding: 94px 15px 30px; }
-  .home-page-section--record::before{top:27px;left:15px}
-  .home-page-section--record::after{top:49px;left:15px}
+  .home-page-section--record { padding: 82px 15px 30px; }
+  .home-page-title{top:27px;left:15px}
   .record-card { min-height: auto; padding: 20px 16px; }
-  .record-editor { height: 190px; }
+  .record-dropzone { height: 152px; }
+  .record-editor { height: 140px; }
   .record-submit { width: 100%; }
   .achievement-showcase { min-height: 490px; }
   .home-page-section--recommendations { padding: 70px 15px 100px; }
@@ -3917,7 +3923,8 @@
   .carousel-arrow { display: none; }
   .recommendation-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
   .recommendation-card { min-width: 78%; scroll-snap-align: start; }
-  .back-to-top { bottom: 88px; }
+  .back-to-top { right: 18px; bottom: 92px; }
+  .app-frame:has(.floating-tools--bottom) .back-to-top { bottom: 108px; }
 }
 
 /* HOME visual language across feature pages. Layout and structure stay untouched. */
