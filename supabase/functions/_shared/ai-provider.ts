@@ -65,6 +65,7 @@ export type ProviderFailureClass =
 type EnvGetter = (name: string) => string | undefined;
 
 const OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
+const JSON_OBJECT_FALLBACK_MODEL = "google/gemma-4-31b-it:free";
 export const EXPERIENCE_PROMPT_VERSION = "experience-analysis-v1";
 export const EXPERIENCE_TOOL_VERSION = "edge-openrouter-v1";
 const EMPTY_USAGE: ProviderUsage = {
@@ -79,6 +80,41 @@ function systemPrompt(product: AnalysisProduct): string {
   return product === "precision"
     ? `${SYSTEM_PROMPT} 정밀 분석에서는 근거가 있는 traits, competencies, 기존 활동 연결 후보, 선배 경로 비교만 포함하세요. 근거가 없으면 빈 배열이나 null을 사용하세요.`
     : `${SYSTEM_PROMPT} 기본 분석에서는 제목, 요약, 키워드와 분류만 생성하고 traits, competencies, activity_connections는 빈 배열, senior_comparison은 null로 반환하세요.`;
+}
+
+function providerSystemPrompt(
+  config: ProviderConfig,
+  retryingInvalidOutput = false,
+): string {
+  const prompt = systemPrompt(config.productKey);
+  const jsonObjectFallback = config.model === JSON_OBJECT_FALLBACK_MODEL;
+  const outputInstruction = jsonObjectFallback
+    ? ` JSON 객체 하나만 반환하고 다음 JSON Schema를 정확히 지키세요: ${
+      JSON.stringify(experienceProviderOutputJsonSchema(config.productKey))
+    }`
+    : "";
+  const retryInstruction = retryingInvalidOutput
+    ? jsonObjectFallback
+      ? " 직전 응답은 로컬 schema 검증에 실패했습니다. 이번에는 지정된 envelope와 schema를 정확히 지키세요."
+      : " 직전 응답은 strict schema 검증에 실패했습니다. 이번에는 지정된 envelope와 schema를 정확히 지키세요."
+    : "";
+  return `${prompt}${outputInstruction}${retryInstruction}`;
+}
+
+function providerResponseFormat(
+  config: ProviderConfig,
+): Record<string, unknown> {
+  if (config.model === JSON_OBJECT_FALLBACK_MODEL) {
+    return { type: "json_object" };
+  }
+  return {
+    type: "json_schema",
+    json_schema: {
+      name: "campusquest_experience_decision",
+      strict: true,
+      schema: experienceProviderOutputJsonSchema(config.productKey),
+    },
+  };
 }
 
 export class ProviderError extends Error {
@@ -476,7 +512,7 @@ function assertTextInputCap(config: ProviderConfig, sourceText: string): void {
   // Image tokenization is provider-specific and remains bounded separately by the
   // verified attachment size/count limits in the Edge Function.
   const upperBound = new TextEncoder().encode(
-    `${systemPrompt(config.productKey)}\n${sourceText}`,
+    `${providerSystemPrompt(config, true)}\n${sourceText}`,
   ).byteLength;
   if (upperBound > config.maxInputTextTokens) {
     throw new ProviderError(
@@ -497,7 +533,6 @@ async function callProviderAttempt(
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), config.timeoutMs);
   let response: Response;
-  const prompt = systemPrompt(config.productKey);
   try {
     response = await fetcher(`${config.baseUrl}/chat/completions`, {
       method: "POST",
@@ -516,20 +551,11 @@ async function callProviderAttempt(
         messages: [
           {
             role: "system",
-            content: retryingInvalidOutput
-              ? `${prompt} 직전 응답은 strict schema 검증에 실패했습니다. 이번에는 지정된 envelope와 schema를 정확히 지키세요.`
-              : prompt,
+            content: providerSystemPrompt(config, retryingInvalidOutput),
           },
           { role: "user", content },
         ],
-        response_format: {
-          type: "json_schema",
-          json_schema: {
-            name: "campusquest_experience_decision",
-            strict: true,
-            schema: experienceProviderOutputJsonSchema(config.productKey),
-          },
-        },
+        response_format: providerResponseFormat(config),
       }),
     });
   } catch (error) {

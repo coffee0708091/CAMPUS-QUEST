@@ -203,6 +203,46 @@ Deno.test("OpenRouter strict decision envelope과 untrusted input 경계를 사�
   });
 });
 
+Deno.test("Gemma 4 무료 모델은 schema를 prompt에 포함한 json_object 모드를 사용한다", async () => {
+  const config = testConfig({
+    OPENROUTER_MODEL: "google/gemma-4-31b-it:free",
+    OPENROUTER_MODEL_ALLOWLIST: "google/gemma-4-31b-it:free",
+  });
+  const bodies: Array<Record<string, unknown>> = [];
+  let calls = 0;
+  const fetcher: typeof fetch = (_input, init) => {
+    calls += 1;
+    bodies.push(JSON.parse(String(init?.body)));
+    return Promise.resolve(response({
+      choices: [{
+        message: {
+          content: calls === 1 ? "{}" : JSON.stringify(acceptedEnvelope),
+        },
+      }],
+      usage: { prompt_tokens: 10, completion_tokens: 5 },
+    }));
+  };
+
+  const result = await organizeWithProvider(config, "활동 기록", [], fetcher);
+
+  assertEquals(calls, 2);
+  assertEquals(result.providerAttempts, 2);
+  assertEquals(bodies[0].provider, { require_parameters: true });
+  assertEquals(bodies[0].response_format, { type: "json_object" });
+  const firstPrompt = String(
+    (bodies[0].messages as Array<Record<string, unknown>>)[0].content,
+  );
+  assertEquals(firstPrompt.includes('"decision"'), true);
+  assertEquals(firstPrompt.includes('"reject_prompt_injection"'), true);
+  const retryPrompt = String(
+    (bodies[1].messages as Array<Record<string, unknown>>)[0].content,
+  );
+  assertEquals(
+    retryPrompt.includes("직전 응답은 로컬 schema 검증에 실패"),
+    true,
+  );
+});
+
 Deno.test("strict JSON/schema 오류만 정확히 한 번 재시도하고 사용량을 합산한다", async () => {
   const config = testConfig();
   let calls = 0;
