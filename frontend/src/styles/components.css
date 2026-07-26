@@ -3977,6 +3977,112 @@
 .app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){width:100%;min-height:calc(100vh - 32px);margin:0;border:1px solid var(--page-shell-border);border-radius:var(--page-shell-radius);overflow:hidden;background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow);isolation:isolate}
 .app-frame:not(.is-home) .crew-reference,.app-frame.is-home .home-dashboard{border-color:var(--page-shell-border);background:radial-gradient(circle at 82% 2%,rgba(228,221,210,.16),transparent 34rem),var(--page-shell-canvas);box-shadow:var(--page-shell-shadow)}
 @media(max-width:620px){.app-frame{--page-shell-radius:15px}.app-main{padding:10px}.app-frame :is(.home-dashboard,.archive-reference-page,.archive-gallery-page,.archive-detail-page,.achievement-reference,.rank-reference,.crew-reference,.pathways-career-page,.pathways-future-page){min-height:calc(100vh - 20px)}}
+
+/* Keep Home in the same warm canvas and translucent-card system as feature pages. */
+.app-frame.is-home .app-main {
+  background:
+    radial-gradient(circle at 88% 0, rgba(255, 255, 255, .58), transparent 30rem),
+    #f4eee6;
+}
+
+.home-page {
+  width: 100%;
+  padding-bottom: 40px;
+  color: #292927;
+}
+
+.home-page-intro {
+  margin-top: -56px;
+  margin-left: clamp(12px, 2vw, 32px);
+}
+
+.home-page-intro h1 {
+  font-size: 26px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -.65px;
+}
+
+.home-tabs-shell {
+  width: calc(100% - 40px);
+  min-height: 820px;
+  margin: 34px auto 0;
+  position: relative;
+  overflow: visible;
+  border: 1px solid #e3ddd5;
+  border-radius: 20px;
+  background: #fffcf8;
+  box-shadow: 0 8px 24px rgba(64, 51, 38, .025);
+}
+
+.app-frame.is-home .home-dashboard {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  color: #292927;
+  background: transparent;
+  box-shadow: none;
+  isolation: auto;
+}
+
+.app-frame.is-home :is(.record-card, .achievement-showcase) {
+  border-color: #e8e0d6;
+  background: rgba(255, 255, 255, .82);
+  box-shadow: 0 12px 28px rgba(81, 69, 55, .06);
+  backdrop-filter: blur(12px);
+}
+
+.app-frame.is-home .home-page-section--recommendations {
+  border-top: 1px solid #e8e0d6;
+  background:
+    radial-gradient(circle at 12% 12%, rgba(71, 116, 185, .055), transparent 24rem),
+    radial-gradient(circle at 88% 75%, rgba(221, 117, 71, .06), transparent 24rem),
+    #fffcf8;
+}
+
+.app-frame.is-home .recommendation-card {
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(81, 69, 55, .055);
+}
+
+.app-frame.is-home :is(.record-editor, .record-dropzone, .showcase-stats, .crew-ranking-item, .recent-achievement-date) {
+  border-color: #e8e0d6;
+}
+
+@media (min-width: 981px) {
+  .home-tabs-shell .home-page-section--record {
+    min-height: 760px;
+    padding-top: 34px;
+    padding-bottom: 58px;
+    align-content: start;
+    scroll-snap-align: none;
+  }
+
+  .home-tabs-shell :is(.record-card, .achievement-showcase) {
+    margin-top: 0;
+  }
+}
+
+@media (max-width: 760px) {
+  .home-page {
+    margin-top: 40px;
+  }
+
+  .home-page-intro {
+    margin: 0 0 28px;
+  }
+
+  .home-tabs-shell {
+    width: 100%;
+    min-height: 0;
+    margin-top: 20px;
+    overflow: visible;
+  }
+}
+
 .settings-form-card .form-grid > label:nth-of-type(7),
 .settings-form-card .form-grid > label:nth-of-type(8) {
   display: none;

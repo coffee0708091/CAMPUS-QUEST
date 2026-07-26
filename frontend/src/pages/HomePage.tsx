@@ -67,10 +67,15 @@ export function HomePage() {
   };
 
   return (
-    <div className="home-dashboard">
-      <section className="home-page-section home-page-section--record" aria-label="오늘의 기록">
-        <h1 className="home-page-title">Home</h1>
-        <div className="home-record-column">
+    <div className="home-page">
+      <header className="home-page-intro">
+        <h1>Home</h1>
+      </header>
+
+      <section className="home-tabs-shell">
+        <div className="home-dashboard">
+          <section className="home-page-section home-page-section--record" aria-label="오늘의 기록">
+            <div className="home-record-column">
           <article className="record-card">
             <h2>오늘의 기록을 남겨보세요.</h2>
             <div className="record-editor">
@@ -85,9 +90,9 @@ export function HomePage() {
             </div>
             <button className="record-submit" disabled={!record.trim()} onClick={submitRecord}>{submitted ? '기록했어요!' : '기록 남기기'}</button>
           </article>
-        </div>
+            </div>
 
-        <article className="achievement-showcase">
+            <article className="achievement-showcase">
           <span className="showcase-count">{showcaseIndex + 1} / 3</span>
           <button className="showcase-arrow showcase-arrow--left" onClick={() => setShowcaseIndex((showcaseIndex + 2) % 3)} aria-label="이전 섹션"><ChevronLeft /></button>
           <button className="showcase-arrow showcase-arrow--right" onClick={() => setShowcaseIndex((showcaseIndex + 1) % 3)} aria-label="다음 섹션"><ChevronRight /></button>
@@ -130,14 +135,16 @@ export function HomePage() {
           </div>
 
           <div className="showcase-dots">{[0, 1, 2].map((index) => <button key={index} className={showcaseIndex === index ? 'is-active' : ''} onClick={() => setShowcaseIndex(index)} aria-label={`${index + 1}번 섹션 보기`} />)}</div>
-        </article>
-        <a className="home-scroll-cue" href="#recommendations"><ChevronDown /> 스크롤 다운</a>
-      </section>
+            </article>
+            <a className="home-scroll-cue" href="#recommendations"><ChevronDown /> 스크롤 다운</a>
+          </section>
 
-      <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="추천 활동">
-        <RecommendationRow title="추천활동" items={activities} />
-        <RecommendationRow title="프리셋 추천활동" items={presets} preset />
-        <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ChevronDown />맨 위로</button>
+          <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="추천 활동">
+            <RecommendationRow title="추천활동" items={activities} />
+            <RecommendationRow title="프리셋 추천활동" items={presets} preset />
+            <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ChevronDown />맨 위로</button>
+          </section>
+        </div>
       </section>
     </div>
   );

@@ -103,100 +103,149 @@
   animation: crew-tab-enter 180ms ease-out;
 }
 
+.crew-main-content .crew-action-grid {
+  margin-top: 0;
+}
+
+.crew-main-content .crew-reference-list {
+  margin-top: 14px;
+}
+
+/* The connected tab shell is the page surface; do not draw a second page box inside it. */
+.app-frame:not(.is-home) .crew-tabs-shell .crew-main-content > .crew-reference-list {
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+.crew-main-search {
+  width: min(320px, 100%);
+  height: 35px;
+  margin-top: 14px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #e6e1da;
+  border-radius: 99px;
+  color: #a09c95;
+  background: #fff;
+}
+
+.crew-main-search input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  color: #55514c;
+  background: transparent;
+  font-size: 10px;
+}
+
+.crew-main-friends,
+.crew-main-messages {
+  margin-top: 0 !important;
+}
+
+.crew-main-friend-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.crew-friend-cover {
+  height: 88px;
+}
+
+.crew-friend-info > p {
+  height: auto;
+  min-height: 30px;
+}
+
+.crew-friend-info > button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+.crew-main-messages .messages-panel {
+  min-height: 600px;
+  margin-top: 14px;
+  border: 1px solid #eee9e3;
+  border-radius: 13px;
+  background: #fff;
+}
+
+/* Messages sit directly on the connected CREW tab page, without another frame. */
+.app-frame:not(.is-home) .crew-tabs-shell .crew-main-messages .messages-panel {
+  margin-top: 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.crew-main-messages .message-thread-list > button.is-active {
+  background: #f1f6fd;
+}
+
+.crew-main-messages .message-conversation > header,
+.crew-main-messages .message-thread-list {
+  border-color: #eee9e3;
+}
+
+@media (max-width: 760px) {
+  .crew-main-friend-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @keyframes crew-tab-enter {
   from { opacity: 0; transform: translateY(4px); }
   to { opacity: 1; transform: translateY(0); }
 }
 
-.crew-discover-header,
-.friends-panel__header {
-  min-height: 86px;
-  padding: 14px 16px 14px 22px;
+.crew-tab-actions {
+  min-height: 39px;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 18px;
-  border: 1px solid #e6ddd3;
-  border-radius: 20px;
-  background: #fffcf8;
+  justify-content: flex-end;
+  gap: 8px;
 }
 
-.crew-discover-header h2,
-.friends-panel__header h2 {
-  font-size: 20px;
-  letter-spacing: -0.35px;
-}
-
-.crew-discover-header p,
-.friends-panel__header p {
-  margin-top: 5px;
-  color: #74716c;
-  font-size: 12px;
-}
-
-.crew-create-button,
-.friends-panel__header > button {
-  min-height: 44px;
-  padding: 0 16px;
+.crew-figma .crew-tab-action {
+  min-height: 39px;
+  padding: 0 12px;
   flex: 0 0 auto;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+  gap: 6px;
   border: 1px solid #e96a32;
-  border-radius: 16px;
-  color: #fff;
-  background: #e96a32;
-  font-size: 14px;
+  border-radius: 11px;
+  font-size: 11px;
   font-weight: 700;
 }
 
-.crew-create-button:hover,
-.friends-panel__header > button:hover {
+.crew-tab-action--primary {
+  color: #fff;
+  background: #e96a32;
+}
+
+.crew-tab-action--primary:hover {
   background: #d95a25;
 }
 
-.my-crew-summary {
-  min-height: 94px;
-  margin-top: 14px;
-  padding: 14px 16px 14px 18px;
-  display: grid;
-  grid-template-columns: minmax(180px, 1.25fr) repeat(4, minmax(105px, 1fr));
-  gap: 8px;
-  overflow-x: auto;
-  border: 1px solid #e6ddd3;
-  border-radius: 20px;
-  background: #fffcf8;
-  box-shadow: 0 2px 8px rgba(64, 51, 38, 0.035), 0 10px 28px -4px rgba(64, 51, 38, 0.075);
+.crew-tab-action--secondary {
+  color: #e96a32;
+  background: #fff;
 }
 
-.my-crew-summary > div {
-  min-width: 105px;
-  padding: 7px 14px;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 4px;
-  border-radius: 12px;
-  background: #fafaf8;
-}
-
-.my-crew-summary > .my-crew-summary__intro {
-  min-width: 180px;
-  background: #fff0e7;
-}
-
-.my-crew-summary strong {
-  font-size: 17px;
-}
-
-.my-crew-summary__intro strong {
-  font-size: 14px;
-}
-
-.my-crew-summary span {
-  color: #74716c;
-  font-size: 11px;
+.crew-tab-action--secondary:hover {
+  color: #fff;
+  background: #e96a32;
 }
 
 .crew-toolbar {
@@ -206,6 +255,10 @@
   grid-template-columns: minmax(230px, 1fr) auto auto;
   align-items: center;
   gap: 10px;
+}
+
+.crew-tab-actions + .crew-toolbar {
+  margin-top: 0;
 }
 
 .crew-search {
@@ -526,10 +579,6 @@
   margin-top: 6px;
   color: #74716c;
   font-size: 10px;
-}
-
-.friends-panel__header {
-  margin-bottom: 12px;
 }
 
 .friends-grid {
@@ -1007,25 +1056,10 @@
     font-size: 22px;
   }
 
-  .crew-discover-header,
-  .friends-panel__header {
-    align-items: flex-start;
-  }
-
-  .crew-discover-header h2,
-  .friends-panel__header h2 {
-    font-size: 17px;
-  }
-
-  .crew-create-button,
-  .friends-panel__header > button {
-    min-height: 40px;
-    padding: 0 12px;
-    font-size: 12px;
-  }
-
-  .my-crew-summary {
-    grid-template-columns: 180px repeat(4, 112px);
+  .crew-figma .crew-tab-action {
+    min-height: 36px;
+    padding: 0 10px;
+    font-size: 10px;
   }
 
   .crew-toolbar {
@@ -1073,14 +1107,8 @@
     left: 8px;
   }
 
-  .crew-discover-header,
-  .friends-panel__header {
-    flex-direction: column;
-  }
-
-  .crew-create-button,
-  .friends-panel__header > button {
-    width: 100%;
+  .crew-tab-actions {
+    flex-wrap: wrap;
   }
 
   .crew-figma-card {

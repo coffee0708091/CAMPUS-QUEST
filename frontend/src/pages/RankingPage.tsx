@@ -105,10 +105,7 @@ export function RankingPage() {
         </nav>
 
         <section className="cq-ranking__viewport cq-ranking__overview" aria-labelledby="ranking-title">
-        <header className="cq-ranking__header">
-          <div>
-            <p>Campus Quest 활동 점수를 기준으로 집계한 이번 학기 랭킹입니다.</p>
-          </div>
+        <header className="cq-ranking__header" style={{ float: 'right' }}>
           <label className="cq-ranking__period">
             <span className="sr-only">집계 기간</span>
             <select value={period} onChange={(event) => setPeriod(event.target.value)}>

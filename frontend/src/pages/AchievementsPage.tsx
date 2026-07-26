@@ -1,243 +1,101 @@
 import {
-  ArrowRight,
+  Award,
   BookOpen,
-  Check,
-  Code2,
-  Coffee,
-  Compass,
-  Diamond,
+  BriefcaseBusiness,
+  Crown,
+  FileCheck2,
   Gamepad2,
-  MapPin,
+  LockKeyhole,
   Search,
-  ShieldCheck,
+  Share2,
   Sparkles,
+  Star,
   Users,
-  type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
-import type { AchievementBadge, ActivityCategory } from '../types';
+import type { ActivityCategory } from '../types';
+import '../styles/achievement-rank.css';
 import '../styles/achievement-tier.css';
 
-type FilterId = 'all' | 'study' | 'play' | 'participation' | 'explore' | 'progress' | 'diamond';
+type Filter = 'all' | ActivityCategory | 'balance';
 type SortId = 'recent' | 'progress' | 'name';
-type TierName = 'Bronze' | 'Silver' | 'Gold' | 'Platinum' | 'Diamond';
 
-interface TierAchievement {
-  id: string;
-  title: string;
-  description: string;
-  group: 'STUDY' | 'PLAY' | '참여' | '탐험';
-  category: ActivityCategory;
-  tier: TierName;
-  nextTier?: TierName;
-  current: number;
-  total: number;
-  updatedAt: string;
-  completed?: boolean;
-  icon: LucideIcon;
-}
-
-const FILTERS: Array<{ id: FilterId; label: string }> = [
-  { id: 'all', label: '전체' },
-  { id: 'study', label: 'STUDY' },
-  { id: 'play', label: 'PLAY' },
-  { id: 'participation', label: '참여' },
-  { id: 'explore', label: '탐험' },
-  { id: 'progress', label: 'Tier 진행 중' },
-  { id: 'diamond', label: 'Diamond 달성' },
+const FILTERS: Array<{ label: string; value: Filter }> = [
+  { label: 'ALL', value: 'all' },
+  { label: 'STUDY', value: 'study' },
+  { label: 'PLAY', value: 'play' },
+  { label: 'CREW', value: 'community' },
+  { label: 'PROJECT', value: 'project' },
+  { label: 'CAREER', value: 'career' },
+  { label: 'BALANCE', value: 'balance' },
 ];
 
-const TIER_ORDER: TierName[] = ['Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+const GRADE_NAMES = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'] as const;
+const GRADE_STEPS = [1, 2, 3, 5, 8];
 
-function scaledProgress(badge: AchievementBadge | undefined, total: number, fallback: number) {
-  if (!badge || badge.total === 0) return fallback;
-  return Math.min(total, Math.round((badge.progress / badge.total) * total));
-}
-
-function buildTierAchievements(badges: AchievementBadge[]): TierAchievement[] {
-  const byId = new Map(badges.map((badge) => [badge.id, badge]));
-
-  return [
-    {
-      id: 'campus-cafe',
-      title: '캠퍼스 카페 탐방',
-      description: '카페 방문 기록',
-      group: 'PLAY',
-      category: 'play',
-      tier: 'Silver',
-      nextTier: 'Gold',
-      current: scaledProgress(byId.get('play-explorer'), 10, 8),
-      total: 10,
-      updatedAt: '07.21',
-      icon: Coffee,
-    },
-    {
-      id: 'sejong-explorer',
-      title: '세종 탐험가',
-      description: '캠퍼스 명소 방문',
-      group: '탐험',
-      category: 'career',
-      tier: 'Gold',
-      nextTier: 'Platinum',
-      current: scaledProgress(byId.get('career-pathfinder'), 20, 16),
-      total: 20,
-      updatedAt: '07.20',
-      icon: MapPin,
-    },
-    {
-      id: 'study-planner',
-      title: '스터디 플래너',
-      description: '스터디 목표 달성',
-      group: 'STUDY',
-      category: 'study',
-      tier: 'Bronze',
-      nextTier: 'Silver',
-      current: scaledProgress(byId.get('study-master'), 10, 6),
-      total: 10,
-      updatedAt: '07.19',
-      icon: BookOpen,
-    },
-    {
-      id: 'participation-rookie',
-      title: '참여 루키',
-      description: '설문·이벤트 참여',
-      group: '참여',
-      category: 'community',
-      tier: 'Silver',
-      nextTier: 'Gold',
-      current: scaledProgress(byId.get('open-sharer'), 10, 4),
-      total: 10,
-      updatedAt: '07.18',
-      icon: Check,
-    },
-    {
-      id: 'collaboration-maker',
-      title: '협업 메이커',
-      description: 'CREW 협업 활동',
-      group: '참여',
-      category: 'community',
-      tier: 'Gold',
-      nextTier: 'Platinum',
-      current: scaledProgress(byId.get('crew-connector'), 20, 14),
-      total: 20,
-      updatedAt: '07.17',
-      icon: Users,
-    },
-    {
-      id: 'play-explorer-tier',
-      title: '플레이 탐험가',
-      description: 'PLAY 활동 기록',
-      group: 'PLAY',
-      category: 'play',
-      tier: 'Platinum',
-      nextTier: 'Diamond',
-      current: scaledProgress(byId.get('play-explorer'), 30, 24),
-      total: 30,
-      updatedAt: '07.16',
-      icon: Gamepad2,
-    },
-    {
-      id: 'code-challenger',
-      title: '코드 챌린저',
-      description: '코드 챌린지 완주',
-      group: 'STUDY',
-      category: 'study',
-      tier: 'Gold',
-      nextTier: 'Platinum',
-      current: scaledProgress(byId.get('project-maker'), 20, 16),
-      total: 20,
-      updatedAt: '07.15',
-      icon: Code2,
-    },
-    {
-      id: 'club-activist',
-      title: '동아리 활동가',
-      description: '동아리 활동 기록',
-      group: '참여',
-      category: 'community',
-      tier: 'Diamond',
-      current: 30,
-      total: 30,
-      updatedAt: '07.14',
-      completed: true,
-      icon: ShieldCheck,
-    },
-  ];
-}
-
-function TierMedallion({ tier, icon: Icon }: { tier: TierName; icon: LucideIcon }) {
-  return (
-    <span className={`achievement-tier-medallion achievement-tier-medallion--${tier.toLowerCase()}`} aria-hidden="true">
-      <span><Icon size={20} strokeWidth={2.3} /></span>
-    </span>
-  );
-}
-
-function ProgressionCard({ item }: { item: TierAchievement }) {
-  const percent = Math.min(100, Math.round((item.current / item.total) * 100));
-  const remaining = Math.max(0, item.total - item.current);
-
-  return (
-    <article className={`achievement-progression-card achievement-progression-card--${item.tier.toLowerCase()} ${item.completed ? 'is-complete' : ''}`}>
-      <header>
-        <TierMedallion tier={item.tier} icon={item.icon} />
-        <div>
-          <span className={`achievement-progression-card__group achievement-progression-card__group--${item.category}`}>{item.group}</span>
-          <h3>{item.title}</h3>
-          <p>{item.description}</p>
-        </div>
-      </header>
-      <div className="achievement-progression-card__tiers">
-        <strong>{item.tier}</strong>
-        <span>{item.completed ? '최고 등급' : `→ ${item.nextTier}`}</span>
-      </div>
-      <div className="achievement-progression-card__track" aria-label={`${item.current} / ${item.total}`}>
-        <span style={{ width: `${percent}%` }} />
-      </div>
-      <div className="achievement-progression-card__progress">
-        <strong>{item.current} / {item.total}</strong>
-        <span>{item.completed ? 'Diamond 달성 완료' : `${item.nextTier}까지 ${remaining}회 남음`}</span>
-      </div>
-      <footer>
-        <span>업데이트 {item.updatedAt}</span>
-        <strong>{item.completed ? '달성' : '진행 중'}</strong>
-      </footer>
-    </article>
-  );
+function gradeIndex(value: number) {
+  let result = -1;
+  GRADE_STEPS.forEach((step, index) => {
+    if (value >= step) result = index;
+  });
+  return result;
 }
 
 export function AchievementsPage() {
-  const { state, achievements, searchTerm, setSearchTerm, setCurrentPage } = useApp();
-  const [filter, setFilter] = useState<FilterId>('all');
+  const { state, searchTerm, setSearchTerm, setCurrentPage } = useApp();
+  const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortId>('recent');
-  const cards = useMemo(() => buildTierAchievements(achievements), [achievements]);
-  const featured = state.experiences.find((card) => card.title === '세종 탐험가') ?? state.experiences[0];
+  const cards = state.experiences;
+  const total = cards.reduce((sum, card) => sum + card.points, 0);
+  const count = (category: ActivityCategory) => cards.filter((card) => card.category === category).length;
+  const evidence = cards.filter((card) => card.evidenceName).length;
+  const publicCount = cards.filter((card) => card.visibility === 'public').length;
 
-  const filteredCards = useMemo(() => {
+  const badges = useMemo(() => [
+    { id: 'first', title: 'FIRST RECORD', desc: '첫 경험을 아카이브에 남겼어요.', category: 'balance' as Filter, now: Math.min(cards.length, 1), goal: 1, Icon: Star },
+    { id: 'study', title: 'STUDY MASTER', desc: '배움의 과정을 꾸준히 기록했어요.', category: 'study' as Filter, now: count('study'), goal: 3, Icon: BookOpen },
+    { id: 'play', title: 'PLAY EXPLORER', desc: '새로운 일상과 경험을 발견했어요.', category: 'play' as Filter, now: count('play'), goal: 3, Icon: Gamepad2 },
+    { id: 'crew', title: 'CREW CONNECTOR', desc: '사람들과 함께 성장했어요.', category: 'community' as Filter, now: count('community'), goal: 2, Icon: Users },
+    { id: 'project', title: 'PROJECT MAKER', desc: '아이디어를 실제 결과물로 만들었어요.', category: 'project' as Filter, now: count('project'), goal: 2, Icon: Sparkles },
+    { id: 'career', title: 'CAREER FINDER', desc: '나만의 커리어 방향을 탐색했어요.', category: 'career' as Filter, now: count('career'), goal: 2, Icon: BriefcaseBusiness },
+    { id: 'proof', title: 'EVIDENCE KEEPER', desc: '사진과 파일로 경험을 증명했어요.', category: 'balance' as Filter, now: evidence, goal: 5, Icon: FileCheck2 },
+    { id: 'share', title: 'OPEN SHARER', desc: '다른 사람에게 경험을 공유했어요.', category: 'balance' as Filter, now: publicCount, goal: 8, Icon: Share2 },
+    { id: 'balance', title: 'BALANCE ARCHITECT', desc: 'STUDY와 PLAY의 균형을 만들었어요.', category: 'balance' as Filter, now: Math.min(count('study'), 3) + Math.min(count('play'), 3), goal: 6, Icon: Crown },
+    { id: 'points', title: 'POINT COLLECTOR', desc: '기록으로 300P를 모았어요.', category: 'balance' as Filter, now: total, goal: 300, Icon: Award },
+  ], [cards, evidence, publicCount, total]);
+
+  const units = (badge: (typeof badges)[number]) => badge.id === 'points' ? Math.floor(badge.now / 50) : badge.now;
+  const ranked = useMemo(
+    () => badges
+      .map((badge) => ({ ...badge, grade: gradeIndex(units(badge)) }))
+      .sort((a, b) => b.grade - a.grade || units(b) - units(a)),
+    [badges],
+  );
+  const representative = ranked.find((badge) => badge.grade >= 0) ?? ranked[0];
+  const representativeGrade = representative.grade >= 0 ? GRADE_NAMES[representative.grade] : 'LOCKED';
+  const representativeArchive = cards.find(
+    (card) => representative.category === 'balance' || card.category === representative.category,
+  ) ?? cards[0];
+  const isMaxGrade = representative.grade === GRADE_NAMES.length - 1;
+  const representativeUnits = units(representative);
+  const nextStep = isMaxGrade
+    ? representativeUnits
+    : GRADE_STEPS[Math.max(0, representative.grade + 1)];
+
+  const shown = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase('ko-KR');
-    const result = cards.filter((card) => {
-      const filterMatch =
-        filter === 'all' ||
-        (filter === 'study' && card.group === 'STUDY') ||
-        (filter === 'play' && card.group === 'PLAY') ||
-        (filter === 'participation' && card.group === '참여') ||
-        (filter === 'explore' && card.group === '탐험') ||
-        (filter === 'progress' && !card.completed) ||
-        (filter === 'diamond' && card.completed);
-      const searchMatch = !query || `${card.title} ${card.description} ${card.group}`.toLocaleLowerCase('ko-KR').includes(query);
-      return filterMatch && searchMatch;
-    });
+    return ranked
+      .filter((badge) => filter === 'all' || badge.category === filter)
+      .filter((badge) => !query || `${badge.title} ${badge.desc}`.toLocaleLowerCase('ko-KR').includes(query))
+      .sort((a, b) => {
+        if (sort === 'name') return a.title.localeCompare(b.title);
+        if (sort === 'progress') return (b.now / b.goal) - (a.now / a.goal);
+        return b.grade - a.grade || units(b) - units(a);
+      });
+  }, [filter, ranked, searchTerm, sort]);
 
-    return result.sort((a, b) => {
-      if (sort === 'name') return a.title.localeCompare(b.title, 'ko-KR');
-      if (sort === 'progress') return (b.current / b.total) - (a.current / a.total);
-      return b.updatedAt.localeCompare(a.updatedAt);
-    });
-  }, [cards, filter, searchTerm, sort]);
-
-  const completedCount = cards.filter((card) => card.completed).length;
-  const progressingCount = cards.length - completedCount;
+  const earned = ranked.filter((badge) => badge.grade >= 0).length;
 
   return (
     <div className="achievement-tier-page">
@@ -255,7 +113,7 @@ export function AchievementsPage() {
           <label className="achievement-tier-sort">
             <span className="sr-only">업적 정렬</span>
             <select value={sort} onChange={(event) => setSort(event.target.value as SortId)}>
-              <option value="recent">최신순</option>
+              <option value="recent">등급순</option>
               <option value="progress">달성률순</option>
               <option value="name">이름순</option>
             </select>
@@ -269,69 +127,86 @@ export function AchievementsPage() {
           <button type="button" onClick={() => setCurrentPage('ranking')}>랭킹</button>
         </nav>
 
-        <div className="achievement-tier-filters" role="group" aria-label="업적 분류">
-          {FILTERS.map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              className={`${filter === item.id ? 'is-active' : ''} achievement-tier-filter--${item.id}`}
-              aria-pressed={filter === item.id}
-              onClick={() => setFilter(item.id)}
-            >
-              {item.label}
-            </button>
-          ))}
+        <div className="achievement-reference achievement-reference--embedded">
+          <div className="achievement-filters" role="group" aria-label="업적 분류">
+            {FILTERS.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                className={filter === item.value ? 'is-active' : ''}
+                aria-pressed={filter === item.value}
+                onClick={() => setFilter(item.value)}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          <section className="achievement-summary">
+            <div className={`achievement-gold achievement-gold--${representativeGrade.toLowerCase()}`}>
+              <span>REPRESENTATIVE · {representativeGrade}</span>
+              <div className="achievement-medal">
+                <i />
+                <img src="/images/archive-achievement-medal.png" alt="대표 아카이브 업적" />
+                <Crown size={24} />
+              </div>
+              <div>
+                <strong>{representative.title}</strong>
+                <small>{representativeArchive?.title ?? 'ARCHIVE EXPERIENCE'}</small>
+              </div>
+            </div>
+
+            <div className="achievement-next">
+              <span>{isMaxGrade ? 'MAXIMUM TIER' : '다음 업그레이드까지'}</span>
+              <strong>{representativeGrade}</strong>
+              <div>
+                <i style={{ width: `${isMaxGrade ? 100 : Math.min(100, representativeUnits / nextStep * 100)}%` }} />
+              </div>
+              <small>
+                {isMaxGrade ? 'DIAMOND COMPLETED' : `${representativeUnits} / ${nextStep}`} · {total} EXPERIENCE POINT
+              </small>
+            </div>
+          </section>
+
+          <section className="achievement-badge-section">
+            <header>
+              <h2>업적 배지 컬렉션</h2>
+              <span>{earned} EARNED · {shown.length} BADGES</span>
+            </header>
+
+            {shown.length > 0 ? (
+              <div className="achievement-badge-scroll">
+                {shown.map((badge) => {
+                  const unlocked = badge.grade >= 0;
+                  const grade = unlocked ? GRADE_NAMES[badge.grade] : 'LOCKED';
+                  const next = GRADE_STEPS[Math.min(badge.grade + 1, GRADE_STEPS.length - 1)];
+                  return (
+                    <article
+                      key={badge.id}
+                      className={`achievement-badge achievement-badge--${badge.category} achievement-badge--grade-${grade.toLowerCase()} ${unlocked ? 'is-earned' : 'is-locked'}`}
+                    >
+                      <div className="achievement-badge-icon">
+                        {unlocked ? <badge.Icon size={27} /> : <LockKeyhole size={23} />}
+                      </div>
+                      <div>
+                        <small>{grade}</small>
+                        <h3>{badge.title}</h3>
+                        <p>{badge.desc}</p>
+                        <span>{units(badge)} / {next}</span>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            ) : (
+              <div className="achievement-tier-empty">
+                <Search size={24} />
+                <strong>조건에 맞는 업적이 없습니다.</strong>
+                <button type="button" onClick={() => { setFilter('all'); setSearchTerm(''); }}>필터 초기화</button>
+              </div>
+            )}
+          </section>
         </div>
-
-        <section className="achievement-tier-spotlight">
-        <article className="achievement-tier-hero">
-          <div className="achievement-tier-hero__medal" aria-hidden="true">
-            <span><Compass size={46} strokeWidth={1.8} /></span>
-          </div>
-          <div className="achievement-tier-hero__copy">
-            <span><Sparkles size={13} /> Gold Tier</span>
-            <h2>세종 탐험가</h2>
-            <p>{featured?.summary ?? '캠퍼스 곳곳을 탐험하고 새로운 장소를 기록했어요.'}</p>
-            <div>
-              <strong>캠퍼스 명소 8곳 발견</strong>
-              <span>획득일 {featured?.date?.replaceAll('-', '.') ?? '2026.07.20'}</span>
-            </div>
-          </div>
-          <Sparkles className="achievement-tier-hero__spark achievement-tier-hero__spark--one" size={15} />
-          <Sparkles className="achievement-tier-hero__spark achievement-tier-hero__spark--two" size={12} />
-        </article>
-
-        <article className="achievement-next-tier">
-          <header><h2>다음 업그레이드까지</h2><button type="button" onClick={() => setFilter('progress')}>Tier 카드 보기 <ArrowRight size={13} /></button></header>
-          <div className="achievement-next-tier__body">
-            <TierMedallion tier="Platinum" icon={Diamond} />
-            <div>
-              <span>Gold → Platinum</span>
-              <strong>8 / 10</strong>
-              <div className="achievement-next-tier__track"><span /></div>
-              <small>경험 2회만 더 기록하면 업그레이드!</small>
-            </div>
-          </div>
-        </article>
-        </section>
-
-        <section className="achievement-growth">
-        <header className="achievement-growth__header">
-          <div><h2>나의 업적 성장 현황</h2><span>진행 중 {progressingCount} · Diamond {completedCount}</span></div>
-        </header>
-
-        {filteredCards.length > 0 ? (
-          <div className="achievement-progression-grid is-list">
-            {filteredCards.map((item) => <ProgressionCard key={item.id} item={item} />)}
-          </div>
-        ) : (
-          <div className="achievement-tier-empty">
-            <Search size={24} />
-            <strong>조건에 맞는 업적이 없습니다.</strong>
-            <button type="button" onClick={() => { setFilter('all'); setSearchTerm(''); }}>필터 초기화</button>
-          </div>
-        )}
-        </section>
       </div>
     </div>
   );

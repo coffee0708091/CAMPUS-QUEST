@@ -31,19 +31,6 @@ export function Header() {
       </div>
 
       <div className="top-header__actions">
-        <label className="search-box">
-          <Search size={17} />
-          <input
-            value={searchTerm}
-            onChange={(event) => setSearchTerm(event.target.value)}
-            placeholder="경험 검색"
-            aria-label="경험 검색"
-          />
-        </label>
-        <button className="icon-button notification-button" aria-label="알림">
-          <Bell size={19} />
-          <span>3</span>
-        </button>
         <Button
           size="sm"
           icon={<Plus size={17} />}

@@ -1,6 +1,7 @@
 import {
-  Check,
-  ChevronDown,
+  CalendarDays,
+  ChevronLeft,
+  ChevronRight,
   Globe2,
   LockKeyhole,
   MessageCircle,
@@ -14,27 +15,20 @@ import {
 import { useMemo, useState, type FormEvent } from 'react';
 import { CreateCrewModal } from '../components/crew/CreateCrewModal';
 import { useApp } from '../contexts/AppContext';
-import { suggestActivities } from '../services/recommendationEngine';
 import type { Crew } from '../types';
 import './crew-figma.css';
+import '../styles/crew-reference.css';
 
 type CrewTab = 'friends' | 'crews' | 'messages';
-type CrewFilter = 'all' | 'study' | 'play' | 'public' | 'recruiting' | 'joined';
-type SortMode = 'latest' | 'activity' | 'rank';
 
-const discoverCrew: Crew = {
-  id: 'discover-food',
-  name: '맛집 탐방단',
-  description: '학교 주변의 숨은 맛집을 찾고 솔직한 리뷰를 남겨요.',
-  visibility: 'public',
-  memberCount: 9,
-  capacity: 12,
-  rank: 8,
-  activityScore: 64,
-  tags: ['맛집', '리뷰', '번개'],
-  nextActivity: '금요일 18:00 · 정문 앞 맛집 탐방',
-  joined: false,
-};
+const discovery: Crew[] = [
+  { id: 'demo-basketball', name: '캠퍼스 농구단', description: '농구를 좋아하는 학우들과 매주 친선 경기를 열어요.', visibility: 'public', memberCount: 8, capacity: 12, rank: 4, activityScore: 76, tags: ['농구', '운동', '주말'], nextActivity: '토요일 16:00 · 체육관', joined: false },
+  { id: 'demo-running', name: '세종 러닝 크루', description: '캠퍼스 주변을 함께 달리며 5KM부터 천천히 시작해요.', visibility: 'public', memberCount: 10, capacity: 16, rank: 6, activityScore: 69, tags: ['러닝', '5킬로', '아침'], nextActivity: '일요일 08:00 · 정문', joined: false },
+  { id: 'demo-photo', name: '캠퍼스 사진가들', description: '학교의 계절과 순간을 사진으로 남기는 출사 크루예요.', visibility: 'public', memberCount: 6, capacity: 10, rank: 8, activityScore: 63, tags: ['사진', '산책', '카메라'], nextActivity: '금요일 18:30 · 호수', joined: false },
+  { id: 'demo-band', name: '방과 후 밴드', description: '수업 후 함께 연주하고 학기말 소규모 공연을 준비해요.', visibility: 'public', memberCount: 5, capacity: 8, rank: 10, activityScore: 58, tags: ['밴드', '음악', '공연'], nextActivity: '수요일 19:00 · 연습실', joined: false },
+  { id: 'demo-volunteer', name: '따뜻한 손길', description: '지역 사회와 함께하는 소규모 봉사 활동을 기획해요.', visibility: 'public', memberCount: 9, capacity: 14, rank: 12, activityScore: 55, tags: ['봉사', '지역', '함께'], nextActivity: '토요일 10:00 · 복지관', joined: false },
+  { id: 'demo-hiking', name: '주말 등산대', description: '주말마다 가까운 산과 둘레길을 찾아 함께 걸어요.', visibility: 'public', memberCount: 7, capacity: 12, rank: 14, activityScore: 51, tags: ['등산', '자연', '주말'], nextActivity: '일요일 09:00 · 터미널', joined: false },
+];
 
 const friends = [
   { id: 'friend-1', name: '하이린', major: '소프트웨어학과 2학년', note: '오늘 DP 관련 문제 같이 풀어볼까요?', tone: 'blue' },
@@ -57,74 +51,49 @@ const initialMessages = [
   { id: 'message-4', mine: true, author: '나', body: '좋습니다! 제가 먼저 링크 공유할게요.', time: '오후 8:04' },
 ];
 
-function getCrewCategory(crew: Crew): 'study' | 'play' {
-  const searchable = `${crew.name} ${crew.tags.join(' ')}`.toLowerCase();
-  return /(개발|기획|프로젝트|스터디|study|ai|코딩|자료구조|논문)/.test(searchable)
-    ? 'study'
-    : 'play';
-}
-
 export function CrewPage() {
-  const { state, toggleCrewJoin, addCrew } = useApp();
+  const { state, toggleCrewJoin } = useApp();
   const [activeTab, setActiveTab] = useState<CrewTab>('crews');
   const [isCreateOpen, setCreateOpen] = useState(false);
-  const [filter, setFilter] = useState<CrewFilter>('all');
-  const [sortMode, setSortMode] = useState<SortMode>('latest');
-  const [crewQuery, setCrewQuery] = useState('');
+  const [query, setQuery] = useState('');
+  const [scope, setScope] = useState<'all' | 'joined'>('joined');
+  const [joinedDemo, setJoinedDemo] = useState<string[]>([]);
+  const [slide, setSlide] = useState(0);
   const [selectedThread, setSelectedThread] = useState(threads[0].id);
   const [messages, setMessages] = useState(initialMessages);
   const [messageDraft, setMessageDraft] = useState('');
-  const suggestions = suggestActivities(state.experiences);
 
-  const allCrews = useMemo(() => {
-    const hasDiscoverCrew = state.crews.some((crew) => crew.name === discoverCrew.name);
-    return hasDiscoverCrew ? state.crews : [...state.crews, discoverCrew];
-  }, [state.crews]);
-
-  const crews = useMemo(() => {
-    const query = crewQuery.trim().toLowerCase();
-    const filtered = allCrews.filter((crew) => {
-      const category = getCrewCategory(crew);
-      const searchMatch =
-        !query ||
-        crew.name.toLowerCase().includes(query) ||
-        crew.description.toLowerCase().includes(query) ||
-        crew.tags.some((tag) => tag.toLowerCase().includes(query));
-      const filterMatch =
-        filter === 'all' ||
-        filter === category ||
-        (filter === 'public' && crew.visibility === 'public') ||
-        (filter === 'recruiting' && crew.memberCount < crew.capacity) ||
-        (filter === 'joined' && crew.joined);
-      return searchMatch && filterMatch;
-    });
-
-    return [...filtered].sort((a, b) => {
-      if (sortMode === 'activity') return b.activityScore - a.activityScore;
-      if (sortMode === 'rank') return a.rank - b.rank;
-      return allCrews.indexOf(a) - allCrews.indexOf(b);
-    });
-  }, [allCrews, crewQuery, filter, sortMode]);
-
-  const joinedCount = state.crews.filter((crew) => crew.joined).length;
-  const ongoingGoals = state.goals.filter((goal) => goal.progress < 100).length;
+  const available = discovery.map((crew) => ({ ...crew, joined: joinedDemo.includes(crew.id) }));
+  const joinedCrews = [...state.crews.filter((crew) => crew.joined), ...available.filter((crew) => crew.joined)];
+  const source = scope === 'all' ? available.filter((crew) => !crew.joined) : joinedCrews;
+  const filtered = useMemo(
+    () => source.filter((crew) => !query || [crew.name, crew.description, ...crew.tags].some(
+      (value) => value.toLowerCase().includes(query.toLowerCase()),
+    )),
+    [query, source],
+  );
+  const pages = Math.max(1, Math.ceil(filtered.length / 4));
+  const crews = filtered.slice(slide * 4, slide * 4 + 4);
   const activeThread = threads.find((thread) => thread.id === selectedThread) ?? threads[0];
 
-  const handleCrewToggle = (crew: Crew) => {
-    if (crew.id !== discoverCrew.id) {
-      toggleCrewJoin(crew.id);
-      return;
+  const toggleCrew = (id: string) => {
+    setSlide(0);
+    if (id.startsWith('demo-')) {
+      setJoinedDemo((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
+    } else {
+      toggleCrewJoin(id);
     }
+  };
 
-    addCrew({
-      name: crew.name,
-      description: crew.description,
-      visibility: crew.visibility,
-      memberCount: crew.memberCount + 1,
-      capacity: crew.capacity,
-      tags: crew.tags,
-      nextActivity: crew.nextActivity,
-    });
+  const changeScope = (next: 'all' | 'joined') => {
+    setScope(next);
+    setSlide(0);
+  };
+
+  const openFriendMessage = (friendName: string) => {
+    const friendThread = threads.find((thread) => thread.kind === '친구' && thread.name === friendName);
+    if (friendThread) setSelectedThread(friendThread.id);
+    setActiveTab('messages');
   };
 
   const sendMessage = (event: FormEvent) => {
@@ -168,188 +137,135 @@ export function CrewPage() {
         </nav>
 
         {activeTab === 'crews' && (
-        <section className="crew-tab-panel" id="crew-panel-crews" role="tabpanel" aria-labelledby="crew-tab-crews">
-          <div className="crew-discover-header">
-            <div>
-              <h2>새로운 크루를 만나보세요</h2>
-              <p>관심사가 맞는 친구들과 함께 배우고 경험을 나눠요.</p>
-            </div>
-            <button type="button" className="crew-create-button" onClick={() => setCreateOpen(true)}>
-              <Plus size={18} /> 크루 만들기
-            </button>
-          </div>
+          <section className="crew-tab-panel crew-main-content" id="crew-panel-crews" role="tabpanel" aria-labelledby="crew-tab-crews">
+            <section className="crew-action-grid">
+              <article className="crew-action-banner crew-action-banner--join">
+                <div><h2>새로운 크루를 만나 보세요</h2><p>관심사가 맞는 크루를 찾아 함께 활동해보세요.</p></div>
+                <button type="button" onClick={() => changeScope('all')}><Users size={15} />크루 합류하기</button>
+              </article>
+              <article className="crew-action-banner crew-action-banner--create">
+                <div><h2>새 크루를 만들어보세요</h2><p>나만의 주제로 친구들과 새로운 활동을 시작해보세요.</p></div>
+                <button type="button" onClick={() => setCreateOpen(true)}><Plus size={15} />크루 만들기</button>
+              </article>
+            </section>
 
-          <div className="my-crew-summary" aria-label="내 CREW 요약">
-            <div className="my-crew-summary__intro">
-              <strong>내 CREW 요약</strong>
-              <span>활동 현황을 빠르게 확인해요</span>
-            </div>
-            <div><strong>{joinedCount}</strong><span>가입 크루</span></div>
-            <div><strong>{ongoingGoals}</strong><span>진행 미션</span></div>
-            <div><strong>{state.experiences.length}</strong><span>새 소식</span></div>
-            <div><strong>{state.crews.reduce((sum, crew) => sum + (crew.joined ? 1 : 0), 0) * 4}회</strong><span>이번 주 활동</span></div>
-          </div>
+            <section className="crew-reference-list">
+              <header>
+                <div><h2>{scope === 'all' ? '합류할 크루' : '내가 합류한 크루'}</h2><span>{filtered.length} CREWS · {slide + 1}/{pages}</span></div>
+                <div>
+                  <button type="button" className={scope === 'all' ? 'is-active' : ''} onClick={() => changeScope('all')}>ALL</button>
+                  <button type="button" className={scope === 'joined' ? 'is-active' : ''} onClick={() => changeScope('joined')}>JOINED</button>
+                </div>
+              </header>
 
-          <div className="crew-toolbar">
-            <label className="crew-search">
-              <Search size={17} />
-              <input
-                value={crewQuery}
-                onChange={(event) => setCrewQuery(event.target.value)}
-                placeholder="크루 이름, 관심사 검색"
-              />
-            </label>
-            <div className="crew-filter-list" aria-label="크루 필터">
-              {([
-                ['all', '전체'],
-                ['study', 'STUDY'],
-                ['play', 'PLAY'],
-                ['public', '공개'],
-                ['recruiting', '모집 중'],
-                ['joined', '참여 중'],
-              ] as const).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  className={`${filter === id ? 'is-active' : ''} crew-filter--${id}`}
-                  onClick={() => setFilter(id)}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-            <label className="crew-sort">
-              <span className="sr-only">정렬</span>
-              <select value={sortMode} onChange={(event) => setSortMode(event.target.value as SortMode)}>
-                <option value="latest">최신순</option>
-                <option value="activity">활동순</option>
-                <option value="rank">랭킹순</option>
-              </select>
-              <ChevronDown size={15} aria-hidden="true" />
-            </label>
-          </div>
+              <label className="crew-main-search">
+                <Search size={14} />
+                <input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search crew, friends, keywords" />
+              </label>
 
-          <div className="crew-figma-grid">
-            {crews.map((crew) => {
-              const category = getCrewCategory(crew);
-              return (
-                <article key={crew.id} className={`crew-figma-card crew-figma-card--${category}`}>
-                  <div className="crew-figma-card__heading">
-                    <span className="crew-figma-card__symbol">{category === 'study' ? 'S' : 'P'}</span>
-                    <div>
-                      <h3>{crew.name}</h3>
-                      <div className="crew-figma-card__badges">
-                        <span>{category.toUpperCase()}</span>
-                        <span className="crew-figma-card__privacy">
-                          {crew.visibility === 'public' ? <Globe2 size={11} /> : <LockKeyhole size={11} />}
-                          {crew.visibility === 'public' ? '공개' : '비공개'}
-                        </span>
+              <div className="crew-carousel">
+                <button type="button" aria-label="이전 크루" className="crew-carousel-arrow is-left" disabled={slide === 0} onClick={() => setSlide((current) => Math.max(0, current - 1))}><ChevronLeft size={20} /></button>
+                <div className="crew-reference-grid">
+                  {crews.map((crew, index) => (
+                    <article key={crew.id} className={`crew-reference-card crew-reference-card--${index % 4}`}>
+                      <div className="crew-card-cover"><span>{crew.name.slice(0, 2).toUpperCase()}</span><b>#{crew.rank}</b></div>
+                      <div className="crew-card-info">
+                        <div className="crew-card-title">
+                          <div><h3>{crew.name}</h3><span>{crew.visibility === 'public' ? <Globe2 size={12} /> : <LockKeyhole size={12} />} {crew.visibility.toUpperCase()}</span></div>
+                          {crew.joined && <em>JOINED</em>}
+                        </div>
+                        <p>{crew.description}</p>
+                        <div className="crew-card-tags">{crew.tags.map((tag) => <span key={tag}>#{tag}</span>)}</div>
+                        <div className="crew-card-meta">
+                          <span><Users size={13} />{crew.memberCount}/{crew.capacity}</span>
+                          <span><CalendarDays size={13} />{crew.nextActivity}</span>
+                        </div>
+                        <div className="crew-member-progress"><i style={{ width: `${Math.min(100, crew.memberCount / crew.capacity * 100)}%` }} /></div>
+                        <button type="button" className={crew.joined ? 'is-joined' : ''} disabled={!crew.joined && crew.memberCount >= crew.capacity} onClick={() => toggleCrew(crew.id)}>
+                          {crew.joined ? '크루 나가기' : crew.memberCount >= crew.capacity ? '모집 마감' : '크루 참여'}
+                        </button>
                       </div>
-                    </div>
-                    <span className="crew-figma-card__members">{crew.memberCount} / {crew.capacity}명</span>
-                  </div>
-                  <p>{crew.description}</p>
-                  <div className="crew-figma-card__footer">
-                    <div className="crew-figma-card__tags">
-                      {crew.tags.slice(0, 3).map((tag) => <span key={tag}>#{tag}</span>)}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => handleCrewToggle(crew)}
-                      disabled={!crew.joined && crew.memberCount >= crew.capacity}
-                      title={crew.nextActivity}
-                    >
-                      {crew.joined ? <><Check size={13} /> 참여 중</> : <><Plus size={13} /> 참여</>}
-                    </button>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
+                    </article>
+                  ))}
+                </div>
+                <button type="button" aria-label="다음 크루" className="crew-carousel-arrow is-right" disabled={slide >= pages - 1} onClick={() => setSlide((current) => Math.min(pages - 1, current + 1))}><ChevronRight size={20} /></button>
+              </div>
 
-          {crews.length === 0 && <p className="crew-empty">조건에 맞는 크루가 없습니다.</p>}
-          <p className="crew-result-note">모집 중인 크루 {crews.filter((crew) => crew.memberCount < crew.capacity).length}개 · 관심사에 맞는 크루를 찾아보세요.</p>
-
-          <details className="crew-suggestions">
-            <summary>내 경험을 바탕으로 한 크루 활동 추천</summary>
-            <div>
-              {suggestions.map((item) => (
-                <article key={item.title}>
-                  <span>{item.category.toUpperCase()}</span>
-                  <strong>{item.title}</strong>
-                  <p>{item.reason}</p>
-                </article>
-              ))}
-            </div>
-          </details>
-        </section>
-      )}
+              {crews.length === 0 && <div className="crew-placeholder"><Users size={28} /><p>조건에 맞는 크루가 없습니다.</p></div>}
+            </section>
+          </section>
+        )}
 
         {activeTab === 'friends' && (
-        <section className="crew-tab-panel friends-panel" id="crew-panel-friends" role="tabpanel" aria-labelledby="crew-tab-friends">
-          <div className="friends-panel__header">
-            <div><h2>함께 성장하는 친구</h2><p>친구의 최근 활동을 확인하고 바로 대화를 시작해보세요.</p></div>
-            <button type="button"><UserPlus size={17} /> 친구 추가</button>
-          </div>
-          <div className="friends-grid">
-            {friends.map((friend) => (
-              <article key={friend.id}>
-                <span className={`friend-avatar friend-avatar--${friend.tone}`}>{friend.name.slice(0, 1)}</span>
-                <div><h3>{friend.name}</h3><span>{friend.major}</span><p>{friend.note}</p></div>
-                <button
-                  type="button"
-                  aria-label={`${friend.name}에게 메시지 보내기`}
-                  onClick={() => setActiveTab('messages')}
-                >
-                  <MessageCircle size={18} />
-                </button>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+          <section className="crew-tab-panel crew-main-content" id="crew-panel-friends" role="tabpanel" aria-labelledby="crew-tab-friends">
+            <section className="crew-reference-list crew-main-friends">
+              <header>
+                <div><h2>친구 목록</h2><span>{friends.length} FRIENDS</span></div>
+                <div><button type="button" className="is-active"><UserPlus size={12} /> 친구 추가</button><button type="button"><Users size={12} /> 친구 관리</button></div>
+              </header>
+              <div className="crew-reference-grid crew-main-friend-grid">
+                {friends.map((friend, index) => (
+                  <article key={friend.id} className={`crew-reference-card crew-reference-card--${index}`}>
+                    <div className="crew-card-cover crew-friend-cover"><span>{friend.name.slice(0, 1)}</span></div>
+                    <div className="crew-card-info crew-friend-info">
+                      <div className="crew-card-title"><div><h3>{friend.name}</h3><span>{friend.major}</span></div><em>FRIEND</em></div>
+                      <p>{friend.note}</p>
+                      <button type="button" onClick={() => openFriendMessage(friend.name)}><MessageCircle size={14} /> 메시지 보내기</button>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            </section>
+          </section>
+        )}
 
         {activeTab === 'messages' && (
-        <section className="crew-tab-panel messages-panel" id="crew-panel-messages" role="tabpanel" aria-labelledby="crew-tab-messages">
-          <aside className="message-thread-list">
-            <label><Search size={16} /><input placeholder="크루, 친구 이름 검색" /></label>
-            {threads.map((thread) => (
-              <button
-                key={thread.id}
-                type="button"
-                className={selectedThread === thread.id ? 'is-active' : ''}
-                onClick={() => setSelectedThread(thread.id)}
-              >
-                <span className="message-thread-avatar">{thread.kind === '크루' ? '</>' : thread.name.slice(0, 1)}</span>
-                <span><strong><small>{thread.kind}</small>{thread.name}</strong><em>{thread.preview}</em></span>
-                <time>{thread.time}</time>
-                {thread.unread > 0 && <b>{thread.unread}</b>}
-              </button>
-            ))}
-          </aside>
+          <section className="crew-tab-panel crew-main-content" id="crew-panel-messages" role="tabpanel" aria-labelledby="crew-tab-messages">
+            <section className="crew-reference-list crew-main-messages">
+              <header><div><h2>메시지</h2><span>{threads.length} CONVERSATIONS</span></div></header>
+              <div className="messages-panel">
+                <aside className="message-thread-list">
+                  <label><Search size={16} /><input placeholder="크루, 친구 이름 검색" /></label>
+                  {threads.map((thread) => (
+                    <button key={thread.id} type="button" className={selectedThread === thread.id ? 'is-active' : ''} onClick={() => setSelectedThread(thread.id)}>
+                      <span className="message-thread-avatar">{thread.kind === '크루' ? '</>' : thread.name.slice(0, 1)}</span>
+                      <span><strong><small>{thread.kind}</small>{thread.name}</strong><em>{thread.preview}</em></span>
+                      <time>{thread.time}</time>
+                      {thread.unread > 0 && <b>{thread.unread}</b>}
+                    </button>
+                  ))}
+                </aside>
 
-          <div className="message-conversation">
-            <header>
-              <span className="message-thread-avatar">{'</>'}</span>
-              <div><small>{activeThread.kind}</small><h2>{activeThread.name}</h2><p>멤버 24명 · 컴퓨터공학과 · 매주 화·금 20:00</p></div>
-              <button type="button" aria-label="대화 옵션"><MoreVertical size={18} /></button>
-            </header>
-            <div className="message-goal"><span>📌 이번 주 목표</span><strong>DP 관련문제 6개를 마스터하기</strong></div>
-            <div className="message-history" aria-live="polite">
-              <time>5월 13일 (화)</time>
-              {messages.map((message) => (
-                <div key={message.id} className={message.mine ? 'is-mine' : ''}>
-                  {!message.mine && <span className="chat-avatar">{message.author.slice(0, 1)}</span>}
-                  <span><small>{message.author}</small><p>{message.body}</p><time>{message.time}</time></span>
+                <div className="message-conversation">
+                  <header>
+                    <span className="message-thread-avatar">{activeThread.kind === '크루' ? '</>' : activeThread.name.slice(0, 1)}</span>
+                    <div>
+                      <small>{activeThread.kind}</small>
+                      <h2>{activeThread.name}</h2>
+                      <p>{activeThread.kind === '크루' ? '멤버 24명 · 컴퓨터공학과 · 매주 화·금 20:00' : '소프트웨어학과 2학년 · 친구'}</p>
+                    </div>
+                    <button type="button" aria-label="대화 옵션"><MoreVertical size={18} /></button>
+                  </header>
+                  {activeThread.kind === '크루' && (
+                    <div className="message-goal"><span>📌 이번 주 목표</span><strong>DP 관련문제 6개를 마스터하기</strong></div>
+                  )}
+                  <div className="message-history" aria-live="polite">
+                    <time>5월 13일 (화)</time>
+                    {messages.map((message) => (
+                      <div key={message.id} className={message.mine ? 'is-mine' : ''}>
+                        {!message.mine && <span className="chat-avatar">{message.author.slice(0, 1)}</span>}
+                        <span><small>{message.author}</small><p>{message.body}</p><time>{message.time}</time></span>
+                      </div>
+                    ))}
+                  </div>
+                  <form onSubmit={sendMessage}>
+                    <input value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} placeholder="메시지 입력" aria-label="메시지 입력" />
+                    <button type="submit" aria-label="메시지 보내기"><Send size={18} /></button>
+                  </form>
                 </div>
-              ))}
-            </div>
-            <form onSubmit={sendMessage}>
-              <input value={messageDraft} onChange={(event) => setMessageDraft(event.target.value)} placeholder="메시지 입력" aria-label="메시지 입력" />
-              <button type="submit" aria-label="메시지 보내기"><Send size={18} /></button>
-            </form>
-          </div>
-        </section>
+              </div>
+            </section>
+          </section>
         )}
       </div>
 

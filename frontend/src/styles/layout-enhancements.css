@@ -4,7 +4,7 @@
 }
 
 .app-frame.is-home .app-main--immersive .page-content {
-  padding-top: 0;
+  padding: 100px 30px 34px;
 }
 
 .app-main:not(.app-main--immersive) .top-header__actions {
@@ -17,7 +17,7 @@
   }
 
   .app-frame.is-home .app-main--immersive .page-content {
-    padding-top: 0;
+    padding: 18px 0 34px;
   }
 
   .app-main:not(.app-main--immersive) .top-header__actions {

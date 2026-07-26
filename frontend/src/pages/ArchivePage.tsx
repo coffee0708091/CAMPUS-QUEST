@@ -1,4 +1,5 @@
 import {
+  ArrowLeft,
   Bookmark,
   CalendarDays,
   ChevronLeft,
@@ -11,6 +12,7 @@ import {
   ImagePlus,
   Link2,
   MoreVertical,
+  PencilLine,
   Plus,
   Search,
   Sparkles,
@@ -28,6 +30,7 @@ import '../styles/archive-redesign.css';
 
 type ArchiveTab = 'home' | 'records' | 'storage';
 type StorageFilter = 'all' | 'play' | 'study' | 'community';
+type RecordView = 'menu' | 'create' | 'select' | 'edit';
 
 const tabItems: Array<{ id: ArchiveTab; label: string }> = [
   { id: 'home', label: '홈' },
@@ -64,12 +67,6 @@ function ArchiveHome({
 
   return (
     <>
-      <header className="archive-home-hero">
-        <div>
-          <p>경험과 자료가 연결될수록 나만의 대학생활 아카이브가 더 선명해져요.</p>
-        </div>
-        <button type="button" onClick={onRecord}><Plus size={18} /> 새 경험 기록</button>
-      </header>
 
       <section className="archive-home-metrics" aria-label="아카이브 요약">
         <article><span><FileText /></span><div><small>전체 기록</small><strong>{cards.length}<em>개</em></strong><p>차곡차곡 쌓인 경험</p></div></article>
@@ -109,20 +106,106 @@ function ArchiveHome({
   );
 }
 
-function ArchiveRecordForm({ onSaved }: { onSaved: () => void }) {
-  const { addExperience } = useApp();
-  const [title, setTitle] = useState('');
-  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
-  const [category, setCategory] = useState<ActivityCategory>('study');
-  const [summary, setSummary] = useState('');
-  const [detail, setDetail] = useState('');
-  const [evidenceName, setEvidenceName] = useState('');
+function ArchiveRecordChoice({
+  recordCount,
+  onEdit,
+  onCreate,
+}: {
+  recordCount: number;
+  onEdit: () => void;
+  onCreate: () => void;
+}) {
+  return (
+    <section className="archive-record-choice">
+      <header>
+        <small>RECORD MANAGEMENT</small>
+        <h1>기록 관리</h1>
+        <p>기존 경험을 다듬거나 새로운 순간을 아카이브에 추가해보세요.</p>
+      </header>
+      <div>
+        <article className="archive-record-choice-card is-edit">
+          <span><PencilLine size={28} /></span>
+          <div>
+            <small>EDIT EXPERIENCE</small>
+            <h2>기존 기록 수정</h2>
+            <p>저장된 {recordCount}개의 기록 중 하나를 선택해 내용과 첨부 자료를 수정할 수 있어요.</p>
+          </div>
+          <button type="button" onClick={onEdit}><PencilLine size={14} /> 기록 수정</button>
+        </article>
+        <article className="archive-record-choice-card is-create">
+          <span><Plus size={29} /></span>
+          <div>
+            <small>NEW EXPERIENCE</small>
+            <h2>새로운 기록 추가</h2>
+            <p>오늘의 경험과 배운 점을 사진·파일과 함께 새로운 기록으로 남겨보세요.</p>
+          </div>
+          <button type="button" onClick={onCreate}><Plus size={14} /> 기록 추가</button>
+        </article>
+      </div>
+    </section>
+  );
+}
+
+function ArchiveRecordSelector({
+  cards,
+  onSelect,
+  onBack,
+}: {
+  cards: ExperienceCard[];
+  onSelect: (card: ExperienceCard) => void;
+  onBack: () => void;
+}) {
+  const [query, setQuery] = useState('');
+  const visible = cards.filter((card) =>
+    !query || `${card.title} ${card.summary}`.toLocaleLowerCase('ko-KR').includes(query.toLocaleLowerCase('ko-KR')),
+  );
+
+  return (
+    <section className="archive-record-selector">
+      <header>
+        <button type="button" className="archive-record-back" onClick={onBack}><ArrowLeft size={15} /> 기록 관리</button>
+        <div><small>SELECT EXPERIENCE</small><h1>수정할 기록 선택</h1><p>수정하려는 기록을 선택하면 기존 내용이 입력된 편집 화면으로 이동합니다.</p></div>
+        <label><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="기록 검색" /></label>
+      </header>
+      <div className="archive-record-selector-list">
+        {visible.map((card) => (
+          <article key={card.id}>
+            <span className={`archive-record-icon is-${card.category}`}>{card.title.slice(0, 1)}</span>
+            <div><small>{categoryLabels[card.category]} · {prettyDate(card.date)}</small><h2>{card.title}</h2><p>{card.summary}</p></div>
+            <button type="button" onClick={() => onSelect(card)}><PencilLine size={14} /> 수정하기</button>
+          </article>
+        ))}
+        {visible.length === 0 && (
+          <div className="archive-record-selector-empty"><Search size={24} /><strong>조건에 맞는 기록이 없습니다.</strong></div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ArchiveRecordForm({
+  initialCard,
+  onSaved,
+  onBack,
+}: {
+  initialCard?: ExperienceCard;
+  onSaved: () => void;
+  onBack: () => void;
+}) {
+  const { addExperience, updateExperience } = useApp();
+  const isEditing = Boolean(initialCard);
+  const [title, setTitle] = useState(initialCard?.title ?? '');
+  const [date, setDate] = useState(initialCard?.date ?? new Date().toISOString().slice(0, 10));
+  const [category, setCategory] = useState<ActivityCategory>(initialCard?.category ?? 'study');
+  const [summary, setSummary] = useState(initialCard?.summary ?? '');
+  const [detail, setDetail] = useState(initialCard?.detail ?? '');
+  const [evidenceName, setEvidenceName] = useState(initialCard?.evidenceName ?? '');
   const [saved, setSaved] = useState(false);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim() || !summary.trim()) return;
-    addExperience({
+    const values = {
       title: title.trim(),
       date,
       category,
@@ -132,7 +215,19 @@ function ArchiveRecordForm({ onSaved }: { onSaved: () => void }) {
       points: 120,
       visibility: 'public',
       accent: '#4d82d7',
-    });
+    } as const;
+
+    if (initialCard) {
+      updateExperience({
+        ...initialCard,
+        ...values,
+        points: initialCard.points,
+        visibility: initialCard.visibility,
+        accent: initialCard.accent,
+      });
+    } else {
+      addExperience(values);
+    }
     setSaved(true);
     window.setTimeout(() => {
       setSaved(false);
@@ -142,10 +237,19 @@ function ArchiveRecordForm({ onSaved }: { onSaved: () => void }) {
 
   return (
     <form className="archive-record-form" onSubmit={submit}>
-      {saved && <div className="archive-save-toast">기록이 아카이브에 저장되었습니다.</div>}
+      {saved && <div className="archive-save-toast">{isEditing ? '수정한 기록이 저장되었습니다.' : '기록이 아카이브에 저장되었습니다.'}</div>}
+      <div className="archive-record-form__back-row">
+        <button type="button" className="archive-record-back" onClick={onBack}>
+          <ArrowLeft size={15} /> {isEditing ? '기록 선택' : '기록 관리'}
+        </button>
+      </div>
       <header>
-        <div><small>NEW EXPERIENCE</small><h1>경험 기록하기</h1><p>오늘의 경험을 구체적인 자료와 함께 남겨보세요.</p></div>
-        <button type="submit">기록 저장</button>
+        <div>
+          <small>{isEditing ? 'EDIT EXPERIENCE' : 'NEW EXPERIENCE'}</small>
+          <h1>{isEditing ? '경험 기록 수정하기' : '경험 기록하기'}</h1>
+          <p>{isEditing ? '기존 경험의 내용과 자료를 확인하고 필요한 부분을 수정하세요.' : '오늘의 경험을 구체적인 자료와 함께 남겨보세요.'}</p>
+        </div>
+        <button type="submit">{isEditing ? '수정 저장' : '기록 저장'}</button>
       </header>
 
       <section>
@@ -236,11 +340,17 @@ export function ArchivePage() {
   const { state } = useApp();
   const [activeTab, setActiveTab] = useState<ArchiveTab>('home');
   const [selectedStorage, setSelectedStorage] = useState<number | null>(null);
+  const [recordView, setRecordView] = useState<RecordView>('menu');
+  const [editingRecord, setEditingRecord] = useState<ExperienceCard | null>(null);
   const sortedCards = useMemo(() => [...state.experiences].sort((a, b) => b.date.localeCompare(a.date)), [state.experiences]);
 
   const changeTab = (tab: ArchiveTab) => {
     setActiveTab(tab);
     setSelectedStorage(null);
+    if (tab === 'records') {
+      setRecordView('menu');
+      setEditingRecord(null);
+    }
   };
 
   return (
@@ -255,7 +365,42 @@ export function ArchivePage() {
         </nav>
         <div className="archive-tab-panel">
           {activeTab === 'home' && <ArchiveHome cards={sortedCards} onRecord={() => changeTab('records')} onOpenStorage={() => changeTab('storage')} />}
-          {activeTab === 'records' && <ArchiveRecordForm onSaved={() => changeTab('home')} />}
+          {activeTab === 'records' && recordView === 'menu' && (
+            <ArchiveRecordChoice
+              recordCount={sortedCards.length}
+              onEdit={() => setRecordView('select')}
+              onCreate={() => setRecordView('create')}
+            />
+          )}
+          {activeTab === 'records' && recordView === 'select' && (
+            <ArchiveRecordSelector
+              cards={sortedCards}
+              onBack={() => setRecordView('menu')}
+              onSelect={(card) => {
+                setEditingRecord(card);
+                setRecordView('edit');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+            />
+          )}
+          {activeTab === 'records' && recordView === 'create' && (
+            <ArchiveRecordForm
+              key="create-record"
+              onBack={() => setRecordView('menu')}
+              onSaved={() => setRecordView('menu')}
+            />
+          )}
+          {activeTab === 'records' && recordView === 'edit' && editingRecord && (
+            <ArchiveRecordForm
+              key={editingRecord.id}
+              initialCard={editingRecord}
+              onBack={() => setRecordView('select')}
+              onSaved={() => {
+                setEditingRecord(null);
+                setRecordView('menu');
+              }}
+            />
+          )}
           {activeTab === 'storage' && (
             <ArchiveStorage
               cards={sortedCards}

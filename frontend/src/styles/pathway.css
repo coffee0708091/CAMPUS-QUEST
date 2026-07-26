@@ -673,6 +673,20 @@
   box-shadow: 0 8px 24px rgba(64, 51, 38, .025);
 }
 
+/* The connected tab shell is the only page box around Pathways content. */
+.app-frame:not(.is-home) .pathway-tabs-shell > .pathway-inner-panel {
+  width: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  box-shadow: none;
+  isolation: auto;
+}
+
 .pathway-tabs {
   width: 34%;
   min-width: 0;
