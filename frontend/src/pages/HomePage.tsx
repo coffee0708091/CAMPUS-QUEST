@@ -78,12 +78,12 @@ export function HomePage() {
             <div className="home-record-column">
           <article className="record-card">
             <h2>오늘의 기록을 남겨보세요.</h2>
+            <div className="record-label"><strong>사진 추가</strong><small>사진을 드래그하거나 버튼을 눌러 추가하세요.</small></div>
+            <label className="record-dropzone"><ImagePlus size={30} /><span>사진 추가</span><input type="file" accept="image/*" /></label>
             <div className="record-editor">
               <textarea maxLength={2000} value={record} onChange={(event) => setRecord(event.target.value)} placeholder={'오늘은 어떤 하루였나요?\n자유롭게 작성해보세요.'} />
               <span>{recordLength.toLocaleString()} / 2,000</span>
             </div>
-            <div className="record-label"><strong>사진 추가</strong><small>사진을 드래그하거나 버튼을 눌러 추가하세요.</small></div>
-            <label className="record-dropzone"><ImagePlus size={30} /><span>사진 추가</span><input type="file" accept="image/*" /></label>
             <div className="record-attachments">
               <div><strong>첨부</strong><span><button aria-label="링크 첨부"><Link2 /></button><button aria-label="태그 추가"><Tag /></button><button aria-label="이모지 추가"><Smile /></button></span></div>
               <button className="file-upload"><Upload size={17} /> 파일 업로드<input type="file" /></button>

@@ -3667,8 +3667,8 @@
 .record-card h2 { font-size: 14px; line-height: 1.45; }
 
 .record-editor {
-  height: 198px;
-  margin-top: 12px;
+  height: 156px;
+  margin-top: 14px;
   position: relative;
   overflow: hidden;
   border: 1px solid #ddd8d2;
@@ -3692,19 +3692,20 @@
 .record-editor textarea::placeholder { color: #b2b0ac; }
 .record-editor > span { position: absolute; right: 14px; bottom: 10px; color: #8e8c88; font-size: 9px; }
 
-.record-label { margin-top: 15px; display: flex; flex-direction: column; gap: 5px; }
+.record-label { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
 .record-label strong { font-size: 12px; }
 .record-label small { color: #9b9893; font-size: 9px; }
 
 .record-dropzone {
-  height: 68px;
+  height: 148px;
   margin-top: 9px;
-  padding: 0 15px;
+  padding: 20px 15px;
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
+  gap: 13px;
   border: 1px dashed #d6d0ca;
   border-radius: 11px;
   color: #6f737b;
@@ -3712,7 +3713,7 @@
 }
 
 .record-dropzone span {
-  margin-left: auto;
+  margin-left: 0;
   padding: 9px 14px;
   border: 1px solid #8eb0e8;
   border-radius: 12px;
@@ -4055,7 +4056,7 @@
 @media (min-width: 981px) {
   .home-tabs-shell .home-page-section--record {
     min-height: 760px;
-    padding-top: 34px;
+    padding-top: 68px;
     padding-bottom: 58px;
     align-content: start;
     scroll-snap-align: none;
