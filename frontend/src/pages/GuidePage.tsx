@@ -4,9 +4,7 @@ import {
   BriefcaseBusiness,
   Code2,
   Gamepad2,
-  Home,
   Settings,
-  Target,
   Users,
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
@@ -94,7 +92,8 @@ function updateTabInUrl(tab: PathwayTab) {
 
 function PastPathway() {
   const { state, setCurrentPage } = useApp();
-  const [selected, setSelected] = useState(0);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [experienceFilter, setExperienceFilter] = useState<'all' | 'study' | 'play' | 'crew'>('all');
   const milestones = useMemo(
     () => state.experiences
       .filter(isCareerRelevant)
@@ -102,7 +101,8 @@ function PastPathway() {
       .slice(-8),
     [state.experiences],
   );
-  const active = milestones[selected] ?? milestones[0];
+  const filterGroup = (category: ActivityCategory) => category === 'community' || category === 'project' ? 'crew' : category;
+  const active = selectedId ? milestones.find((item) => item.id === selectedId) : undefined;
   const career = state.profile.careerInterest || '아직 진로를 설정하지 않았어요';
   const radarScores = scoreSkills(state.experiences);
   const currentPoints = radarScores.map((value, index) => radarPoint(value, index)).join(' ');
@@ -112,7 +112,7 @@ function PastPathway() {
     0,
   ) / radarSkills.length * 100);
   const selectedScores = active ? scoreSkills([active]) : [0, 0, 0, 0, 0, 0];
-  const strongest = radarSkills[selectedScores.indexOf(Math.max(...selectedScores))]?.label;
+  const strongest = active ? radarSkills[selectedScores.indexOf(Math.max(...selectedScores))]?.label : undefined;
 
   return (
     <main className="pathways-career-page pathway-inner-panel" role="tabpanel" id="pathway-panel-past" aria-labelledby="pathway-tab-past">
@@ -127,13 +127,17 @@ function PastPathway() {
           <div className="pathways-year-row"><span>2023 · 1학년</span><span>2024 · 2학년</span><span>2025 · 3학년</span></div>
           <div className="pathways-career-track">
             <i />
+            <div className='pathways-filter-buttons' role='group' aria-label='경험 유형 필터'>
+              {(['all', 'study', 'play', 'crew'] as const).map((filter) => <button type='button' key={filter} className={experienceFilter === filter ? 'is-active' : ''} onClick={() => { setExperienceFilter((current) => filter !== 'all' && current === filter ? 'all' : filter); setSelectedId(null); }}>{filter.toUpperCase()}</button>)}
+            </div>
             {milestones.map((item, index) => {
-              const Icon = index === 0 ? Home : index === milestones.length - 1 ? Target : categoryIcons[item.category];
+              const Icon = categoryIcons[item.category];
               return (
-                <button type="button" key={item.id} className={selected === index ? 'is-active' : ''} onClick={() => setSelected(index)}>
+                <button type="button" key={item.id} className={`${active?.id === item.id ? 'is-active' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) !== experienceFilter ? 'is-filtered-out' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) === experienceFilter ? 'is-category-highlighted' : ''} is-${filterGroup(item.category)}`} onClick={() => setSelectedId(item.id)}>
                   <span className={`is-${item.category}`}><Icon size={17} /></span>
                   <strong>{item.title}</strong>
-                  <small>{item.date.slice(0, 7).replace('-', '.')}</small>
+                  <small>{item.date.replaceAll('-', '.')} · {filterGroup(item.category).toUpperCase()}</small>
+                  <p>{item.summary}</p>
                 </button>
               );
             })}
@@ -146,7 +150,7 @@ function PastPathway() {
           <p>설정한 진로를 기준으로 경험과 역량을 연결합니다.</p>
           <section className="pathways-career-keywords">
             <strong>필요한 핵심 역량</strong>
-            <div>{careerKeywords.map((keyword) => <span key={keyword}>#{keyword}</span>)}</div>
+            <div>{careerKeywords.slice(0, 4).map((keyword) => <span key={keyword}>#{keyword}</span>)}</div>
           </section>
           <button type="button" onClick={() => setCurrentPage('settings')}><Settings size={14} />진로 변경</button>
         </aside>
@@ -197,6 +201,8 @@ function FuturePathway() {
   const { state, setCurrentPage, setExperienceModalOpen } = useApp();
   const career = state.profile.careerInterest || '목표 진로 미설정';
   const scores = scoreSkills(state.experiences);
+  const futureCurrentPoints = scores.map((value, index) => radarPoint(value, index)).join(' ');
+  const futureTargetPoints = radarSkills.map((skill, index) => radarPoint(skill.target, index)).join(' ');
   const gaps = radarSkills
     .map((skill, index) => ({ ...skill, current: scores[index], gap: Math.max(0, skill.target - scores[index]), action: actionMap[index] }))
     .sort((a, b) => b.gap - a.gap);
@@ -209,8 +215,17 @@ function FuturePathway() {
     <main className="pathways-future-page pathway-inner-panel" role="tabpanel" id="pathway-panel-future" aria-labelledby="pathway-tab-future">
       <header className="pathways-future-head"><h1>미래에 준비해야 할 역량</h1><p>아카이브 경험과 현재 역량을 분석해 다음 활동을 제안합니다.</p></header>
       <section className="pathways-future-summary">
-        <div><span>현재 목표</span><strong>{career}</strong><button type="button" onClick={() => setCurrentPage('settings')}>목표 변경</button></div>
-        <div><span>현재 달성도</span><strong>{fit}%</strong><div><i style={{ width: `${fit}%` }} /></div><small>{fit} / 100</small></div>
+        <div><span>현재 목표</span><strong>{career}</strong><section className="pathways-future-career-keywords"><small>필수 역량</small><div>{careerKeywords.slice(0, 5).map((keyword) => <em key={keyword}>#{keyword}</em>)}</div></section><button type="button" onClick={() => setCurrentPage('settings')}>목표 변경</button></div>
+        <div className="pathways-future-radar-summary">
+          <header><span>현재 역량 분석</span><strong>{fit}% <small>FIT</small></strong></header>
+          <svg viewBox="0 0 360 285" role="img" aria-label="현재 역량과 진로 목표 비교">
+            {[25, 50, 75, 100].map((level) => <polygon key={level} points={radarSkills.map((_, index) => radarPoint(level, index)).join(' ')} className="radar-grid" />)}
+            {radarSkills.map((skill, index) => { const [x, y] = radarPoint(100, index).split(','); const [tx, ty] = radarPoint(120, index).split(','); return <g key={skill.label}><line x1="180" y1="142" x2={x} y2={y} className="radar-axis" /><text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle">{skill.label}</text></g>; })}
+            <polygon points={futureTargetPoints} className="radar-target" />
+            <polygon points={futureCurrentPoints} className="radar-current" />
+          </svg>
+          <footer><span><i className="is-current" />현재 역량</span><span><i className="is-target" />진로 목표</span></footer>
+        </div>
         <div><span>다음 계획까지</span><strong>{gaps.filter((item) => item.gap > 0).slice(0, 4).length}개 역량 보완 필요</strong><button type="button">로드맵 보기</button></div>
       </section>
       <section className="pathways-future-grid">
@@ -223,10 +238,6 @@ function FuturePathway() {
           <div>{gaps.slice(0, 4).map((item, index) => <section key={item.label}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{item.label} +10</small><strong>{item.action}</strong><p>완료 후 경험 카드로 기록하면 역량 점수에 반영됩니다.</p></div></section>)}</div>
           <button type="button" onClick={() => setExperienceModalOpen(true)}>새 경험 기록하기</button>
         </article>
-      </section>
-      <section className="pathways-roadmap">
-        <h2>다음 학기 로드맵</h2>
-        <div>{gaps.slice(0, 4).map((item, index) => <article key={item.label}><span>{index + 1}</span><small>{index < 2 ? '이번 달' : index === 2 ? '방학' : '다음 학기'}</small><strong>{item.label}</strong><p>{item.action}</p></article>)}</div>
       </section>
     </main>
   );
