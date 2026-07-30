@@ -100,7 +100,7 @@ export function HomePage() {
           <div className="showcase-slide" key={showcaseIndex}>
             {showcaseIndex === 0 && (
               <>
-                <div className="trophy-art"><span>🏆</span></div>
+                <div className="trophy-art"><img src="/images/home-competition.png" alt="경쟁과 성취를 상징하는 트로피" /></div>
                 <div className="showcase-owner"><div className="showcase-avatar">🐰</div><div><small>{featured?.title ?? '꾸준한 탐험가'}</small><strong>{state.profile.nickname}</strong></div></div>
                 <div className="showcase-stats"><div><small>현재 점수</small><strong>{points.toLocaleString()}<em> 점</em></strong></div><div><small>개인 랭킹</small><strong>#{ranking}</strong></div></div>
               </>
@@ -109,7 +109,7 @@ export function HomePage() {
             {showcaseIndex === 1 && (
               <div className="recent-achievement-slide">
                 <div className="showcase-kicker">최근 획득한 업적</div>
-                <div className="recent-achievement-medal">🏅</div>
+                <div className="recent-achievement-medal"><img src="/images/home-balance.png" alt="생활과 진로의 균형" /></div>
                 <small>{recentAchievement?.category ?? 'ACHIEVEMENT'}</small>
                 <h2>{recentAchievement?.title ?? '첫 기록자'}</h2>
                 <p>{recentAchievement?.description ?? '새로운 경험을 기록해 첫 업적을 획득했어요.'}</p>
@@ -120,7 +120,7 @@ export function HomePage() {
             {showcaseIndex === 2 && (
               <div className="crew-ranking-slide">
                 <div className="showcase-kicker">크루 랭킹</div>
-                <div className="crew-ranking-crown">👑</div>
+                <div className="crew-ranking-crown"><img src="/images/home-medal.png" alt="크루 랭킹 메달" /></div>
                 <div className="crew-ranking-list">
                   {(joinedCrews.length ? joinedCrews : state.crews).slice(0, 3).map((crew) => (
                     <div key={crew.id} className="crew-ranking-item">
@@ -136,7 +136,7 @@ export function HomePage() {
 
           <div className="showcase-dots">{[0, 1, 2].map((index) => <button key={index} className={showcaseIndex === index ? 'is-active' : ''} onClick={() => setShowcaseIndex(index)} aria-label={`${index + 1}번 섹션 보기`} />)}</div>
             </article>
-            <a className="home-scroll-cue" href="#recommendations"><ChevronDown /> 스크롤 다운</a>
+            <a className="home-scroll-cue" href="#recommendations"><ChevronDown />맨 아래로</a>
           </section>
 
           <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="추천 활동">

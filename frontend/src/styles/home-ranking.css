@@ -547,6 +547,18 @@
   background: #fff;
 }
 
+.cq-ranking .cq-kicker {
+  font-size: 14px;
+}
+
+.cq-ranking .cq-section-heading--page h2 {
+  font-size: clamp(29px, 3vw, 41px);
+}
+
+.cq-ranking .cq-section-heading--page p {
+  font-size: 18px;
+}
+
 .cq-ranking__primary-tabs {
   position: sticky;
   top: 0;
@@ -564,7 +576,7 @@
   padding: 18px 2px 15px;
   background: transparent;
   color: var(--muted);
-  font-size: 14px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -600,7 +612,7 @@
 }
 
 .cq-ranking__header h1 {
-  font-size: clamp(34px, 4.2vw, 55px);
+  font-size: clamp(37px, 4.2vw, 58px);
 }
 
 .cq-ranking__period {
@@ -619,7 +631,7 @@
   outline: none;
   background: #fff;
   color: var(--ink);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -647,7 +659,7 @@
   border-radius: 10px;
   background: transparent;
   color: var(--muted);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 700;
 }
 
@@ -702,7 +714,7 @@
   border-radius: 50%;
   background: linear-gradient(145deg, #dce8ff, #f0f5ff);
   color: var(--blue);
-  font-size: 22px;
+  font-size: 25px;
   font-weight: 800;
 }
 
@@ -723,7 +735,7 @@
   border-radius: 50%;
   background: #9ca7b9;
   color: #fff;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -737,7 +749,7 @@
 
 .cq-ranking__podium-card h3 {
   overflow: hidden;
-  font-size: clamp(14px, 1.5vw, 17px);
+  font-size: clamp(17px, 1.5vw, 20px);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -746,7 +758,7 @@
   overflow: hidden;
   margin-top: 5px;
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -755,7 +767,7 @@
   display: block;
   margin-top: 14px;
   color: var(--blue);
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .cq-ranking__my-rank {
@@ -788,11 +800,11 @@
 
 .cq-ranking__my-rank small {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
 }
 
 .cq-ranking__my-rank strong {
-  font-size: 16px;
+  font-size: 19px;
 }
 
 .cq-ranking__my-rank p {
@@ -800,7 +812,7 @@
   align-items: center;
   gap: 7px;
   color: var(--blue);
-  font-size: 11px;
+  font-size: 14px;
   line-height: 1.5;
 }
 
@@ -811,7 +823,7 @@
 
 .cq-ranking__updated {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .cq-ranking__content-grid {
@@ -834,7 +846,7 @@
   width: 100%;
   min-width: 720px;
   border-collapse: collapse;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .cq-ranking thead {
@@ -851,7 +863,7 @@
 
 .cq-ranking thead th {
   color: var(--muted);
-  font-size: 10px;
+  font-size: 14px;
   font-weight: 700;
 }
 
@@ -867,7 +879,7 @@
   display: flex;
   align-items: center;
   gap: 9px;
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .cq-ranking tbody th > span:nth-child(2) {
@@ -879,7 +891,7 @@
   max-width: 170px;
   overflow: hidden;
   color: var(--muted);
-  font-size: 9px;
+  font-size: 13px;
   font-weight: 400;
   text-overflow: ellipsis;
 }
@@ -889,7 +901,7 @@
   border-radius: 5px;
   background: var(--blue);
   color: #fff;
-  font-size: 8px;
+  font-size: 11px;
   font-style: normal;
 }
 
@@ -918,7 +930,7 @@
   border-radius: 9px;
   background: #eef2f8;
   color: var(--blue);
-  font-size: 11px;
+  font-size: 14px;
 }
 
 .cq-ranking tbody td:nth-child(5) {
@@ -961,13 +973,13 @@
 
 .cq-ranking__tips h3 {
   margin-top: 8px;
-  font-size: 20px;
+  font-size: 23px;
 }
 
 .cq-ranking__tips > p {
   margin-top: 10px;
   color: #b8c1cf;
-  font-size: 11px;
+  font-size: 15px;
   line-height: 1.65;
 }
 
@@ -989,7 +1001,7 @@
 
 .cq-ranking__tips li > span {
   color: #76a7ff;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 800;
 }
 
@@ -999,12 +1011,12 @@
 }
 
 .cq-ranking__tips li strong {
-  font-size: 12px;
+  font-size: 15px;
 }
 
 .cq-ranking__tips li small {
   color: #aeb8c6;
-  font-size: 9px;
+  font-size: 13px;
   line-height: 1.5;
 }
 
@@ -1018,7 +1030,7 @@
   border-radius: 10px;
   background: #fff;
   color: #1f293b;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
 }
 
@@ -1133,7 +1145,7 @@
   }
 
   .cq-ranking__podium-card > strong {
-    font-size: 12px;
+    font-size: 15px;
   }
 
   .cq-ranking__my-rank {
@@ -1151,9 +1163,12 @@
 }
 
 @media (max-width: 480px) {
-  .cq-home__intro h1,
-  .cq-ranking__header h1 {
+  .cq-home__intro h1 {
     font-size: 32px;
+  }
+
+  .cq-ranking__header h1 {
+    font-size: 35px;
   }
 
   .cq-home__composer,
@@ -1236,7 +1251,7 @@
 }
 
 .cq-ranking-page-intro h1 {
-  font-size: 26px;
+  font-size: 29px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.65px;
@@ -1245,7 +1260,7 @@
 .cq-ranking-page-intro p {
   margin-top: 7px;
   color: #74716c;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .cq-ranking-tabs-shell {
@@ -1299,7 +1314,7 @@
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
