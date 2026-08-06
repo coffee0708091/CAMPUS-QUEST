@@ -1,26 +1,32 @@
 # Backend
 
-CampusQuest 백엔드 MVP는 별도 API 서버 대신 Supabase를 사용합니다.
+CampusQuest 백엔드는 Supabase Auth, PostgreSQL, Private Storage, Edge Functions로 구성됩니다.
 
-- `./supabase/migrations`: PostgreSQL 테이블, RPC, RLS, Storage 정책
-- `./supabase/functions/organize-experience`: 인증, 증빙 파일 재검사, 기존 경험 구조화 MVP
-- `./supabase/functions/analysis-orchestrator`: API 미연결 Mock 경험·진로·역량 분석 틀
-- `./docs/backend-mvp-design.md`: 데이터 모델, 신뢰 경계, API 계약, 배포 절차
-- `./docs/AI_BACKEND_SCAFFOLD.md`: 새 분석 데이터 모델과 Provider 교체 지점
+- `supabase/migrations`: `001`~`010` 스키마, RPC, RLS, 권한
+- `supabase/functions/organize-experience`: OpenAI Responses 경험 정리와 durable job 처리
+- `supabase/functions/cleanup-storage-outbox`: service-role 전용 Storage 정리 worker
+- `supabase/tests`: PGlite 계약·권한 회귀 테스트
+- `docs/golden-path.md`: 현재 계약과 배포 경계
 
-기존 `api-contract.md`는 프론트엔드 초안을 바탕으로 만든 초기 참고 문서입니다. 실제 MVP 계약은 마이그레이션의 RPC와 Edge Function을 기준으로 합니다.
-
-로컬 실행에는 Supabase CLI와 Docker가 필요합니다.
+## 로컬 실행
 
 ```bash
-supabase start
-supabase db reset
-supabase functions serve organize-experience \
-  --env-file supabase/functions/.env.local
+npx supabase@latest start
+npx supabase@latest db reset
+cp supabase/functions/.env.example supabase/functions/.env.local
+npx supabase@latest functions serve --env-file supabase/functions/.env.local
 ```
 
-Mock 분석 틀은 다음 명령으로 실행합니다.
+`supabase/functions/.env.local`에는 실제 `OPENAI_API_KEY`가 필요하며 커밋하지 않습니다. 모델은 `gpt-5.6-luna`, 추론 강도는 `high`로 고정됩니다.
+
+## 운영 적용
 
 ```bash
-supabase functions serve analysis-orchestrator --env-file supabase/functions/.env.local
+npx supabase@latest link --project-ref <project-ref>
+npx supabase@latest db push
+npx supabase@latest secrets set --env-file supabase/functions/.env.production
+npx supabase@latest functions deploy organize-experience
+npx supabase@latest functions deploy cleanup-storage-outbox
 ```
+
+운영 `APP_ORIGINS`, Auth URL, scheduler는 실제 도메인과 프로젝트가 정해진 뒤 설정합니다.

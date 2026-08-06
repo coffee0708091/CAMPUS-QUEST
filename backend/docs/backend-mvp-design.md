@@ -1,5 +1,7 @@
 # CampusQuest 백엔드 MVP 설계
 
+> 이 문서는 초기 `001` 설계 기록입니다. 현재 구현 계약과 배포 절차는 `golden-path.md`를 기준으로 합니다.
+
 상태: 설계 확정안 v1.0
 범위: Supabase Auth, PostgreSQL, Storage, Edge Function, 외부 AI API
 제외: 프런트엔드, OAuth, 학교 SSO, 대용량 업로드, 작업 큐, 자체 OCR·모델 서버

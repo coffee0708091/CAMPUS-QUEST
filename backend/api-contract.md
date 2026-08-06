@@ -1,53 +1,56 @@
-# Draft API Contract
+# CampusQuest API 계약
 
-> 프론트엔드 구현을 기준으로 정리한 초안입니다. 실제 백엔드 설계 시 인증·권한·파일 저장 정책을 함께 확정해야 합니다.
+현재 클라이언트는 별도 REST 서버 없이 Supabase Auth, PostgreSQL RPC/RLS,
+Private Storage, Edge Functions를 사용한다.
 
-> 현재 구현된 Supabase MVP 계약은 `./docs/backend-mvp-design.md`와 `./supabase/`를 기준으로 합니다. 아래 REST 경로는 초기 프론트엔드 초안의 참고 목록이며 아직 구현된 엔드포인트가 아닙니다.
+## 인증과 프로필
 
-## Profile
+- Auth: `signUp`, `signInWithPassword`, `signOut`
+- 조회: `profiles`
+- 변경: `update_my_profile`
 
-- `GET /api/me`
-- `PUT /api/me`
+프로필 테이블 직접 변경은 차단하며 로그인 사용자는 전용 RPC로 본인 정보만
+수정한다.
 
-## Experience Cards
+## 경험 기록
 
-- `GET /api/experiences`
-- `POST /api/experiences`
-- `PATCH /api/experiences/:id`
-- `DELETE /api/experiences/:id`
-- `POST /api/experiences/:id/evidence`
-- `POST /api/experiences/ai-summary`
+AI 정리:
 
-## Achievement Cards
+```text
+create_experience_draft
+  → experience-files 예약 경로 업로드
+  → organize-experience
+  → candidate 검토
+  → confirm_experience
+```
 
-- `GET /api/achievements`
-- `GET /api/achievements/:id`
+수동 기록과 관리:
 
-업적은 서버에서 규칙 엔진으로 계산하는 방식을 권장합니다. 초기에는 프론트엔드 규칙과 동일하게 시작하고, 운영 데이터가 쌓이면 서버 규칙으로 이전합니다.
+- 생성: `create_manual_experience` → `confirm_experience`
+- 수정: `update_confirmed_experience`
+- 삭제: `trash_experience`
+- 실패한 초안 폐기: `discard_experience_draft`
+- 조회: `experiences`, `experience_attachments`, `score_events`
 
-## Crews
+Private Storage 업로드는 예약된 사용자·경험·파일 크기·MIME과 일치해야 한다.
+다운로드 링크는 짧은 만료 시간의 signed URL로 발급한다.
 
-- `GET /api/crews`
-- `POST /api/crews`
-- `POST /api/crews/:id/join`
-- `POST /api/crews/:id/activities/suggestions`
-- `GET /api/crews/ranking`
+## 앱 데이터
 
-## Goals / Guide
+- 진행도: `user_progress`
+- 업적: `achievement_progress`, `achievements`
+- 크루: `list_crews`, `create_crew`, `toggle_crew_membership`
+- 목표: `user_goals`, `user_goal_items`, `create_goal`, `toggle_goal_item`
+- 개인 랭킹: `list_personal_rankings`
 
-- `GET /api/goals`
-- `POST /api/goals`
-- `PATCH /api/goals/:id`
-- `POST /api/guides/recommend`
+랭킹은 사용자 opt-in이며 서버가 계산한 점수만 사용한다.
 
-## Files
+## 서버 전용
 
-실제 서비스에서는 이미지·PDF·자격증 증빙 파일을 객체 스토리지에 저장하고, DB에는 메타데이터와 접근 권한만 보관하는 구성을 권장합니다.
+- `organize-experience`: OpenAI Responses 분석, durable job, ticket 정산
+- `cleanup-storage-outbox`: 삭제 outbox drain
+- `organize-experience`의 `action=drain`: background job drain
 
-## Mock AI Analysis Scaffold
-
-- `POST /functions/v1/analysis-orchestrator`
-  - experience action: 경험 요약, 업무 관련성, 표준 역량 저장
-  - career action: 진로 프로필 캐시와 필요 역량 저장
-
-현재는 외부 AI API를 호출하지 않는다. 상세 설계는 `./docs/AI_BACKEND_SCAFFOLD.md`를 따른다.
+`service_role`, OpenAI 키는 브라우저에 전달하지 않는다.
+상세 상태·실패·재시도 계약은 [docs/golden-path.md](docs/golden-path.md)를
+기준으로 한다.
