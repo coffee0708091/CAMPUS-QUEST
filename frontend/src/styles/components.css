@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap');
 /* ==========================================================================
    1. APP LAYOUT
    ========================================================================== */
@@ -3483,13 +3484,13 @@
 
 .profile-link strong {
   color: var(--ink);
-  font-size: 11px;
+  font-size: 13px;
 }
 
 .profile-link small {
   overflow: hidden;
   color: var(--muted);
-  font-size: 8px;
+  font-size: 10px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -3693,8 +3694,7 @@
 .record-editor > span { position: absolute; right: 14px; bottom: 10px; color: #8e8c88; font-size: 14px; }
 
 .record-label { margin-top: 14px; display: flex; flex-direction: column; gap: 5px; }
-.record-label strong { font-size: 17px; }
-.record-label small { color: #9b9893; font-size: 9px; }
+.record-label small { color: #9b9893; font-size: 13px; }
 
 .record-dropzone {
   height: 148px;
@@ -3791,15 +3791,15 @@
 .showcase-owner { display: flex; align-items: center; gap: 13px; }
 .showcase-avatar { width: 54px; height: 54px; display: grid; place-items: center; border: 7px solid #4c79b7; border-radius: 50%; background: #f7bc66; font-size: 23px; }
 .showcase-owner > div:last-child { display: flex; flex-direction: column; gap: 4px; }
-.showcase-owner small { font-size: 15px; font-weight: 750; }
-.showcase-owner strong { font-size: 21px; }
+.showcase-owner small { font-size: 14px; font-weight: 450; }
+.showcase-owner strong { font-size: 24px; }
 
 .showcase-stats { min-height: 96px; margin-top: 18px; display: grid; grid-template-columns: 1fr 1fr; align-items: center; border: 1px solid #e7dfd6; border-radius: 18px; text-align: center; }
 .showcase-stats > div { min-height: 60px; display: flex; flex-direction: column; justify-content: center; gap: 7px; }
 .showcase-stats > div + div { border-left: 1px solid #e7dfd6; }
 .showcase-stats small { font-size: 14px; font-weight: 700; }
-.showcase-stats strong { font-family: Georgia, serif; font-size: 31px; }
-.showcase-stats em { font-family: inherit; font-size: 15px; font-style: normal; font-weight: 500; }
+.showcase-stats strong { font-family: "Google Sans", sans-serif; font-size: 31px; }
+.showcase-stats em { font-family: inherit; font-size: 17px; font-style: normal; font-weight: 550; }
 .showcase-dots { margin-top: auto; display: flex; justify-content: center; gap: 9px; }
 .showcase-dots button { width: 10px; height: 10px; padding: 0; border-radius: 50%; background: #e2dfdb; transition: background 160ms ease, transform 160ms ease; }
 .showcase-dots button.is-active { background: #4976ba; transform: scale(1.08); }
@@ -3846,7 +3846,7 @@
 .crew-ranking-list { margin-top: 10px; display: flex; flex-direction: column; gap: 9px; }
 .crew-ranking-item { min-height: 69px; padding: 10px 13px; display: grid; grid-template-columns: 34px 43px minmax(0, 1fr); align-items: center; gap: 10px; border: 1px solid #e8e1d8; border-radius: 15px; background: rgba(255,255,255,.52); }
 .crew-ranking-item:first-child { border-color: #e6cf8c; background: linear-gradient(110deg, #fff9e9, rgba(255,255,255,.64)); }
-.crew-ranking-item > strong { color: #b77e21; font-family: Georgia, serif; font-size: 20px; }
+.crew-ranking-item > strong { color: #b77e21; font-family: "Google Sans", sans-serif; font-size: 20px; }
 .crew-ranking-avatar { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: linear-gradient(135deg, #4677c0, #6c9bda); font-size: 15px; font-weight: 800; }
 .crew-ranking-item > span { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
 .crew-ranking-item b { overflow: hidden; font-size: 16px; text-overflow: ellipsis; white-space: nowrap; }

@@ -4,3 +4,43 @@
 @media(max-width:850px){.signup-page{grid-template-columns:1fr}.signup-intro{min-height:360px}.signup-card{min-height:auto;padding:40px 28px}.signup-intro h1{font-size:42px}}
 .login-card{justify-content:center}.login-card form{margin-top:28px;gap:16px}.auth-switch{padding:5px;color:#77716a;background:transparent;font-size:10px}.auth-switch strong{color:#4774b9}.auth-switch:hover strong{text-decoration:underline}
 @media(max-width:520px){.signup-page{padding:10px;gap:10px}.signup-intro,.signup-card{border-radius:15px}.signup-intro{min-height:310px;padding:32px 24px}.signup-intro h1{font-size:34px}.signup-intro p{font-size:12px}.signup-intro>div{margin-top:28px}.signup-card{padding:34px 20px}.signup-card form{margin-top:24px}.signup-field-row,.signup-field-row--three{grid-template-columns:1fr}.signup-ratio-head{align-items:flex-start;flex-direction:column;gap:7px}}
+
+/* Login typography: keep the two black headings unchanged and enlarge supporting text only. */
+.login-page .signup-intro > span { font-size: 13px; }
+.login-page .signup-intro p { font-size: 16px; }
+.login-page .signup-intro b { font-size: 13px; }
+.login-page .signup-card header > span { font-size: 11px; }
+.login-page .signup-card header p { font-size: 13px; }
+.login-page .signup-card label > span { font-size: 12px; }
+.login-page .signup-card input,
+.login-page .signup-card select { font-size: 13px; }
+.login-page .signup-error { font-size: 12px; }
+.login-page .signup-submit { font-size: 13px; }
+.login-page .auth-switch { font-size: 12px; }
+.login-page .signup-card form > small { font-size: 10px; }
+
+@media(max-width:520px) {
+  .login-page .signup-intro p { font-size: 14px; }
+}
+
+/* Sign-up typography follows the login scale while keeping both black headings unchanged. */
+.signup-page:not(.login-page) .signup-intro > span { font-size: 13px; }
+.signup-page:not(.login-page) .signup-intro p { font-size: 16px; }
+.signup-page:not(.login-page) .signup-intro b { font-size: 13px; }
+.signup-page:not(.login-page) .signup-card header > span { font-size: 11px; }
+.signup-page:not(.login-page) .signup-card header p { font-size: 13px; }
+.signup-page:not(.login-page) .signup-card label > span { font-size: 12px; }
+.signup-page:not(.login-page) .signup-card input,
+.signup-page:not(.login-page) .signup-card select { font-size: 13px; }
+.signup-page:not(.login-page) .signup-career em { font-size: 10px; }
+.signup-page:not(.login-page) .signup-ratio-head > span { font-size: 12px; }
+.signup-page:not(.login-page) .signup-ratio-head b { font-size: 11px; }
+.signup-page:not(.login-page) .signup-ratio small { font-size: 10px; }
+.signup-page:not(.login-page) .signup-error { font-size: 12px; }
+.signup-page:not(.login-page) .signup-submit { font-size: 13px; }
+.signup-page:not(.login-page) .auth-switch { font-size: 12px; }
+.signup-page:not(.login-page) .signup-card form > small { font-size: 10px; }
+
+@media(max-width:520px) {
+  .signup-page:not(.login-page) .signup-intro p { font-size: 14px; }
+}

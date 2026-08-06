@@ -5,8 +5,14 @@
 }
 
 .archive-page-intro {
-  margin-top: -56px;
-  margin-left: clamp(12px, 2vw, 32px);
+  width: calc(100% - 40px);
+  min-height: 86px;
+  margin: 0 auto;
+  padding: 8px 6px 16px;
+}
+
+.archive-page-intro__copy {
+  transform: translateY(-64px);
 }
 
 .archive-page-intro h1 {
@@ -25,7 +31,7 @@
 .archive-tabs-shell {
   width: calc(100% - 40px);
   min-height: 820px;
-  margin: 86px auto 0;
+  margin: -4px auto 0;
   padding: 20px;
   position: relative;
   border: 1px solid #e3ddd5;
@@ -52,16 +58,16 @@
   min-height: 38px;
   padding: 7px 14px;
   border: 1px solid #e6ddd3;
-  border-radius: 14px 14px 0 0;
-  color: #57544f;
+  border-radius: 13px 13px 0 0;
+  color: #74716c;
   background: #fffcf8;
   font-size: 15px;
-  font-weight: 750;
+  font-weight: 700;
 }
 
-.archive-primary-tabs button:hover { color: #1670dc; background: #fffcf8; }
+.archive-primary-tabs button:hover { color: #ff5a1f; background: #fffcf8; }
 .archive-primary-tabs button.is-active {
-  color: #1670dc;
+  color: #ff5a1f;
   border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
   background: #fffcf8;
@@ -238,6 +244,11 @@
 .archive-record-choice > header,
 .archive-record-selector > header {
   min-height: 96px;
+}
+
+.archive-record-choice > header {
+  padding-left: 20px;
+  margin-bottom: 20px;
 }
 
 .archive-record-choice > header small,
@@ -474,7 +485,11 @@
 .archive-link-field input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; font: inherit; font-size: 13px; }
 .archive-save-toast { position: fixed; z-index: 20; top: 88px; left: 50%; padding: 12px 20px; border-radius: 12px; color: #fff; background: #27875e; box-shadow: 0 10px 30px rgba(39,135,94,.25); transform: translateX(-50%); font-size: 14px; font-weight: 800; }
 
-.archive-storage > header { min-height: 100px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.archive-storage > header { min-height: 96px; display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.archive-storage > header > div { padding-left: 20px; }
+.archive-storage > header small { font-size: 12px; letter-spacing: 1.35px; }
+.archive-storage > header h1 { margin-top: 7px; font-size: clamp(26px, 3vw, 33px); }
+.archive-storage > header p { margin-top: 7px; font-size: 14px; }
 .archive-storage > header label { width: 240px; height: 42px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 1px solid #e6ddd3; border-radius: 11px; color: #8c8781; background: #fff; }
 .archive-storage > header input { min-width: 0; flex: 1; outline: 0; background: transparent; font: inherit; font-size: 13px; }
 .archive-storage-toolbar { margin: 12px 0 18px; padding: 13px; display: flex; justify-content: space-between; gap: 18px; border: 1px solid #e6ddd3; border-radius: 16px; background: #fffcf8; }
@@ -577,13 +592,18 @@
 }
 
 @media (max-width: 680px) {
-  .archive-redesign { margin-top: 40px; }
-  .archive-tabs-shell { width: 100%; padding: 12px; }
+  .archive-redesign { margin-top: 0; }
+  .archive-page-intro, .archive-tabs-shell { width: 100%; }
+  .archive-page-intro { padding: 8px 0 16px; }
+  .archive-page-intro__copy { transform: none; }
+  .archive-tabs-shell { min-height: 620px; margin-top: 40px; padding: 12px; }
   .archive-primary-tabs { width: calc(100% - 24px); height: 40px; top: -40px; left: 12px; grid-template-columns: repeat(3,1fr); }
   .archive-primary-tabs button { min-width: 0; }
   .archive-home-hero, .archive-record-form > header, .archive-storage > header { align-items: flex-start; flex-direction: column; }
   .archive-home-metrics, .archive-storage-grid, .archive-form-fields, .archive-detail-resources { grid-template-columns: 1fr; }
   .archive-record-choice > div { min-height: 0; grid-template-columns: 1fr; }
+  .archive-record-choice > header { padding-left: 0; }
+  .archive-storage > header > div { padding-left: 0; }
   .archive-record-choice-card { min-height: 360px; }
   .archive-record-selector > header { grid-template-columns: 1fr; }
   .archive-record-selector > header label { width: 100%; }

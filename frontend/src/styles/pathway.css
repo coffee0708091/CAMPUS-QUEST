@@ -25,7 +25,7 @@
 }
 
 .pathway-page__title {
-  transform: translateY(-70px);
+  transform: translateY(-64px);
 }
 
 .pathway-page__title > div {
@@ -616,7 +616,7 @@
 .pathway-empty--button:focus-visible { outline-color: rgba(62, 109, 181, 0.28); }
 
 .pathway-panel__heading {
-  border: 1px solid #e6ddd3;
+  border: 1px solid #e3ddd5;
   background: linear-gradient(110deg, #edf4fc, #fffcf8 58%, #fff0e7);
 }
 
@@ -685,6 +685,12 @@
   background: transparent;
   box-shadow: none;
   isolation: auto;
+  animation: pathway-tab-enter 180ms ease-out;
+}
+
+@keyframes pathway-tab-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pathway-tabs {
@@ -707,11 +713,11 @@
 .pathway-tabs button {
   min-height: 38px;
   padding: 7px 14px;
-  border: 1px solid #e3ddd5;
+  border: 1px solid #e6ddd3;
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
-  font-size: 15px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -722,8 +728,42 @@
 }
 
 .pathway-tabs button.is-active {
+  border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
   box-shadow: none;
+}
+
+/* Keep both Pathways tab introductions aligned with Archive's record header. */
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) {
+  width: 100%;
+  min-height: 96px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.pathway-tabs-shell .pathways-career-head > span,
+.pathway-tabs-shell .pathways-future-head::before {
+  display: block;
+  margin: 0;
+  color: #3e6db5;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 1.35px;
+}
+
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) h1 {
+  margin-top: 7px;
+  color: #292927;
+  font-size: clamp(26px, 3vw, 33px);
+  line-height: normal;
+  letter-spacing: -.8px;
+}
+
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) p {
+  margin-top: 7px;
+  color: #77716c;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 @media (max-width: 760px) {
@@ -737,6 +777,7 @@
   }
 
   .pathway-tabs-shell {
+    min-height: 620px;
     margin-top: 40px;
     padding: 12px;
   }
@@ -750,5 +791,9 @@
 
   .pathway-tabs button {
     min-height: 40px;
+  }
+
+  .pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) {
+    padding-left: 0;
   }
 }

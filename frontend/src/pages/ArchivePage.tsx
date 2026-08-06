@@ -356,14 +356,16 @@ export function ArchivePage() {
   return (
     <main className="figma-archive archive-redesign" aria-label="경험 아카이브">
       <header className="archive-page-intro">
-        <h1>Archive</h1>
-        <p>나의 모든 순간을 한 곳에</p>
+        <div className="archive-page-intro__copy">
+          <h1>Archive</h1>
+          <p>나의 모든 순간을 한 곳에</p>
+        </div>
       </header>
       <section className="archive-tabs-shell">
         <nav className="archive-primary-tabs" aria-label="아카이브 메뉴">
           {tabItems.map((tab) => <button type="button" key={tab.id} className={activeTab === tab.id ? 'is-active' : ''} aria-current={activeTab === tab.id ? 'page' : undefined} onClick={() => changeTab(tab.id)}>{tab.label}</button>)}
         </nav>
-        <div className="archive-tab-panel">
+        <div className="archive-tab-panel" key={activeTab}>
           {activeTab === 'home' && <ArchiveHome cards={sortedCards} onRecord={() => changeTab('records')} onOpenStorage={() => changeTab('storage')} />}
           {activeTab === 'records' && recordView === 'menu' && (
             <ArchiveRecordChoice

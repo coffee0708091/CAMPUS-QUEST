@@ -95,8 +95,10 @@ export function RankingPage() {
   return (
     <main className="cq-ranking" aria-label="Campus Quest 랭킹">
       <header className="cq-ranking-page-intro">
-        <h1>Achievements</h1>
-        <p>나의 대학생활이 트로피와 배지로 쌓인 공간</p>
+        <div className="cq-ranking-page-intro__copy">
+          <h1>Achievements</h1>
+          <p>나의 대학생활이 트로피와 배지로 쌓인 공간</p>
+        </div>
       </header>
       <div className="cq-ranking-tabs-shell">
         <nav className="cq-ranking__primary-tabs" aria-label="업적 메뉴">

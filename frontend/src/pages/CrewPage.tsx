@@ -110,8 +110,10 @@ export function CrewPage() {
   return (
     <div className="crew-figma">
       <header className="crew-figma__intro">
-        <h1>Crew</h1>
-        <p>관심사를 공유하는 친구들과 함께하세요.</p>
+        <div className="crew-figma__intro-copy">
+          <h1>Crew</h1>
+          <p>관심사를 공유하는 친구들과 함께하세요.</p>
+        </div>
       </header>
 
       <div className={`crew-tabs-shell crew-tabs-shell--${activeTab}`}>
@@ -201,7 +203,7 @@ export function CrewPage() {
             <section className="crew-reference-list crew-main-friends">
               <header>
                 <div><h2>친구 목록</h2><span>{friends.length} FRIENDS</span></div>
-                <div><button type="button" className="is-active"><UserPlus size={12} /> 친구 추가</button><button type="button"><Users size={12} /> 친구 관리</button></div>
+                <div className="crew-friend-actions"><button type="button" className="is-active"><UserPlus size={12} /> 친구 추가</button><button type="button"><Users size={12} /> 친구 관리</button></div>
               </header>
               <div className="crew-reference-grid crew-main-friend-grid">
                 {friends.map((friend, index) => (
@@ -222,7 +224,6 @@ export function CrewPage() {
         {activeTab === 'messages' && (
           <section className="crew-tab-panel crew-main-content" id="crew-panel-messages" role="tabpanel" aria-labelledby="crew-tab-messages">
             <section className="crew-reference-list crew-main-messages">
-              <header><div><h2>메시지</h2><span>{threads.length} CONVERSATIONS</span></div></header>
               <div className="messages-panel">
                 <aside className="message-thread-list">
                   <label><Search size={16} /><input placeholder="크루, 친구 이름 검색" /></label>
@@ -230,8 +231,10 @@ export function CrewPage() {
                     <button key={thread.id} type="button" className={selectedThread === thread.id ? 'is-active' : ''} onClick={() => setSelectedThread(thread.id)}>
                       <span className="message-thread-avatar">{thread.kind === '크루' ? '</>' : thread.name.slice(0, 1)}</span>
                       <span><strong><small>{thread.kind}</small>{thread.name}</strong><em>{thread.preview}</em></span>
-                      <time>{thread.time}</time>
-                      {thread.unread > 0 && <b>{thread.unread}</b>}
+                      <span className="message-thread-meta">
+                        <time>{thread.time}</time>
+                        {thread.unread > 0 && <b aria-label={`읽지 않은 메시지 ${thread.unread}개`}>{thread.unread}</b>}
+                      </span>
                     </button>
                   ))}
                 </aside>

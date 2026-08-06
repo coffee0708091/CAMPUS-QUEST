@@ -10,7 +10,7 @@
   padding: 4px;
   display: flex;
   gap: 4px;
-  border: 1px solid #e6ddd3;
+  border: 1px solid #e3ddd5;
   border-radius: 14px;
   background: #f7efe6;
 }
@@ -51,7 +51,7 @@
 }
 
 .achievement-tier-header__title {
-  transform: translateY(-56px);
+  transform: translateY(-64px);
 }
 
 .achievement-tier-header__title h1 svg { color: #d99a28; fill: #f6c75b; }
@@ -376,12 +376,12 @@
   width: calc(100% - 40px);
   min-height: 86px;
   margin: 0 auto;
-  padding-left: 6px;
+  padding: 8px 6px 16px;
 }
 
 .achievement-tabs-shell {
   width: calc(100% - 40px);
-  min-height: 760px;
+  min-height: 820px;
   margin: -4px auto 0;
   padding: 20px;
   position: relative;
@@ -411,7 +411,7 @@
   min-width: 0;
   min-height: 38px;
   padding: 7px 14px;
-  border: 1px solid #e3ddd5;
+  border: 1px solid #e6ddd3;
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
@@ -426,6 +426,7 @@
 
 .achievement-primary-tabs button.is-active {
   color: #ff5a1f;
+  border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
   background: #fffcf8;
   box-shadow: none;
@@ -435,6 +436,12 @@
   min-height: 0;
   padding: 0;
   background: transparent;
+  animation: achievement-tab-enter 180ms ease-out;
+}
+
+@keyframes achievement-tab-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 /* The connected tab shell is the only page box around the archive content. */
@@ -462,6 +469,7 @@
   }
 
   .achievement-tabs-shell {
+    min-height: 620px;
     margin-top: 40px;
     padding: 12px;
   }

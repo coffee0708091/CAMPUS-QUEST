@@ -1,13 +1,19 @@
 .crew-figma {
   width: 100%;
   margin: 0 auto;
-  padding-bottom: 40px;
+  padding-bottom: 0;
   color: #22211f;
 }
 
 .crew-figma__intro {
-  margin-top: -56px;
-  margin-left: clamp(12px, 2vw, 32px);
+  width: calc(100% - 40px);
+  min-height: 86px;
+  margin: 0 auto;
+  padding: 8px 6px 16px;
+}
+
+.crew-figma__intro-copy {
+  transform: translateY(-64px);
 }
 
 .crew-figma button,
@@ -42,10 +48,10 @@
 }
 
 .crew-tabs-shell {
-  min-height: 900px;
   width: calc(100% - 40px);
-  margin: 86px auto 0;
-  padding: 16px 20px 64px;
+  min-height: 820px;
+  margin: -4px auto 0;
+  padding: 20px;
   position: relative;
   border: 1px solid #e3ddd5;
   border-radius: 20px;
@@ -149,6 +155,21 @@
   margin-top: 0 !important;
 }
 
+.crew-main-friends .crew-friend-actions {
+  gap: 8px;
+  padding: 4px;
+}
+
+.crew-main-friends .crew-friend-actions > button {
+  width: 140px;
+  height: 41px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
 .crew-main-friend-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
@@ -198,6 +219,21 @@
 @media (max-width: 760px) {
   .crew-main-friend-grid {
     grid-template-columns: 1fr;
+  }
+
+  .crew-main-friends > header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .crew-main-friends .crew-friend-actions {
+    width: 100%;
+  }
+
+  .crew-main-friends .crew-friend-actions > button {
+    width: auto;
+    flex: 1 1 0;
   }
 }
 
@@ -673,6 +709,7 @@
 
 .message-thread-list > label {
   height: 38px;
+  margin-bottom: 14px;
   padding: 0 10px;
   display: flex;
   align-items: center;
@@ -750,17 +787,24 @@
   font-style: normal;
 }
 
-.message-thread-list time {
-  align-self: start;
-  padding-top: 4px;
+.message-thread-meta {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 7px;
+}
+
+.message-thread-list .message-thread-meta time {
+  padding-top: 0;
   color: #85807b;
   font-size:11px;
 }
 
-.message-thread-list b {
+.message-thread-list .message-thread-meta b {
   width: 16px;
   height: 16px;
-  grid-column: 3;
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -1030,14 +1074,19 @@
 
 @media (max-width: 760px) {
   .crew-figma__intro {
-    margin-top: -20px;
-    margin-left: 0;
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 16px;
+  }
+
+  .crew-figma__intro-copy {
+    transform: none;
   }
 
   .crew-tabs-shell {
     width: 100%;
     min-height: 620px;
-    margin-top: 50px;
+    margin-top: 40px;
     padding: 12px;
   }
 

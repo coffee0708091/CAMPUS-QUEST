@@ -1246,8 +1246,11 @@
   width: calc(100% - 40px);
   min-height: 86px;
   margin: 0 auto;
-  padding: 0 0 0 6px;
-  transform: translateY(-56px);
+  padding: 8px 6px 16px;
+}
+
+.cq-ranking-page-intro__copy {
+  transform: translateY(-64px);
 }
 
 .cq-ranking-page-intro h1 {
@@ -1284,6 +1287,12 @@
   min-height: 0;
   padding: 0;
   background: transparent;
+  animation: ranking-tab-enter 180ms ease-out;
+}
+
+@keyframes ranking-tab-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .cq-ranking-tabs-shell > .cq-ranking__viewport + .cq-ranking__viewport {
@@ -1310,7 +1319,7 @@
 .cq-ranking__primary-tabs button {
   min-height: 38px;
   padding: 7px 14px;
-  border: 1px solid #e3ddd5;
+  border: 1px solid #e6ddd3;
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
@@ -1325,6 +1334,7 @@
 }
 
 .cq-ranking__primary-tabs button.is-active {
+  border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
   box-shadow: none;
 }
@@ -1337,11 +1347,12 @@
     width: 100%;
   }
 
-  .cq-ranking-page-intro {
+  .cq-ranking-page-intro__copy {
     transform: none;
   }
 
   .cq-ranking-tabs-shell {
+    min-height: 620px;
     margin-top: 40px;
     padding: 12px;
   }
