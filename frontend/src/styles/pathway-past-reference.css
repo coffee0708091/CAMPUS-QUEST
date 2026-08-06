@@ -759,14 +759,6 @@
   z-index: 2;
 }
 
-.pathways-career-page.pathway-inner-panel .pathways-career-track > button.is-active > strong {
-  font-size: 17px;
-}
-
-.pathways-career-page.pathway-inner-panel .pathways-career-track > button.is-active > p {
-  font-size: 15px;
-}
-
 /* Use the full available panel height while keeping chronology independently scrollable. */
 .pathways-career-page.pathway-inner-panel {
   min-height: calc(100vh - 210px);
