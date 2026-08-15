@@ -5,13 +5,13 @@ import { useApp } from '../../contexts/AppContext';
 type DockPosition = 'top' | 'bottom';
 
 export function FloatingControls() {
-  const { state, updateProfile } = useApp();
+  const { profile, updateProfile } = useApp();
   const [dock, setDock] = useState<DockPosition>(() => (
     window.localStorage.getItem('cq-floating-dock') === 'bottom' ? 'bottom' : 'top'
   ));
   const [dragging, setDragging] = useState(false);
   const [previewTop, setPreviewTop] = useState(0);
-  const [playRatio, setPlayRatio] = useState(100 - state.profile.studyRatio);
+  const [playRatio, setPlayRatio] = useState(100 - profile.studyRatio);
   const dragStart = useRef(0);
   const pointerOffset = useRef(0);
   const dragHeight = useRef(72);
@@ -19,12 +19,12 @@ export function FloatingControls() {
   const moved = useRef(false);
 
   useEffect(() => {
-    setPlayRatio(100 - state.profile.studyRatio);
-  }, [state.profile.studyRatio]);
+    setPlayRatio(100 - profile.studyRatio);
+  }, [profile.studyRatio]);
 
   const persistRatio = () => {
-    void updateProfile({ ...state.profile, studyRatio: 100 - playRatio })
-      .catch(() => setPlayRatio(100 - state.profile.studyRatio));
+    void updateProfile({ ...profile, studyRatio: 100 - playRatio })
+      .catch(() => setPlayRatio(100 - profile.studyRatio));
   };
 
   useEffect(() => {

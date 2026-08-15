@@ -18,19 +18,19 @@ interface OnboardingModalProps {
 const STUDY_DETAIL_THRESHOLD = 60;
 
 export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
-  const { state, updateProfile } = useApp();
+  const { profile: serverProfile, updateProfile } = useApp();
   const [step, setStep] = useState(1);
-  const [profile, setProfile] = useState<UserProfile>(state.profile);
+  const [profile, setProfile] = useState<UserProfile>(serverProfile);
   const [hobbyText, setHobbyText] = useState(profile.hobbies.join(', '));
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     if (!open) return;
-    setProfile(state.profile);
-    setHobbyText(state.profile.hobbies.join(', '));
+    setProfile(serverProfile);
+    setHobbyText(serverProfile.hobbies.join(', '));
     setError('');
-  }, [open, state.profile]);
+  }, [open, serverProfile]);
 
   const needsStudyDetails = profile.studyRatio >= STUDY_DETAIL_THRESHOLD;
   const totalSteps = needsStudyDetails ? 3 : 2;

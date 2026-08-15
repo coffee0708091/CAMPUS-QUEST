@@ -209,13 +209,6 @@ export interface Goal {
   optional: ChecklistItem[];
 }
 
-export interface AppState {
-  profile: UserProfile;
-  experiences: ExperienceCard[];
-  crews: Crew[];
-  goals: Goal[];
-}
-
 export interface RankingEntry {
   id: string;
   rank: number;

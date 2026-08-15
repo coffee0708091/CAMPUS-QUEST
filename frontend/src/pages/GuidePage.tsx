@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
+import { useExperiencesQuery } from '../hooks/useCampusData';
 import type { ActivityCategory, ExperienceCard } from '../types';
 import '../styles/pathway-past-reference.css';
 import '../styles/pathway.css';
@@ -91,20 +92,21 @@ function updateTabInUrl(tab: PathwayTab) {
 }
 
 function PastPathway() {
-  const { state, setCurrentPage } = useApp();
+  const { profile, setCurrentPage } = useApp();
+  const { data: experiences = [] } = useExperiencesQuery();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [experienceFilter, setExperienceFilter] = useState<'all' | 'study' | 'play' | 'crew'>('all');
   const milestones = useMemo(
-    () => state.experiences
+    () => experiences
       .filter(isCareerRelevant)
       .sort((a, b) => a.date.localeCompare(b.date))
       .slice(-8),
-    [state.experiences],
+    [experiences],
   );
   const filterGroup = (category: ActivityCategory) => category === 'community' || category === 'project' ? 'crew' : category;
   const active = selectedId ? milestones.find((item) => item.id === selectedId) : undefined;
-  const career = state.profile.careerInterest || '아직 진로를 설정하지 않았어요';
-  const radarScores = scoreSkills(state.experiences);
+  const career = profile.careerInterest || '아직 진로를 설정하지 않았어요';
+  const radarScores = scoreSkills(experiences);
   const currentPoints = radarScores.map((value, index) => radarPoint(value, index)).join(' ');
   const targetPoints = radarSkills.map((skill, index) => radarPoint(skill.target, index)).join(' ');
   const selectedScores = active ? scoreSkills([active]) : [0, 0, 0, 0, 0, 0];
@@ -194,9 +196,10 @@ function PastPathway() {
 }
 
 function FuturePathway() {
-  const { state, setCurrentPage, setExperienceModalOpen } = useApp();
-  const career = state.profile.careerInterest || '목표 진로 미설정';
-  const scores = scoreSkills(state.experiences);
+  const { profile, setCurrentPage, setExperienceModalOpen } = useApp();
+  const { data: experiences = [] } = useExperiencesQuery();
+  const career = profile.careerInterest || '목표 진로 미설정';
+  const scores = scoreSkills(experiences);
   const futureCurrentPoints = scores.map((value, index) => radarPoint(value, index)).join(' ');
   const futureTargetPoints = radarSkills.map((skill, index) => radarPoint(skill.target, index)).join(' ');
   const gaps = radarSkills

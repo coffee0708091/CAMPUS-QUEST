@@ -1,10 +1,10 @@
 import { CalendarDays, CheckCircle2, Circle, Sparkles } from 'lucide-react';
-import { useApp } from '../../contexts/AppContext';
+import { useGoalMutations } from '../../hooks/useCampusData';
 import type { Goal } from '../../types';
 import { ProgressBar } from '../common/ProgressBar';
 
 export function GoalPlanner({ goal }: { goal: Goal }) {
-  const { toggleGoalItem } = useApp();
+  const { toggleGoalItem } = useGoalMutations();
 
   const renderItem = (item: Goal['required'][number]) => (
     <button

@@ -1,11 +1,12 @@
 import { useState, type FormEvent } from 'react';
-import { useApp } from '../../contexts/AppContext';
+import { useExperiencesQuery, useGoalMutations } from '../../hooks/useCampusData';
 import type { ActivityCategory } from '../../types';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
 export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { addGoal, state } = useApp();
+  const { data: experiences = [] } = useExperiencesQuery();
+  const { addGoal } = useGoalMutations();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ActivityCategory>('career');
   const [targetDate, setTargetDate] = useState(() =>
@@ -17,7 +18,7 @@ export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () 
     event.preventDefault();
     if (!title.trim()) return;
 
-    const hasProject = state.experiences.some((card) => card.category === 'project');
+    const hasProject = experiences.some((card) => card.category === 'project');
     setSubmitting(true);
     setError('');
     try {

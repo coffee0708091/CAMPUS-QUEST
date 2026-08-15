@@ -23,7 +23,7 @@ const navItems: Array<{
 ];
 
 export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle: () => void }) {
-  const { state, currentPage, setCurrentPage } = useApp();
+  const { profile, currentPage, setCurrentPage } = useApp();
 
   return (
     <aside className={`sidebar ${collapsed ? 'is-collapsed' : ''}`}>
@@ -53,9 +53,9 @@ export function Sidebar({ collapsed, onToggle }: { collapsed: boolean; onToggle:
         ))}
       </nav>
 
-      <button className="profile-link" onClick={() => setCurrentPage('settings')} aria-label={`${state.profile.nickname} 프로필 설정 열기`}>
-        <div className="avatar avatar--profile">{state.profile.nickname.slice(0, 1)}</div>
-        <span><strong>{state.profile.nickname}</strong><small>{state.profile.major} · {state.profile.grade}</small></span>
+      <button className="profile-link" onClick={() => setCurrentPage('settings')} aria-label={`${profile.nickname} 프로필 설정 열기`}>
+        <div className="avatar avatar--profile">{profile.nickname.slice(0, 1)}</div>
+        <span><strong>{profile.nickname}</strong><small>{profile.major} · {profile.grade}</small></span>
         <ChevronRight className="sidebar-expanded-only" size={17} />
       </button>
     </aside>

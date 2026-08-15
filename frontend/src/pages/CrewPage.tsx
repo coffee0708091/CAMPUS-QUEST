@@ -10,12 +10,13 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { CreateCrewModal } from '../components/crew/CreateCrewModal';
-import { useApp } from '../contexts/AppContext';
+import { useCrewsQuery, useCrewMutations } from '../hooks/useCampusData';
 import './crew-figma.css';
 import '../styles/crew-reference.css';
 
 export function CrewPage() {
-  const { state, toggleCrewJoin } = useApp();
+  const { data: serverCrews = [] } = useCrewsQuery();
+  const { toggleCrewJoin } = useCrewMutations();
   const [isCreateOpen, setCreateOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [scope, setScope] = useState<'all' | 'joined'>('joined');
@@ -23,11 +24,11 @@ export function CrewPage() {
   const [changingId, setChangingId] = useState('');
   const [error, setError] = useState('');
 
-  const filtered = useMemo(() => state.crews.filter((crew) =>
+  const filtered = useMemo(() => serverCrews.filter((crew) =>
     (scope === 'all' || crew.joined) &&
     (!query || [crew.name, crew.description, ...crew.tags].some((value) =>
       value.toLocaleLowerCase('ko-KR').includes(query.toLocaleLowerCase('ko-KR'))))),
-  [query, scope, state.crews]);
+  [query, scope, serverCrews]);
   const pages = Math.max(1, Math.ceil(filtered.length / 4));
   const crews = filtered.slice(slide * 4, slide * 4 + 4);
 

@@ -1,19 +1,14 @@
-import type { AppState } from '../types';
+import type { UserProfile } from '../types';
 
-export const defaultState: AppState = {
-  profile: {
-    nickname: 'CampusQuester',
-    hobbies: [],
-    grade: '1학년',
-    studentId: '',
-    studyRatio: 60,
-    major: '',
-    careerInterest: '',
-    university: '',
-    bio: '',
-    rankingVisible: false,
-  },
-  experiences: [],
-  crews: [],
-  goals: [],
+export const defaultProfile: UserProfile = {
+  nickname: 'CampusQuester',
+  hobbies: [],
+  grade: '1학년',
+  studentId: '',
+  studyRatio: 60,
+  major: '',
+  careerInterest: '',
+  university: '',
+  bio: '',
+  rankingVisible: false,
 };

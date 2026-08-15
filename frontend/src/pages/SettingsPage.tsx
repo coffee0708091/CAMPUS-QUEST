@@ -5,6 +5,7 @@ import { CreateGoalModal } from '../components/guide/CreateGoalModal';
 import { GoalPlanner } from '../components/guide/GoalPlanner';
 import { useApp } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
+import { useGoalsQuery } from '../hooks/useCampusData';
 import type { UserProfile } from '../types';
 import '../styles/settings-theme.css';
 
@@ -37,10 +38,11 @@ function readDisplayPreferences(): DisplayPreferences {
 }
 
 export function SettingsPage() {
-  const { state, updateProfile, refreshServerData, setOnboardingOpen } = useApp();
+  const { profile: serverProfile, updateProfile, refreshServerData, setOnboardingOpen } = useApp();
+  const { data: goals = [] } = useGoalsQuery();
   const { signOut } = useAuth();
-  const [profile, setProfile] = useState<UserProfile>(state.profile);
-  const [hobbies, setHobbies] = useState(state.profile.hobbies.join(', '));
+  const [profile, setProfile] = useState<UserProfile>(serverProfile);
+  const [hobbies, setHobbies] = useState(serverProfile.hobbies.join(', '));
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<SettingsTab>('personal');
   const [displayPreferences, setDisplayPreferences] = useState<DisplayPreferences>(readDisplayPreferences);
@@ -50,9 +52,9 @@ export function SettingsPage() {
   const [goalModalOpen, setGoalModalOpen] = useState(false);
 
   useEffect(() => {
-    setProfile(state.profile);
-    setHobbies(state.profile.hobbies.join(', '));
-  }, [state.profile]);
+    setProfile(serverProfile);
+    setHobbies(serverProfile.hobbies.join(', '));
+  }, [serverProfile]);
 
   useEffect(() => {
     document.documentElement.dataset.cqTheme = displayPreferences.theme;
@@ -211,8 +213,8 @@ export function SettingsPage() {
                   <div><h3>실행 목표</h3><p>목표별 할 일을 서버에 저장하고 완료 상태를 관리합니다.</p></div>
                   <Button type="button" icon={<Plus size={16} />} onClick={() => setGoalModalOpen(true)}>목표 추가</Button>
                 </header>
-                {state.goals.length > 0
-                  ? <div className="goal-list">{state.goals.map((goal) => <GoalPlanner key={goal.id} goal={goal} />)}</div>
+                {goals.length > 0
+                  ? <div className="goal-list">{goals.map((goal) => <GoalPlanner key={goal.id} goal={goal} />)}</div>
                   : <p className="settings-goal-empty">아직 실행 목표가 없습니다.</p>}
               </section>
             </section>

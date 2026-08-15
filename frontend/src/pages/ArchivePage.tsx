@@ -16,7 +16,7 @@ import {
   X,
 } from 'lucide-react';
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
-import { useApp } from '../contexts/AppContext';
+import { useExperienceMutations, useExperiencesQuery } from '../hooks/useCampusData';
 import { createAttachmentSignedUrl } from '../services/api';
 import type { ActivityCategory, ExperienceCard } from '../types';
 import '../styles/archive-figma.css';
@@ -195,7 +195,7 @@ function ArchiveRecordForm({
   onSaved: () => void;
   onBack: () => void;
 }) {
-  const { addExperience, removeExperience, updateExperience } = useApp();
+  const { addExperience, removeExperience, updateExperience } = useExperienceMutations();
   const isEditing = Boolean(initialCard);
   const [title, setTitle] = useState(initialCard?.title ?? '');
   const [date, setDate] = useState(initialCard?.date ?? new Date().toISOString().slice(0, 10));
@@ -249,7 +249,7 @@ function ArchiveRecordForm({
     setSubmitting(true);
     setError('');
     try {
-      await removeExperience(initialCard.id);
+      await removeExperience(initialCard);
       onSaved();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : '기록을 삭제하지 못했습니다.');
@@ -407,12 +407,12 @@ function ArchiveStorage({ cards, selected, onSelect, onClose }: { cards: Experie
 }
 
 export function ArchivePage() {
-  const { state } = useApp();
+  const { data: experiences = [] } = useExperiencesQuery();
   const [activeTab, setActiveTab] = useState<ArchiveTab>('home');
   const [selectedStorage, setSelectedStorage] = useState<string | null>(null);
   const [recordView, setRecordView] = useState<RecordView>('menu');
   const [editingRecord, setEditingRecord] = useState<ExperienceCard | null>(null);
-  const sortedCards = useMemo(() => [...state.experiences].sort((a, b) => b.date.localeCompare(a.date)), [state.experiences]);
+  const sortedCards = useMemo(() => [...experiences].sort((a, b) => b.date.localeCompare(a.date)), [experiences]);
 
   const changeTab = (tab: ArchiveTab) => {
     setActiveTab(tab);

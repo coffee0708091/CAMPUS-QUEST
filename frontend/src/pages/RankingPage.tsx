@@ -1,6 +1,12 @@
 import { ArrowRight, Award, Crown, Sparkles, TrendingUp, Users } from 'lucide-react';
 import { useState } from 'react';
 import { useApp } from '../contexts/AppContext';
+import {
+  useAchievementsQuery,
+  useCrewsQuery,
+  usePersonalRankingsQuery,
+  useUserProgressQuery,
+} from '../hooks/useCampusData';
 import type { RankingEntry } from '../types';
 import '../styles/home-ranking.css';
 
@@ -33,13 +39,17 @@ function Podium({ entries, mode }: { entries: RankingEntry[]; mode: RankingMode 
 }
 
 export function RankingPage() {
-  const { state, achievements, rankings, setCurrentPage, userProgress } = useApp();
+  const { setCurrentPage } = useApp();
+  const { data: achievements = [] } = useAchievementsQuery();
+  const { data: crews = [] } = useCrewsQuery();
+  const { data: rankings = [] } = usePersonalRankingsQuery();
+  const { data: userProgress = null } = useUserProgressQuery();
   const [mode, setMode] = useState<RankingMode>('personal');
   const myPoints = userProgress?.total_points ?? 0;
   const myAchievements = achievements.filter((achievement) => achievement.unlocked).length;
 
   const personalRanking = rankings;
-  const crewRanking: RankingEntry[] = state.crews
+  const crewRanking: RankingEntry[] = crews
     .map((crew) => ({
       id: crew.id,
       rank: crew.rank,

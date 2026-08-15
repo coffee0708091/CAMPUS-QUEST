@@ -7,7 +7,7 @@ import '../styles/signup.css';
 const STUDY_CAREER_THRESHOLD = 60;
 
 export function SignUpPage() {
-  const { state, setCurrentPage } = useApp();
+  const { profile: defaultProfile, setCurrentPage } = useApp();
   const { signUp } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -36,7 +36,7 @@ export function SignUpPage() {
     if (password !== confirm) return setError('비밀번호가 서로 일치하지 않습니다.');
 
     const profile = {
-      ...state.profile,
+      ...defaultProfile,
       nickname: trimmedName,
       grade,
       studentId: studentId.trim(),

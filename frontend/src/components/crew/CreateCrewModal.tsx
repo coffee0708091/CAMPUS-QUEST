@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react';
-import { useApp } from '../../contexts/AppContext';
+import { useCrewMutations } from '../../hooks/useCampusData';
 import type { Visibility } from '../../types';
 import { Button } from '../common/Button';
 import { Modal } from '../common/Modal';
 
 export function CreateCrewModal({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { addCrew } = useApp();
+  const { addCrew } = useCrewMutations();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [visibility, setVisibility] = useState<Visibility>('public');

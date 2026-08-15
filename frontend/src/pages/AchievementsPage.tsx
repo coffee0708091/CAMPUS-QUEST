@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
+import { useExperiencesQuery } from '../hooks/useCampusData';
 import type { ActivityCategory } from '../types';
 import '../styles/achievement-rank.css';
 import '../styles/achievement-tier.css';
@@ -43,10 +44,10 @@ function gradeIndex(value: number) {
 }
 
 export function AchievementsPage() {
-  const { state, searchTerm, setSearchTerm, setCurrentPage } = useApp();
+  const { searchTerm, setSearchTerm, setCurrentPage } = useApp();
+  const { data: cards = [] } = useExperiencesQuery();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortId>('recent');
-  const cards = state.experiences;
   const total = cards.reduce((sum, card) => sum + card.points, 0);
   const count = (category: ActivityCategory) => cards.filter((card) => card.category === category).length;
   const evidence = cards.filter((card) => card.evidenceName).length;

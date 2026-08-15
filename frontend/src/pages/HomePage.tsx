@@ -9,6 +9,12 @@ import {
 import { useMemo, useState, type ChangeEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
 import {
+  useAchievementsQuery,
+  useCrewsQuery,
+  usePersonalRankingsQuery,
+  useUserProgressQuery,
+} from '../hooks/useCampusData';
+import {
   CampusQuestApiError,
   MAX_EXPERIENCE_FILES,
   createAndOrganizeExperience,
@@ -40,13 +46,11 @@ const playPresets = [
 ];
 
 export function HomePage() {
-  const {
-    state,
-    achievements,
-    openCandidate,
-    rankings,
-    userProgress,
-  } = useApp();
+  const { profile, openCandidate } = useApp();
+  const { data: achievements = [] } = useAchievementsQuery();
+  const { data: crews = [] } = useCrewsQuery();
+  const { data: rankings = [] } = usePersonalRankingsQuery();
+  const { data: userProgress = null } = useUserProgressQuery();
   const [record, setRecord] = useState('');
   const [files, setFiles] = useState<File[]>([]);
   const [submitting, setSubmitting] = useState(false);
@@ -62,10 +66,10 @@ export function HomePage() {
   const featured = unlocked[0];
   const ranking = rankings.find((entry) => entry.isCurrent)?.rank ?? '-';
   const recentAchievement = unlocked[unlocked.length - 1] ?? achievements[0];
-  const joinedCrews = state.crews.filter((crew) => crew.joined).sort((a, b) => a.rank - b.rank);
+  const joinedCrews = crews.filter((crew) => crew.joined).sort((a, b) => a.rank - b.rank);
   const recordLength = record.length;
   const formLocked = submitting || discarding || Boolean(failedExperienceId);
-  const studyRatio = state.profile.studyRatio;
+  const studyRatio = profile.studyRatio;
   const presetItems = useMemo(() => {
     const studyCount = studyRatio >= 80 ? 4 : studyRatio >= 60 ? 3 : studyRatio >= 40 ? 2 : studyRatio >= 20 ? 1 : 0;
     return [...studyPresets.slice(0, studyCount), ...playPresets.slice(0, 4 - studyCount)];
@@ -228,7 +232,7 @@ export function HomePage() {
             {showcaseIndex === 0 && (
               <>
                 <div className="trophy-art"><img src="/images/home-competition.png" alt="경쟁과 성취를 상징하는 트로피" /></div>
-                <div className="showcase-owner"><div className="showcase-avatar">🐰</div><div><small>{featured?.title ?? '꾸준한 탐험가'}</small><strong>{state.profile.nickname}</strong></div></div>
+                <div className="showcase-owner"><div className="showcase-avatar">🐰</div><div><small>{featured?.title ?? '꾸준한 탐험가'}</small><strong>{profile.nickname}</strong></div></div>
                 <div className="showcase-stats"><div><small>현재 점수</small><strong>{points.toLocaleString()}<em> 점</em></strong></div><div><small>개인 랭킹</small><strong>{ranking === '-' ? '-' : `#${ranking}`}</strong></div></div>
               </>
             )}
@@ -249,7 +253,7 @@ export function HomePage() {
                 <div className="showcase-kicker">크루 랭킹</div>
                 <div className="crew-ranking-crown"><img src="/images/home-medal.png" alt="크루 랭킹 메달" /></div>
                 <div className="crew-ranking-list">
-                  {(joinedCrews.length ? joinedCrews : state.crews).slice(0, 3).map((crew) => (
+                  {(joinedCrews.length ? joinedCrews : crews).slice(0, 3).map((crew) => (
                     <div key={crew.id} className="crew-ranking-item">
                       <strong>#{crew.rank}</strong>
                       <div className="crew-ranking-avatar">CQ</div>
