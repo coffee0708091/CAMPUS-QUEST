@@ -493,7 +493,7 @@ export async function getAchievementProgress(): Promise<AchievementProgressRecor
   const { data, error } = await requireSupabase()
     .from('achievement_progress')
     .select(`
-      achievement_id,progress_value,current_tier,next_target,first_unlocked_at,
+      achievement_id,progress_value,target_count,current_tier,next_target,first_unlocked_at,
       achievements(name,description,icon,category)
     `)
     .order('achievement_id');
@@ -509,6 +509,7 @@ export async function getAchievementProgress(): Promise<AchievementProgressRecor
       icon: definition?.icon ?? '✦',
       category: definition?.category ?? 'balance',
       progress_value: row.progress_value,
+      target_count: row.target_count,
       current_tier: row.current_tier,
       next_target: row.next_target,
       first_unlocked_at: row.first_unlocked_at,

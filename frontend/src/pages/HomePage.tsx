@@ -14,6 +14,7 @@ import {
   usePersonalRankingsQuery,
   useUserProgressQuery,
 } from '../hooks/useCampusData';
+import { achievementCountsBySurface } from '../services/achievementPresentation';
 import {
   CampusQuestApiError,
   MAX_EXPERIENCE_FILES,
@@ -62,6 +63,7 @@ export function HomePage() {
     useState<ExperienceUploadRetryContext | null>(null);
   const [showcaseIndex, setShowcaseIndex] = useState(0);
   const unlocked = achievements.filter((item) => item.unlocked);
+  const unlockedCount = achievementCountsBySurface(achievements).home;
   const points = userProgress?.total_points ?? 0;
   const featured = unlocked[0];
   const ranking = rankings.find((entry) => entry.isCurrent)?.rank ?? '-';
@@ -233,7 +235,7 @@ export function HomePage() {
               <>
                 <div className="trophy-art"><img src="/images/home-competition.png" alt="경쟁과 성취를 상징하는 트로피" /></div>
                 <div className="showcase-owner"><div className="showcase-avatar">🐰</div><div><small>{featured?.title ?? '꾸준한 탐험가'}</small><strong>{profile.nickname}</strong></div></div>
-                <div className="showcase-stats"><div><small>현재 점수</small><strong>{points.toLocaleString()}<em> 점</em></strong></div><div><small>개인 랭킹</small><strong>{ranking === '-' ? '-' : `#${ranking}`}</strong></div></div>
+                <div className="showcase-stats"><div><small>현재 점수</small><strong>{points.toLocaleString()}<em> 점</em></strong></div><div><small>개인 랭킹</small><strong>{ranking === '-' ? '-' : `#${ranking}`}</strong></div><div><small>해제 업적</small><strong data-achievement-count="home">{unlockedCount}<em> 개</em></strong></div></div>
               </>
             )}
 

@@ -12,6 +12,7 @@ const MIGRATIONS = [
   "../migrations/202607230008_school_signup_flow.sql",
   "../migrations/202607230009_storage_cleanup_worker.sql",
   "../migrations/202607300010_frontend_app_contract.sql",
+  "../migrations/20260815153217_achievements_single_source.sql",
 ].map((path) => new URL(path, import.meta.url));
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
@@ -99,7 +100,7 @@ async function bootstrap() {
   return db;
 }
 
-Deno.test("010: frontend profile, crew, goal, ranking, and edit contracts", async () => {
+Deno.test("010-011: frontend contracts and server achievement progress", async () => {
   const db = await bootstrap();
   try {
     await db.exec(`
@@ -254,6 +255,32 @@ Deno.test("010: frontend profile, crew, goal, ranking, and edit contracts", asyn
     )).result.experience;
     assertEquals(updated.title, "수정 후");
     assertEquals(updated.version, 2);
+    const achievementRows = await db.query<{
+      achievement_id: string;
+      progress_value: number;
+      target_count: number;
+      current_tier: string | null;
+    }>(
+      `select achievement_id, progress_value, target_count, current_tier
+       from achievement_progress
+       where user_id = '${USER_A}'
+         and achievement_id in ('first_record', 'open_sharer')
+       order by achievement_id`,
+    );
+    assertEquals(achievementRows.rows, [
+      {
+        achievement_id: "first_record",
+        progress_value: 1,
+        target_count: 1,
+        current_tier: "bronze",
+      },
+      {
+        achievement_id: "open_sharer",
+        progress_value: 0,
+        target_count: 1,
+        current_tier: null,
+      },
+    ]);
 
     await setRole(db, "authenticated", USER_B);
     const rankings = await db.query<{ name: string; is_current: boolean }>(

@@ -7,6 +7,7 @@ import {
   usePersonalRankingsQuery,
   useUserProgressQuery,
 } from '../hooks/useCampusData';
+import { achievementCountsBySurface } from '../services/achievementPresentation';
 import type { RankingEntry } from '../types';
 import '../styles/home-ranking.css';
 
@@ -46,7 +47,7 @@ export function RankingPage() {
   const { data: userProgress = null } = useUserProgressQuery();
   const [mode, setMode] = useState<RankingMode>('personal');
   const myPoints = userProgress?.total_points ?? 0;
-  const myAchievements = achievements.filter((achievement) => achievement.unlocked).length;
+  const myAchievements = achievementCountsBySurface(achievements).ranking;
 
   const personalRanking = rankings;
   const crewRanking: RankingEntry[] = crews
@@ -98,7 +99,7 @@ export function RankingPage() {
             <strong>{myRank > 0 ? `${myRank}위` : '순위 집계 중'}</strong>
           </div>
           <div><small>활동 점수</small><strong>{myPoints.toLocaleString()} P</strong></div>
-          <div><small>해제 업적</small><strong>{myAchievements}개</strong></div>
+          <div><small>해제 업적</small><strong data-achievement-count="ranking">{myAchievements}개</strong></div>
           <p><TrendingUp size={16} /> 다음 순위까지 꾸준히 경험을 기록해보세요.</p>
         </aside>
         </section>

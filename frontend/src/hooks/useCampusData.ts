@@ -16,9 +16,8 @@ import {
   trashExperience,
   updateExperience,
 } from '../services/api';
+import { achievementBadgesFromServer } from '../services/achievementPresentation';
 import type {
-  AchievementBadge,
-  AchievementProgressRecord,
   Crew,
   ExperienceCard,
   Goal,
@@ -33,24 +32,6 @@ function useCampusQuery<T>(resource: string, queryFn: () => Promise<T>) {
     queryFn,
     enabled: Boolean(userId),
   });
-}
-
-export function achievementBadgesFromServer(
-  rows: AchievementProgressRecord[],
-): AchievementBadge[] {
-  return rows.map((row) => ({
-    id: row.achievement_id,
-    title: row.name,
-    description: row.description,
-    category: row.category === 'evidence' ? 'balance' : row.category,
-    requirementLabel: row.next_target ? `다음 단계 ${row.next_target}` : '최고 단계 달성',
-    progress: row.progress_value,
-    total: row.next_target ?? Math.max(1, row.progress_value),
-    tier: row.current_tier ?? 'bronze',
-    unlocked: row.current_tier !== null,
-    icon: row.icon,
-    earnedAt: row.first_unlocked_at ?? undefined,
-  }));
 }
 
 export function useExperiencesQuery() {
@@ -84,7 +65,10 @@ function useInvalidateCampusData() {
   const userId = user?.id ?? null;
   return async () => {
     if (!userId) return;
-    await queryClient.invalidateQueries({ queryKey: campusQueryRoot(userId) });
+    await queryClient.invalidateQueries({
+      queryKey: campusQueryRoot(userId),
+      refetchType: 'all',
+    });
   };
 }
 

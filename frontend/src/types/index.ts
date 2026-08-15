@@ -157,6 +157,7 @@ export interface AchievementProgressRecord {
   icon: string;
   category: ActivityCategory | 'balance' | 'evidence';
   progress_value: number;
+  target_count: number;
   current_tier: AchievementTier | null;
   next_target: number | null;
   first_unlocked_at: string | null;
@@ -168,7 +169,7 @@ export interface AchievementBadge {
   id: string;
   title: string;
   description: string;
-  category: ActivityCategory | 'balance';
+  category: ActivityCategory | 'balance' | 'evidence';
   requirementLabel: string;
   progress: number;
   total: number;

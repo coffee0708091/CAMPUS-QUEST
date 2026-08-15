@@ -83,7 +83,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const refreshServerData = useCallback(async () => {
     if (!userId) return;
     setDataError('');
-    await queryClient.invalidateQueries({ queryKey: campusQueryRoot(userId) });
+    await queryClient.invalidateQueries({
+      queryKey: campusQueryRoot(userId),
+      refetchType: 'all',
+    });
   }, [queryClient, userId]);
 
   useEffect(() => {
@@ -201,7 +204,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     try {
       await updateProfileRequest(profile);
       queryClient.setQueryData(campusQueryKey(userId, 'profile'), profile);
-      await queryClient.invalidateQueries({ queryKey: campusQueryRoot(userId) });
+      await queryClient.invalidateQueries({
+        queryKey: campusQueryRoot(userId),
+        refetchType: 'all',
+      });
     } catch (error) {
       setDataError(errorMessage(error));
       throw error;

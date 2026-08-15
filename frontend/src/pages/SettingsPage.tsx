@@ -5,7 +5,8 @@ import { CreateGoalModal } from '../components/guide/CreateGoalModal';
 import { GoalPlanner } from '../components/guide/GoalPlanner';
 import { useApp } from '../contexts/AppContext';
 import { useAuth } from '../contexts/AuthContext';
-import { useGoalsQuery } from '../hooks/useCampusData';
+import { useAchievementsQuery, useGoalsQuery } from '../hooks/useCampusData';
+import { achievementCountsBySurface } from '../services/achievementPresentation';
 import type { UserProfile } from '../types';
 import '../styles/settings-theme.css';
 
@@ -39,6 +40,7 @@ function readDisplayPreferences(): DisplayPreferences {
 
 export function SettingsPage() {
   const { profile: serverProfile, updateProfile, refreshServerData, setOnboardingOpen } = useApp();
+  const { data: achievements = [] } = useAchievementsQuery();
   const { data: goals = [] } = useGoalsQuery();
   const { signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile>(serverProfile);
@@ -50,6 +52,7 @@ export function SettingsPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
   const [goalModalOpen, setGoalModalOpen] = useState(false);
+  const achievementCount = achievementCountsBySurface(achievements).profile;
 
   useEffect(() => {
     setProfile(serverProfile);
@@ -144,6 +147,10 @@ export function SettingsPage() {
               <div>
                 <span>{profile.university}</span>
                 <strong>{profile.major || '전공 미설정'}</strong>
+              </div>
+              <div>
+                <span>해제 업적</span>
+                <strong data-achievement-count="profile">{achievementCount}개</strong>
               </div>
               <Button variant='ghost' icon={<LogOut size={17} />} onClick={() => void logout()}>로그아웃</Button>
               <Button variant="secondary" onClick={() => setOnboardingOpen(true)}>시작 설정 다시 보기</Button>

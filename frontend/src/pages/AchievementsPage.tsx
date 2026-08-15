@@ -11,15 +11,21 @@ import {
   Sparkles,
   Star,
   Users,
+  type LucideIcon,
 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { useExperiencesQuery } from '../hooks/useCampusData';
-import type { ActivityCategory } from '../types';
+import {
+  useAchievementsQuery,
+  useExperiencesQuery,
+  useUserProgressQuery,
+} from '../hooks/useCampusData';
+import { achievementCountsBySurface } from '../services/achievementPresentation';
+import type { AchievementBadge, ActivityCategory } from '../types';
 import '../styles/achievement-rank.css';
 import '../styles/achievement-tier.css';
 
-type Filter = 'all' | ActivityCategory | 'balance';
+type Filter = 'all' | ActivityCategory | 'balance' | 'evidence';
 type SortId = 'recent' | 'progress' | 'name';
 
 const FILTERS: Array<{ label: string; value: Filter }> = [
@@ -29,74 +35,94 @@ const FILTERS: Array<{ label: string; value: Filter }> = [
   { label: 'CREW', value: 'community' },
   { label: 'PROJECT', value: 'project' },
   { label: 'CAREER', value: 'career' },
+  { label: 'EVIDENCE', value: 'evidence' },
   { label: 'BALANCE', value: 'balance' },
 ];
 
-const GRADE_NAMES = ['BRONZE', 'SILVER', 'GOLD', 'PLATINUM', 'DIAMOND'] as const;
-const GRADE_STEPS = [1, 2, 3, 5, 8];
+const TIER_NAMES = {
+  bronze: 'BRONZE',
+  silver: 'SILVER',
+  gold: 'GOLD',
+  platinum: 'PLATINUM',
+} as const;
 
-function gradeIndex(value: number) {
-  let result = -1;
-  GRADE_STEPS.forEach((step, index) => {
-    if (value >= step) result = index;
-  });
-  return result;
+const TIER_RANK = { bronze: 0, silver: 1, gold: 2, platinum: 3 } as const;
+
+const ICONS: Record<string, LucideIcon> = {
+  first_record: Star,
+  study_master: BookOpen,
+  play_explorer: Gamepad2,
+  crew_connector: Users,
+  project_maker: Sparkles,
+  career_pathfinder: BriefcaseBusiness,
+  evidence_collector: FileCheck2,
+  open_sharer: Share2,
+  balance_architect: Crown,
+  balanced_campus: Award,
+};
+
+const EMPTY_BADGE: AchievementBadge = {
+  id: 'loading',
+  title: '업적 불러오는 중',
+  description: '서버에서 업적 상태를 확인하고 있습니다.',
+  category: 'balance',
+  requirementLabel: '서버 확인 중',
+  progress: 0,
+  total: 1,
+  tier: 'bronze',
+  unlocked: false,
+  icon: '✦',
+};
+
+function earnedTime(badge: AchievementBadge) {
+  return badge.earnedAt ? Date.parse(badge.earnedAt) : 0;
 }
 
 export function AchievementsPage() {
   const { searchTerm, setSearchTerm, setCurrentPage } = useApp();
+  const { data: badges = [] } = useAchievementsQuery();
   const { data: cards = [] } = useExperiencesQuery();
+  const { data: progress = null } = useUserProgressQuery();
   const [filter, setFilter] = useState<Filter>('all');
   const [sort, setSort] = useState<SortId>('recent');
-  const total = cards.reduce((sum, card) => sum + card.points, 0);
-  const count = (category: ActivityCategory) => cards.filter((card) => card.category === category).length;
-  const evidence = cards.filter((card) => card.evidenceName).length;
-  const publicCount = cards.filter((card) => card.visibility === 'public').length;
+  const points = progress?.total_points ?? 0;
 
-  const badges = useMemo(() => [
-    { id: 'first', title: 'FIRST RECORD', desc: '첫 경험을 아카이브에 남겼어요.', category: 'balance' as Filter, now: Math.min(cards.length, 1), goal: 1, Icon: Star },
-    { id: 'study', title: 'STUDY MASTER', desc: '배움의 과정을 꾸준히 기록했어요.', category: 'study' as Filter, now: count('study'), goal: 3, Icon: BookOpen },
-    { id: 'play', title: 'PLAY EXPLORER', desc: '새로운 일상과 경험을 발견했어요.', category: 'play' as Filter, now: count('play'), goal: 3, Icon: Gamepad2 },
-    { id: 'crew', title: 'CREW CONNECTOR', desc: '사람들과 함께 성장했어요.', category: 'community' as Filter, now: count('community'), goal: 2, Icon: Users },
-    { id: 'project', title: 'PROJECT MAKER', desc: '아이디어를 실제 결과물로 만들었어요.', category: 'project' as Filter, now: count('project'), goal: 2, Icon: Sparkles },
-    { id: 'career', title: 'CAREER FINDER', desc: '나만의 커리어 방향을 탐색했어요.', category: 'career' as Filter, now: count('career'), goal: 2, Icon: BriefcaseBusiness },
-    { id: 'proof', title: 'EVIDENCE KEEPER', desc: '사진과 파일로 경험을 증명했어요.', category: 'balance' as Filter, now: evidence, goal: 5, Icon: FileCheck2 },
-    { id: 'share', title: 'OPEN SHARER', desc: '다른 사람에게 경험을 공유했어요.', category: 'balance' as Filter, now: publicCount, goal: 8, Icon: Share2 },
-    { id: 'balance', title: 'BALANCE ARCHITECT', desc: 'STUDY와 PLAY의 균형을 만들었어요.', category: 'balance' as Filter, now: Math.min(count('study'), 3) + Math.min(count('play'), 3), goal: 6, Icon: Crown },
-    { id: 'points', title: 'POINT COLLECTOR', desc: '기록으로 300P를 모았어요.', category: 'balance' as Filter, now: total, goal: 300, Icon: Award },
-  ], [cards, evidence, publicCount, total]);
+  const ranked = useMemo(() => [...badges].sort((left, right) =>
+    Number(right.unlocked) - Number(left.unlocked)
+    || TIER_RANK[right.tier] - TIER_RANK[left.tier]
+    || earnedTime(right) - earnedTime(left)
+    || left.title.localeCompare(right.title)), [badges]);
 
-  const units = (badge: (typeof badges)[number]) => badge.id === 'points' ? Math.floor(badge.now / 50) : badge.now;
-  const ranked = useMemo(
-    () => badges
-      .map((badge) => ({ ...badge, grade: gradeIndex(units(badge)) }))
-      .sort((a, b) => b.grade - a.grade || units(b) - units(a)),
-    [badges],
-  );
-  const representative = ranked.find((badge) => badge.grade >= 0) ?? ranked[0];
-  const representativeGrade = representative.grade >= 0 ? GRADE_NAMES[representative.grade] : 'LOCKED';
+  const representative = ranked.find((badge) => badge.unlocked) ?? ranked[0] ?? EMPTY_BADGE;
   const representativeArchive = cards.find(
-    (card) => representative.category === 'balance' || card.category === representative.category,
+    (card) => representative.category === 'balance'
+      || representative.category === 'evidence'
+      || card.category === representative.category,
   ) ?? cards[0];
-  const isMaxGrade = representative.grade === GRADE_NAMES.length - 1;
-  const representativeUnits = units(representative);
-  const nextStep = isMaxGrade
-    ? representativeUnits
-    : GRADE_STEPS[Math.max(0, representative.grade + 1)];
+  const completion = Math.min(100, Math.round(
+    representative.progress / Math.max(1, representative.total) * 100,
+  ));
 
   const shown = useMemo(() => {
     const query = searchTerm.trim().toLocaleLowerCase('ko-KR');
     return ranked
       .filter((badge) => filter === 'all' || badge.category === filter)
-      .filter((badge) => !query || `${badge.title} ${badge.desc}`.toLocaleLowerCase('ko-KR').includes(query))
-      .sort((a, b) => {
-        if (sort === 'name') return a.title.localeCompare(b.title);
-        if (sort === 'progress') return (b.now / b.goal) - (a.now / a.goal);
-        return b.grade - a.grade || units(b) - units(a);
+      .filter((badge) => !query
+        || `${badge.title} ${badge.description}`.toLocaleLowerCase('ko-KR').includes(query))
+      .sort((left, right) => {
+        if (sort === 'name') return left.title.localeCompare(right.title);
+        if (sort === 'progress') {
+          return (right.progress / Math.max(1, right.total))
+            - (left.progress / Math.max(1, left.total));
+        }
+        return earnedTime(right) - earnedTime(left)
+          || Number(right.unlocked) - Number(left.unlocked)
+          || left.title.localeCompare(right.title);
       });
   }, [filter, ranked, searchTerm, sort]);
 
-  const earned = ranked.filter((badge) => badge.grade >= 0).length;
+  const earned = achievementCountsBySurface(badges).achievements;
+  const representativeTier = representative.unlocked ? TIER_NAMES[representative.tier] : 'LOCKED';
 
   return (
     <div className="achievement-tier-page">
@@ -114,7 +140,7 @@ export function AchievementsPage() {
           <label className="achievement-tier-sort">
             <span className="sr-only">업적 정렬</span>
             <select value={sort} onChange={(event) => setSort(event.target.value as SortId)}>
-              <option value="recent">등급순</option>
+              <option value="recent">최근 해제순</option>
               <option value="progress">달성률순</option>
               <option value="name">이름순</option>
             </select>
@@ -144,8 +170,8 @@ export function AchievementsPage() {
           </div>
 
           <section className="achievement-summary">
-            <div className={`achievement-gold achievement-gold--${representativeGrade.toLowerCase()}`}>
-              <span>REPRESENTATIVE · {representativeGrade}</span>
+            <div className={`achievement-gold achievement-gold--${representativeTier.toLowerCase()}`}>
+              <span>REPRESENTATIVE · {representativeTier}</span>
               <div className="achievement-medal">
                 <i />
                 <img src="/images/archive-achievement-medal.png" alt="대표 아카이브 업적" />
@@ -158,13 +184,11 @@ export function AchievementsPage() {
             </div>
 
             <div className="achievement-next">
-              <span>{isMaxGrade ? 'MAXIMUM TIER' : '다음 업그레이드까지'}</span>
-              <strong>{representativeGrade}</strong>
-              <div>
-                <i style={{ width: `${isMaxGrade ? 100 : Math.min(100, representativeUnits / nextStep * 100)}%` }} />
-              </div>
+              <span>서버 집계 달성 진행도</span>
+              <strong>{representativeTier}</strong>
+              <div><i style={{ width: `${completion}%` }} /></div>
               <small>
-                {isMaxGrade ? 'DIAMOND COMPLETED' : `${representativeUnits} / ${nextStep}`} · {total} EXPERIENCE POINT
+                {representative.progress} / {representative.total} · {points} EXPERIENCE POINT
               </small>
             </div>
           </section>
@@ -172,28 +196,27 @@ export function AchievementsPage() {
           <section className="achievement-badge-section">
             <header>
               <h2>업적 배지 컬렉션</h2>
-              <span>{earned} EARNED · {shown.length} BADGES</span>
+              <span data-achievement-count="achievements">{earned} EARNED · {shown.length} BADGES</span>
             </header>
 
             {shown.length > 0 ? (
               <div className="achievement-badge-scroll">
                 {shown.map((badge) => {
-                  const unlocked = badge.grade >= 0;
-                  const grade = unlocked ? GRADE_NAMES[badge.grade] : 'LOCKED';
-                  const next = GRADE_STEPS[Math.min(badge.grade + 1, GRADE_STEPS.length - 1)];
+                  const Icon = ICONS[badge.id] ?? Award;
+                  const tier = badge.unlocked ? TIER_NAMES[badge.tier] : 'LOCKED';
                   return (
                     <article
                       key={badge.id}
-                      className={`achievement-badge achievement-badge--${badge.category} achievement-badge--grade-${grade.toLowerCase()} ${unlocked ? 'is-earned' : 'is-locked'}`}
+                      className={`achievement-badge achievement-badge--${badge.category} achievement-badge--grade-${tier.toLowerCase()} ${badge.unlocked ? 'is-earned' : 'is-locked'}`}
                     >
                       <div className="achievement-badge-icon">
-                        {unlocked ? <badge.Icon size={27} /> : <LockKeyhole size={23} />}
+                        {badge.unlocked ? <Icon size={27} /> : <LockKeyhole size={23} />}
                       </div>
                       <div>
-                        <small>{grade}</small>
+                        <small>{tier}</small>
                         <h3>{badge.title}</h3>
-                        <p>{badge.desc}</p>
-                        <span>{units(badge)} / {next}</span>
+                        <p>{badge.description}</p>
+                        <span>{badge.progress} / {badge.total}</span>
                       </div>
                     </article>
                   );
