@@ -5,7 +5,9 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 cd "$REPO_DIR/frontend"
 npm ci
-npm run check
+npm run lint
+npm run typecheck
+npm run build
 
 cd "$REPO_DIR"
 deno fmt --check backend/supabase/functions backend/supabase/tests

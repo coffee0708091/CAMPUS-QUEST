@@ -1,0 +1,103 @@
+name: Release checks
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+      - 'integration/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  frontend:
+    name: Frontend lint, typecheck, build, audit
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run build
+      - name: Audit production dependencies
+        run: npm audit --omit=dev --audit-level=high
+
+  backend:
+    name: Deno format, lint, check, tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Deno
+        uses: denoland/setup-deno@e95548e56dfa95d4e1a28d6f422fafe75c4c26fb # v2.0.3
+        with:
+          deno-version: v2.9.2
+      - run: deno fmt --check backend/supabase/functions backend/supabase/tests
+      - run: deno lint backend/supabase/functions backend/supabase/tests
+      - name: Check Edge Functions
+        run: >-
+          deno check --node-modules-dir=auto
+          backend/supabase/functions/organize-experience/index.ts
+          backend/supabase/functions/cleanup-storage-outbox/index.ts
+      - name: Run backend tests
+        run: >-
+          deno test --allow-read --allow-env --node-modules-dir=auto
+          backend/supabase/functions/_shared/*_test.ts
+          backend/supabase/functions/organize-experience/queue_contract_test.ts
+          backend/supabase/tests/*.ts
+
+  local-supabase:
+    name: Fresh DB, Auth, RLS, RPC, Storage
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci --ignore-scripts
+        working-directory: frontend
+      - name: Start local Supabase
+        run: >-
+          npx --yes supabase@2.114.0 start --workdir backend
+          --exclude studio,imgproxy,logflare,vector,supavisor
+      - name: Apply every migration to an empty database
+        run: npx --yes supabase@2.114.0 db reset --local --workdir backend
+      - name: Run database contract tests
+        run: >-
+          npx --yes supabase@2.114.0 test db --local --workdir backend
+          backend/supabase/tests/database
+      - name: Export ephemeral local API credentials
+        shell: bash
+        run: |
+          eval "$(npx --yes supabase@2.114.0 status --workdir backend -o env)"
+          echo "::add-mask::$ANON_KEY"
+          echo "::add-mask::$SERVICE_ROLE_KEY"
+          {
+            echo "CQ_SUPABASE_URL=$API_URL"
+            echo "CQ_SUPABASE_ANON_KEY=$ANON_KEY"
+            echo "CQ_SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+          } >> "$GITHUB_ENV"
+      - name: Run Auth, RLS, RPC, and Storage integration tests
+        run: node frontend/scripts/local-api-e2e.mjs
+      - name: Stop local Supabase
+        if: always()
+        run: npx --yes supabase@2.114.0 stop --workdir backend --no-backup

@@ -126,7 +126,7 @@ function PastPathway() {
             <div className='pathways-filter-buttons' role='group' aria-label='경험 유형 필터'>
               {(['all', 'study', 'play', 'crew'] as const).map((filter) => <button type='button' key={filter} className={experienceFilter === filter ? 'is-active' : ''} onClick={() => { setExperienceFilter((current) => filter !== 'all' && current === filter ? 'all' : filter); setSelectedId(null); }}>{filter.toUpperCase()}</button>)}
             </div>
-            {milestones.map((item, index) => {
+            {milestones.map((item) => {
               const Icon = categoryIcons[item.category];
               return (
                 <button type="button" key={item.id} className={`${active?.id === item.id ? 'is-active' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) !== experienceFilter ? 'is-filtered-out' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) === experienceFilter ? 'is-category-highlighted' : ''} is-${filterGroup(item.category)}`} onClick={() => setSelectedId(item.id)}>
@@ -257,7 +257,7 @@ export function GuidePage() {
 
   const handleTabKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
     const tabs: PathwayTab[] = ['past', 'future'];
-    let nextIndex = index;
+    let nextIndex: number;
     if (event.key === 'ArrowRight') nextIndex = (index + 1) % tabs.length;
     else if (event.key === 'ArrowLeft') nextIndex = (index - 1 + tabs.length) % tabs.length;
     else if (event.key === 'Home') nextIndex = 0;
