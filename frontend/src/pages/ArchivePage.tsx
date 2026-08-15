@@ -4,7 +4,9 @@ import {
   ChevronRight,
   Download,
   FileText,
+  Globe2,
   ImagePlus,
+  LockKeyhole,
   MoreVertical,
   PencilLine,
   Plus,
@@ -308,8 +310,17 @@ function formatBytes(bytes: number) {
 }
 
 function StorageDetail({ card, onClose }: { card: ExperienceCard; onClose: () => void }) {
+  const { publishExperience, withdrawExperience } = useExperienceMutations();
   const attachments = useMemo(() => card.attachments ?? [], [card.attachments]);
   const [signedUrls, setSignedUrls] = useState<Record<string, string>>({});
+  const [acknowledged, setAcknowledged] = useState(false);
+  const [publicationBusy, setPublicationBusy] = useState<'publish' | 'withdraw' | null>(null);
+  const [publicationError, setPublicationError] = useState('');
+  const publicationReady = Boolean(
+    card.publication?.stagedSnapshotId &&
+    card.publication.stagedSourceVersion === card.version,
+  );
+  const publicationBlocked = card.publication?.reviewStatus === 'blocked';
 
   useEffect(() => {
     let active = true;
@@ -326,6 +337,36 @@ function StorageDetail({ card, onClose }: { card: ExperienceCard; onClose: () =>
       active = false;
     };
   }, [attachments]);
+
+  useEffect(() => {
+    setAcknowledged(false);
+    setPublicationError('');
+  }, [card.id, card.version]);
+
+  const publish = async () => {
+    setPublicationBusy('publish');
+    setPublicationError('');
+    try {
+      await publishExperience(card, acknowledged);
+      setAcknowledged(false);
+    } catch (cause) {
+      setPublicationError(cause instanceof Error ? cause.message : '경험을 공개하지 못했습니다.');
+    } finally {
+      setPublicationBusy(null);
+    }
+  };
+
+  const withdraw = async () => {
+    setPublicationBusy('withdraw');
+    setPublicationError('');
+    try {
+      await withdrawExperience(card);
+    } catch (cause) {
+      setPublicationError(cause instanceof Error ? cause.message : '경험 공개를 철회하지 못했습니다.');
+    } finally {
+      setPublicationBusy(null);
+    }
+  };
 
   const preview = attachments.find((attachment) =>
     attachment.mime.startsWith('image/') && signedUrls[attachment.id]);
@@ -364,6 +405,58 @@ function StorageDetail({ card, onClose }: { card: ExperienceCard; onClose: () =>
         <header><span>{categoryLabels[card.category]}</span><time>{prettyDate(card.date)}</time><small>내 기록</small></header>
         <h1>{card.title}</h1>
         <p className="archive-detail-lead">{card.summary}</p>
+        <section className="archive-publication" data-visibility={card.visibility}>
+          <header>
+            <span>{card.visibility === 'public' ? <Globe2 size={17} /> : <LockKeyhole size={17} />} 공개 상태</span>
+            <strong>{card.visibility === 'public' ? '전체 공개' : '비공개'}</strong>
+          </header>
+          {card.visibility === 'public' && publicationReady && (
+            <p>수정한 최신 기록은 아직 공개본에 반영되지 않았습니다.</p>
+          )}
+          {card.visibility === 'private' && !publicationReady && (
+            <p>최신 공개본을 준비하는 중입니다. 잠시 후 새로고침해주세요.</p>
+          )}
+          {publicationBlocked && (
+            <p>안전 검토에서 차단되어 이 기록은 공개할 수 없습니다.</p>
+          )}
+          {publicationReady && !publicationBlocked && (
+            <label>
+              <input
+                type="checkbox"
+                checked={acknowledged}
+                disabled={publicationBusy !== null}
+                onChange={(event) => setAcknowledged(event.target.checked)}
+              />
+              <span>제목과 기록 내용에 개인정보가 없는지 확인했으며 공개에 동의합니다.</span>
+            </label>
+          )}
+          <div className="archive-publication__actions">
+            {publicationReady && !publicationBlocked && (
+              <button
+                type="button"
+                disabled={!acknowledged || publicationBusy !== null}
+                onClick={() => void publish()}
+              >
+                <Globe2 size={15} />
+                {publicationBusy === 'publish'
+                  ? '공개 처리 중…'
+                  : card.visibility === 'public' ? '수정본 공개' : '경험 공개'}
+              </button>
+            )}
+            {card.visibility === 'public' && (
+              <button
+                type="button"
+                className="is-secondary"
+                disabled={publicationBusy !== null}
+                onClick={() => void withdraw()}
+              >
+                <LockKeyhole size={15} />
+                {publicationBusy === 'withdraw' ? '철회 처리 중…' : '공개 철회'}
+              </button>
+            )}
+          </div>
+          {publicationError && <p className="form-error" role="alert">{publicationError}</p>}
+        </section>
         <section><h2>상세 기록</h2><p>{card.detail}</p></section>
         {card.organization && <section><h2>기관·단체</h2><p>{card.organization}</p></section>}
       </article>
@@ -396,7 +489,15 @@ function ArchiveStorage({ cards, selected, onSelect, onClose }: { cards: Experie
         {visible.map((card, index) => (
           <button type="button" className={`archive-storage-card is-${card.category}`} key={card.id} onClick={() => onSelect(card.id)}>
             <span className={`archive-storage-thumb is-${index % 8}`} aria-hidden="true"><em>{card.evidenceName ? 'FILE' : categoryLabels[card.category]}</em></span>
-            <span className="archive-storage-card__copy"><small>{categoryLabels[card.category]}</small><strong>{card.title}</strong><p>{card.summary}</p></span>
+            <span className="archive-storage-card__copy">
+              <small>{categoryLabels[card.category]}</small>
+              <strong>{card.title}</strong>
+              <p>{card.summary}</p>
+              <em className={`archive-storage-card__visibility is-${card.visibility}`}>
+                {card.visibility === 'public' ? <Globe2 size={11} /> : <LockKeyhole size={11} />}
+                {card.visibility === 'public' ? '공개' : '비공개'}
+              </em>
+            </span>
             <MoreVertical size={17} />
           </button>
         ))}

@@ -13,6 +13,7 @@ const MIGRATIONS = [
   "../migrations/202607230009_storage_cleanup_worker.sql",
   "../migrations/202607300010_frontend_app_contract.sql",
   "../migrations/20260815153217_achievements_single_source.sql",
+  "../migrations/20260816100000_publication_user_flow.sql",
 ].map((path) => new URL(path, import.meta.url));
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
@@ -281,6 +282,148 @@ Deno.test("010-011: frontend contracts and server achievement progress", async (
         current_tier: null,
       },
     ]);
+
+    const publication = await one<{
+      experience_id: string;
+      staged_snapshot_id: string;
+      staged_source_experience_version: number;
+      staged_review_status: string;
+      published_snapshot_id: string | null;
+    }>(
+      db,
+      `select experience_id, staged_snapshot_id,
+              staged_source_experience_version, staged_review_status,
+              published_snapshot_id
+       from list_my_experience_publication_statuses()
+       where experience_id = '33333333-3333-4333-8333-333333333333'`,
+    );
+    assertEquals(publication.staged_source_experience_version, 2);
+    assertEquals(publication.staged_review_status, "review_required");
+    assertEquals(publication.published_snapshot_id, null);
+
+    await setRole(db, "authenticated", USER_B);
+    assertEquals(
+      (await one<{ count: number }>(
+        db,
+        `select count(*)::int from experience_public_snapshots
+         where id = $1`,
+        [publication.staged_snapshot_id],
+      )).count,
+      0,
+    );
+    await assertRejects(
+      () =>
+        db.query(
+          "select publish_experience_snapshot($1, 2, 'public', null, true)",
+          [publication.staged_snapshot_id],
+        ),
+      Error,
+      "SNAPSHOT_NOT_FOUND",
+    );
+    await assertRejects(
+      () =>
+        db.query(
+          `select withdraw_experience_publication(
+            '33333333-3333-4333-8333-333333333333', 2
+          )`,
+        ),
+      Error,
+      "EXPERIENCE_NOT_FOUND",
+    );
+
+    await setRole(db, "authenticated", USER_A);
+    await assertRejects(
+      () =>
+        db.query(
+          "select publish_experience_snapshot($1, 2, 'public', null, false)",
+          [publication.staged_snapshot_id],
+        ),
+      Error,
+      "PUBLICATION_REVIEW_REQUIRED",
+    );
+    const published = (await one<{
+      result: { ok: boolean; experience_version: number };
+    }>(
+      db,
+      "select publish_experience_snapshot($1, 2, 'public', null, true) result",
+      [publication.staged_snapshot_id],
+    )).result;
+    assertEquals(published.ok, true);
+    assertEquals(published.experience_version, 3);
+
+    const openSharer = await one<{
+      progress_value: number;
+      current_tier: string;
+      first_unlocked_at: Date;
+    }>(
+      db,
+      `select progress_value, current_tier, first_unlocked_at
+       from achievement_progress
+       where user_id = '${USER_A}' and achievement_id = 'open_sharer'`,
+    );
+    assertEquals(openSharer.progress_value, 1);
+    assertEquals(openSharer.current_tier, "silver");
+    assertEquals(Boolean(openSharer.first_unlocked_at), true);
+
+    await setRole(db, "authenticated", USER_B);
+    assertEquals(
+      (await one<{ count: number }>(
+        db,
+        `select count(*)::int from experience_public_snapshots
+         where id = $1 and publication_state = 'published'
+           and visibility = 'public'`,
+        [publication.staged_snapshot_id],
+      )).count,
+      1,
+    );
+
+    await setRole(db, "authenticated", USER_A);
+    const withdrawn = (await one<{
+      result: {
+        ok: boolean;
+        experience_id: string;
+        visibility: string;
+        version: number;
+      };
+    }>(
+      db,
+      `select withdraw_experience_publication(
+        '33333333-3333-4333-8333-333333333333', 3
+      ) result`,
+    )).result;
+    assertEquals(withdrawn, {
+      ok: true,
+      experience_id: "33333333-3333-4333-8333-333333333333",
+      visibility: "private",
+      version: 4,
+    });
+
+    await setRole(db, "authenticated", USER_B);
+    assertEquals(
+      (await one<{ count: number }>(
+        db,
+        `select count(*)::int from experience_public_snapshots
+         where id = $1 and publication_state = 'published'
+           and visibility = 'public'`,
+        [publication.staged_snapshot_id],
+      )).count,
+      0,
+    );
+
+    await setRole(db, "authenticated", USER_A);
+    const unlockedAfterWithdrawal = await one<{
+      progress_value: number;
+      current_tier: string;
+      first_unlocked_at: Date;
+    }>(
+      db,
+      `select progress_value, current_tier, first_unlocked_at
+       from achievement_progress
+       where user_id = '${USER_A}' and achievement_id = 'open_sharer'`,
+    );
+    assertEquals(unlockedAfterWithdrawal.progress_value, 0);
+    assertEquals(unlockedAfterWithdrawal.current_tier, "silver");
+    assertEquals(Boolean(unlockedAfterWithdrawal.first_unlocked_at), true);
 
     await setRole(db, "authenticated", USER_B);
     const rankings = await db.query<{ name: string; is_current: boolean }>(

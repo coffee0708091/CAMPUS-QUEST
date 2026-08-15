@@ -11,10 +11,12 @@ import {
   listCrews,
   listGoals,
   listPersonalRankings,
+  publishExperience as publishExperienceApi,
   toggleCrewMembership,
   toggleGoalItem,
   trashExperience,
   updateExperience,
+  withdrawExperience as withdrawExperienceApi,
 } from '../services/api';
 import { achievementBadgesFromServer } from '../services/achievementPresentation';
 import type {
@@ -78,6 +80,8 @@ export function useExperienceMutations() {
   const add = useMutation({ mutationFn: createManualExperience, onSuccess: invalidate });
   const update = useMutation({ mutationFn: updateExperience, onSuccess: invalidate });
   const remove = useMutation({ mutationFn: trashExperience, onSuccess: invalidate });
+  const publish = useMutation({ mutationFn: publishExperienceApi, onSuccess: invalidate });
+  const withdraw = useMutation({ mutationFn: withdrawExperienceApi, onSuccess: invalidate });
 
   const run = async <T,>(operation: () => Promise<T>) => {
     reportDataError();
@@ -94,6 +98,9 @@ export function useExperienceMutations() {
       run(() => add.mutateAsync(card)),
     updateExperience: (card: ExperienceCard) => run(() => update.mutateAsync(card)),
     removeExperience: (card: ExperienceCard) => run(() => remove.mutateAsync(card)),
+    publishExperience: (card: ExperienceCard, acknowledgeSensitive: boolean) =>
+      run(() => publish.mutateAsync({ card, acknowledgeSensitive })),
+    withdrawExperience: (card: ExperienceCard) => run(() => withdraw.mutateAsync(card)),
   };
 }
 

@@ -10,9 +10,13 @@ assert(url && anonKey && serviceRoleKey, 'CQ_SUPABASE_* 환경 변수가 필요�
 const options = { auth: { persistSession: false, autoRefreshToken: false } };
 const admin = createClient(url, serviceRoleKey, options);
 const client = createClient(url, anonKey, options);
+const otherClient = createClient(url, anonKey, options);
 const email = `cq-e2e-${randomUUID()}@example.com`;
+const otherEmail = `cq-e2e-other-${randomUUID()}@example.com`;
 const password = `Cq-${randomUUID()}!`;
+const otherPassword = `Cq-${randomUUID()}!`;
 let userId = '';
+let otherUserId = '';
 const storageKeys = [];
 
 function ok(result, label) {
@@ -36,7 +40,18 @@ try {
     },
   }), '사용자 생성');
   userId = created.user.id;
+  const otherCreated = ok(await admin.auth.admin.createUser({
+    email: otherEmail,
+    password: otherPassword,
+    email_confirm: true,
+    user_metadata: { nickname: 'E2E 다른 사용자' },
+  }), '다른 사용자 생성');
+  otherUserId = otherCreated.user.id;
   ok(await client.auth.signInWithPassword({ email, password }), '로그인');
+  ok(await otherClient.auth.signInWithPassword({
+    email: otherEmail,
+    password: otherPassword,
+  }), '다른 사용자 로그인');
 
   const profile = ok(await client.from('profiles').select('*').single(), '프로필 trigger');
   assert.equal(profile.nickname, 'E2E 사용자');
@@ -119,6 +134,10 @@ try {
     png,
     { contentType: 'image/png', upsert: false },
   ), 'Private Storage 업로드');
+  const forbiddenStorageRead = await otherClient.storage
+    .from('experience-files')
+    .download(draft.uploads[0].storage_key);
+  assert(forbiddenStorageRead.error, '다른 사용자의 비공개 Storage 객체가 차단되어야 합니다.');
   ok(await client.rpc('discard_experience_draft', {
     p_experience_id: draft.experience.id,
   }), 'DB 우선 초안 폐기');
@@ -156,9 +175,100 @@ try {
     p_description: '실제 Auth, RLS, RPC와 점수 계산을 함께 검증했습니다.',
     p_evidence_type: 'text_only',
   }), '확정 경험 수정');
-  ok(await client.rpc('trash_experience', {
+
+  const publicationStatuses = ok(
+    await client.rpc('list_my_experience_publication_statuses'),
+    '공개 상태 조회',
+  );
+  const publication = publicationStatuses.find((row) =>
+    row.experience_id === manual.experience.id
+  );
+  assert(publication?.staged_snapshot_id, '최신 버전의 공개 대기본이 있어야 합니다.');
+  assert.equal(publication.staged_source_experience_version, updated.experience.version);
+  assert.equal(publication.staged_review_status, 'review_required');
+
+  const privateSnapshot = ok(await otherClient
+    .from('experience_public_snapshots')
+    .select('id,publication_state,visibility')
+    .eq('id', publication.staged_snapshot_id), '타 계정 비공개 조회');
+  assert.equal(privateSnapshot.length, 0);
+
+  const forbiddenUpdate = await otherClient.rpc('update_confirmed_experience', {
     p_experience_id: manual.experience.id,
     p_expected_version: updated.experience.version,
+    p_title: '타인 수정 시도',
+    p_category: 'project',
+    p_activity_type: 'project',
+    p_activity_date: manual.experience.activity_date,
+    p_organization: '권한 없음',
+    p_description: '다른 사용자는 수정할 수 없어야 합니다.',
+    p_evidence_type: 'text_only',
+  });
+  assert.match(forbiddenUpdate.error?.message ?? '', /EXPERIENCE_NOT_FOUND/);
+  const forbiddenPublish = await otherClient.rpc('publish_experience_snapshot', {
+    p_snapshot_id: publication.staged_snapshot_id,
+    p_expected_experience_version: updated.experience.version,
+    p_visibility: 'public',
+    p_crew_id: null,
+    p_acknowledge_sensitive: true,
+  });
+  assert.match(forbiddenPublish.error?.message ?? '', /SNAPSHOT_NOT_FOUND/);
+  const forbiddenWithdraw = await otherClient.rpc('withdraw_experience_publication', {
+    p_experience_id: manual.experience.id,
+    p_expected_version: updated.experience.version,
+  });
+  assert.match(forbiddenWithdraw.error?.message ?? '', /EXPERIENCE_NOT_FOUND/);
+
+  const unacknowledgedPublish = await client.rpc('publish_experience_snapshot', {
+    p_snapshot_id: publication.staged_snapshot_id,
+    p_expected_experience_version: updated.experience.version,
+    p_visibility: 'public',
+    p_crew_id: null,
+    p_acknowledge_sensitive: false,
+  });
+  assert.match(
+    unacknowledgedPublish.error?.message ?? '',
+    /PUBLICATION_REVIEW_REQUIRED/,
+  );
+  const published = ok(await client.rpc('publish_experience_snapshot', {
+    p_snapshot_id: publication.staged_snapshot_id,
+    p_expected_experience_version: updated.experience.version,
+    p_visibility: 'public',
+    p_crew_id: null,
+    p_acknowledge_sensitive: true,
+  }), '경험 공개');
+  assert.equal(published.ok, true);
+
+  const publicSnapshot = ok(await otherClient
+    .from('experience_public_snapshots')
+    .select('id,publication_state,visibility')
+    .eq('id', publication.staged_snapshot_id), '공개 경험 외부 조회');
+  assert.equal(publicSnapshot.length, 1);
+  assert.equal(publicSnapshot[0].publication_state, 'published');
+  assert.equal(publicSnapshot[0].visibility, 'public');
+
+  const openSharer = ok(await client
+    .from('achievement_progress')
+    .select('progress_value,current_tier,first_unlocked_at')
+    .eq('achievement_id', 'open_sharer')
+    .single(), 'OPEN SHARER 확인');
+  assert.equal(openSharer.progress_value, 1);
+  assert.equal(openSharer.current_tier, 'silver');
+  assert(openSharer.first_unlocked_at);
+
+  const withdrawn = ok(await client.rpc('withdraw_experience_publication', {
+    p_experience_id: manual.experience.id,
+    p_expected_version: published.experience_version,
+  }), '경험 공개 철회');
+  const withdrawnSnapshot = ok(await otherClient
+    .from('experience_public_snapshots')
+    .select('id,publication_state,visibility')
+    .eq('id', publication.staged_snapshot_id), '철회 후 외부 조회');
+  assert.equal(withdrawnSnapshot.length, 0);
+
+  ok(await client.rpc('trash_experience', {
+    p_experience_id: manual.experience.id,
+    p_expected_version: withdrawn.version,
   }), '경험 휴지통');
 
   const crew = ok(await client.rpc('create_crew', {
@@ -195,11 +305,12 @@ try {
   assert(rankings.some((row) => row.id === userId && row.is_current));
 
   console.log(
-    `local-api-e2e: Auth/RLS/RPC/Storage${process.env.CQ_CHECK_EDGE_FAILURE === '1' ? '/Edge' : ''} 검증 통과`,
+    `local-api-e2e: Auth/RLS/RPC/Storage/Publication${process.env.CQ_CHECK_EDGE_FAILURE === '1' ? '/Edge' : ''} 검증 통과`,
   );
 } finally {
   if (storageKeys.length) {
     await admin.storage.from('experience-files').remove(storageKeys);
   }
   if (userId) await admin.auth.admin.deleteUser(userId);
+  if (otherUserId) await admin.auth.admin.deleteUser(otherUserId);
 }

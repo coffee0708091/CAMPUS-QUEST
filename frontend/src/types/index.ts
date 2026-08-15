@@ -68,6 +68,15 @@ export interface ExperienceAttachment {
   size: number;
 }
 
+export interface ExperiencePublication {
+  stagedSnapshotId?: string;
+  stagedSourceVersion?: number;
+  reviewStatus?: 'clear' | 'review_required' | 'blocked';
+  sensitivityLabels: string[];
+  publishedSnapshotId?: string;
+  publishedAt?: string;
+}
+
 export interface ExperienceCard {
   id: string;
   title: string;
@@ -88,6 +97,7 @@ export interface ExperienceCard {
   confidence?: number;
   needsConfirmation?: boolean;
   attachments?: ExperienceAttachment[];
+  publication?: ExperiencePublication;
 }
 
 export interface DraftAttachmentInput {

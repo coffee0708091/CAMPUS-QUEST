@@ -118,6 +118,9 @@ const rpcMessages: Record<string, string> = {
   INVALID_GOAL_ITEM: '체크리스트 입력값을 확인해주세요.',
   GOAL_ITEM_NOT_FOUND: '체크리스트 항목을 찾을 수 없습니다.',
   INVALID_EXPERIENCE: '경험 기록의 필수 항목을 확인해주세요.',
+  SNAPSHOT_NOT_FOUND: '공개할 최신 경험 버전을 찾지 못했습니다. 새로고침 후 다시 시도해주세요.',
+  PUBLICATION_REVIEW_REQUIRED: '공개 전 개인정보 포함 여부를 확인하고 동의해주세요.',
+  INVALID_PUBLICATION: '공개 설정을 확인해주세요.',
 };
 
 const ORGANIZE_PRODUCT = 'basic';
@@ -426,6 +429,14 @@ export async function listArchiveExperiences(): Promise<ExperienceCard[]> {
   const rows = data ?? [];
   const ids = rows.map((row) => row.id);
   const points = new Map<string, number>();
+  const publicationByExperience = new Map<string, {
+    staged_snapshot_id: string | null;
+    staged_source_experience_version: number | null;
+    staged_review_status: 'clear' | 'review_required' | 'blocked' | null;
+    staged_sensitivity_labels: string[] | null;
+    published_snapshot_id: string | null;
+    published_at: string | null;
+  }>();
   if (ids.length > 0) {
     const { data: events, error: scoreError } = await client
       .from('score_events')
@@ -434,6 +445,22 @@ export async function listArchiveExperiences(): Promise<ExperienceCard[]> {
     rpcError(scoreError, '경험 점수를 불러오지 못했습니다.');
     for (const event of events ?? []) {
       points.set(event.experience_id, (points.get(event.experience_id) ?? 0) + event.points);
+    }
+
+    const { data: publicationRows, error: publicationError } = await client.rpc(
+      'list_my_experience_publication_statuses',
+    );
+    rpcError(publicationError, '경험 공개 상태를 불러오지 못했습니다.');
+    for (const publication of (publicationRows ?? []) as Array<{
+      experience_id: string;
+      staged_snapshot_id: string | null;
+      staged_source_experience_version: number | null;
+      staged_review_status: 'clear' | 'review_required' | 'blocked' | null;
+      staged_sensitivity_labels: string[] | null;
+      published_snapshot_id: string | null;
+      published_at: string | null;
+    }>) {
+      publicationByExperience.set(publication.experience_id, publication);
     }
   }
 
@@ -448,6 +475,7 @@ export async function listArchiveExperiences(): Promise<ExperienceCard[]> {
     }>;
     const category = row.category as ActivityCategory;
     const description = row.description ?? '';
+    const publication = publicationByExperience.get(row.id);
     return {
       id: row.id,
       title: row.title ?? '제목 확인 필요',
@@ -476,6 +504,16 @@ export async function listArchiveExperiences(): Promise<ExperienceCard[]> {
           mime: attachment.declared_mime,
           size: attachment.declared_size,
         })),
+      publication: publication
+        ? {
+            stagedSnapshotId: publication.staged_snapshot_id ?? undefined,
+            stagedSourceVersion: publication.staged_source_experience_version ?? undefined,
+            reviewStatus: publication.staged_review_status ?? undefined,
+            sensitivityLabels: publication.staged_sensitivity_labels ?? [],
+            publishedSnapshotId: publication.published_snapshot_id ?? undefined,
+            publishedAt: publication.published_at ?? undefined,
+          }
+        : undefined,
     } satisfies ExperienceCard;
   });
 }
@@ -640,6 +678,55 @@ export async function trashExperience(card: ExperienceCard) {
   });
   rpcError(error, '경험을 휴지통으로 옮기지 못했습니다.');
   return data;
+}
+
+export async function publishExperience(input: {
+  card: ExperienceCard;
+  acknowledgeSensitive: boolean;
+}) {
+  const { card } = input;
+  if (!card.version) {
+    throw new CampusQuestApiError('경험 버전이 없어 공개할 수 없습니다.', 'MISSING_VERSION');
+  }
+  if (
+    !card.publication?.stagedSnapshotId ||
+    card.publication.stagedSourceVersion !== card.version
+  ) {
+    throw new CampusQuestApiError(
+      '공개할 최신 경험 버전이 준비되지 않았습니다. 새로고침 후 다시 시도해주세요.',
+      'SNAPSHOT_NOT_FOUND',
+    );
+  }
+
+  const { data, error } = await requireSupabase().rpc('publish_experience_snapshot', {
+    p_snapshot_id: card.publication.stagedSnapshotId,
+    p_expected_experience_version: card.version,
+    p_visibility: 'public',
+    p_crew_id: null,
+    p_acknowledge_sensitive: input.acknowledgeSensitive,
+  });
+  rpcError(error, '경험을 공개하지 못했습니다.');
+  const response = data as { ok?: boolean; experience_version?: number } | null;
+  if (!response?.ok || typeof response.experience_version !== 'number') {
+    throw new CampusQuestApiError('경험 공개 응답이 올바르지 않습니다.', 'INVALID_PUBLICATION_RESPONSE');
+  }
+  return response;
+}
+
+export async function withdrawExperience(card: ExperienceCard) {
+  if (!card.version) {
+    throw new CampusQuestApiError('경험 버전이 없어 공개를 철회할 수 없습니다.', 'MISSING_VERSION');
+  }
+  const { data, error } = await requireSupabase().rpc('withdraw_experience_publication', {
+    p_experience_id: card.id,
+    p_expected_version: card.version,
+  });
+  rpcError(error, '경험 공개를 철회하지 못했습니다.');
+  const response = data as { ok?: boolean; visibility?: string; version?: number } | null;
+  if (!response?.ok || response.visibility !== 'private' || typeof response.version !== 'number') {
+    throw new CampusQuestApiError('공개 철회 응답이 올바르지 않습니다.', 'INVALID_WITHDRAW_RESPONSE');
+  }
+  return response;
 }
 
 export async function createAttachmentSignedUrl(storageKey: string) {
