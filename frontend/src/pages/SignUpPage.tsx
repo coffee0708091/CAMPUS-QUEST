@@ -1,13 +1,14 @@
 import { ArrowRight, Eye, EyeOff, GraduationCap, Hash, LockKeyhole, Mail, School, UserRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { createLocalAccount } from '../services/localAuth';
+import { useAuth } from '../contexts/AuthContext';
 import '../styles/signup.css';
 
 const STUDY_CAREER_THRESHOLD = 60;
 
 export function SignUpPage() {
-  const { state, updateProfile, setCurrentPage } = useApp();
+  const { state, setCurrentPage } = useApp();
+  const { signUp } = useAuth();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [grade, setGrade] = useState('1학년');
@@ -19,9 +20,11 @@ export function SignUpPage() {
   const [confirm, setConfirm] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [submitting, setSubmitting] = useState(false);
   const needsCareerInterest = studyRatio >= STUDY_CAREER_THRESHOLD;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const trimmedName = name.trim();
     if (trimmedName.length < 2) return setError('이름을 2자 이상 입력해주세요.');
@@ -40,11 +43,21 @@ export function SignUpPage() {
       university: university.trim(),
       studyRatio,
       careerInterest: needsCareerInterest ? careerInterest.trim() : '',
+      rankingVisible: false,
     };
-    const result = createLocalAccount(email, password, profile);
-    if (!result.ok) return setError(result.message);
-    updateProfile(profile);
-    setCurrentPage('home');
+    setSubmitting(true);
+    setError('');
+    setSuccess('');
+    try {
+      const result = await signUp(email.trim(), password, profile);
+      if (result.confirmationRequired) {
+        setSuccess('인증 메일을 보냈습니다. 이메일 인증 후 로그인해주세요.');
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '회원가입하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -64,7 +77,7 @@ export function SignUpPage() {
             <label><span>이메일 · 아이디</span><div><Mail size={17}/><input type='email' value={email} onChange={(event)=>setEmail(event.target.value)} placeholder='name@university.ac.kr' autoComplete='email'/></div></label>
           </div>
           <div className='signup-field-row signup-field-row--three'>
-            <label><span>학년</span><div><GraduationCap size={17}/><select value={grade} onChange={(event)=>setGrade(event.target.value)}><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년 이상</option><option>대학원생</option></select></div></label>
+            <label><span>학년</span><div><GraduationCap size={17}/><select value={grade} onChange={(event)=>setGrade(event.target.value)}><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></div></label>
             <label><span>학번</span><div><Hash size={17}/><input value={studentId} onChange={(event)=>setStudentId(event.target.value)} placeholder='20260001' inputMode='numeric'/></div></label>
             <label><span>대학교 이름</span><div><School size={17}/><input value={university} onChange={(event)=>setUniversity(event.target.value)} placeholder='캠퍼스대학교'/></div></label>
           </div>
@@ -82,9 +95,10 @@ export function SignUpPage() {
             <label><span>비밀번호 확인</span><div><LockKeyhole size={17}/><input type={showPassword?'text':'password'} value={confirm} onChange={(event)=>setConfirm(event.target.value)} placeholder='비밀번호 다시 입력' autoComplete='new-password'/></div></label>
           </div>
           {error&&<p className='signup-error' role='alert'>{error}</p>}
-          <button className='signup-submit' type='submit'>가입하고 시작하기<ArrowRight size={17}/></button>
+          {success&&<p className='signup-success' role='status'>{success}</p>}
+          <button className='signup-submit' type='submit' disabled={submitting}>{submitting?'가입 중…':'가입하고 시작하기'}<ArrowRight size={17}/></button>
           <button className='auth-switch' type='button' onClick={()=>setCurrentPage('login')}>이미 계정이 있나요? <strong>로그인</strong></button>
-          <small>현재는 로컬 테스트 계정으로 저장됩니다. API 연결 후 실제 회원가입으로 교체됩니다.</small>
+          <small>가입 정보는 Supabase Auth와 프로필에 저장됩니다.</small>
         </form>
       </section>
     </main>

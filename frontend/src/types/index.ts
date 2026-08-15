@@ -1,8 +1,3 @@
-/**
- * 화면과 데이터 모델에서 공통으로 사용하는 타입 모음입니다.
- * 백엔드가 생기면 API 응답 타입과 도메인 타입을 분리하는 편이 좋습니다.
- */
-
 export type PageId =
   | 'login'
   | 'signup'
@@ -23,6 +18,35 @@ export type ActivityCategory =
 
 export type Visibility = 'public' | 'private';
 
+export type ActivityType =
+  | 'project'
+  | 'competition'
+  | 'club'
+  | 'course'
+  | 'volunteer'
+  | 'internship'
+  | 'part_time'
+  | 'research'
+  | 'certificate'
+  | 'other';
+
+export type EvidenceType =
+  | 'participation_document'
+  | 'result_document'
+  | 'certificate'
+  | 'photo'
+  | 'presentation'
+  | 'link'
+  | 'text_only'
+  | 'other';
+
+export type ExperienceStatus =
+  | 'draft'
+  | 'processing'
+  | 'candidate'
+  | 'confirmed'
+  | 'failed';
+
 export interface UserProfile {
   nickname: string;
   hobbies: string[];
@@ -33,6 +57,15 @@ export interface UserProfile {
   careerInterest: string;
   university: string;
   bio: string;
+  rankingVisible: boolean;
+}
+
+export interface ExperienceAttachment {
+  id: string;
+  originalName: string;
+  storageKey: string;
+  mime: string;
+  size: number;
 }
 
 export interface ExperienceCard {
@@ -47,6 +80,86 @@ export interface ExperienceCard {
   visibility: Visibility;
   accent: string;
   createdAt: string;
+  activityType?: ActivityType;
+  evidenceType?: EvidenceType;
+  status?: ExperienceStatus;
+  version?: number;
+  organization?: string;
+  confidence?: number;
+  needsConfirmation?: boolean;
+  attachments?: ExperienceAttachment[];
+}
+
+export interface DraftAttachmentInput {
+  file_name: string;
+  mime: 'image/jpeg' | 'image/png' | 'image/webp';
+  size: number;
+}
+
+export interface DraftInput {
+  sourceText: string;
+  files: File[];
+}
+
+export interface ReservedUpload {
+  attachment_id: string;
+  storage_key: string;
+}
+
+export interface CandidateExperience {
+  id: string;
+  title: string;
+  category: ActivityCategory;
+  activity_type: ActivityType;
+  activity_date: string | null;
+  organization: string | null;
+  description: string;
+  evidence_type: EvidenceType;
+  confidence: number;
+  needs_confirmation: boolean;
+  status: 'candidate';
+  version: number;
+  attachments?: Array<{
+    id: string;
+    original_name: string;
+    storage_key: string;
+  }>;
+}
+
+export interface ConfirmExperienceInput {
+  experienceId: string;
+  expectedVersion: number;
+  title: string;
+  category: ActivityCategory;
+  activityType: ActivityType;
+  activityDate: string | null;
+  organization: string | null;
+  description: string;
+  evidenceType: EvidenceType;
+}
+
+export interface UserProgress {
+  total_points: number;
+  confirmed_count: number;
+  evidence_count: number;
+  study_count: number;
+  play_count: number;
+  community_count: number;
+  project_count: number;
+  career_count: number;
+  tier_key: string;
+}
+
+export interface AchievementProgressRecord {
+  achievement_id: string;
+  name: string;
+  description: string;
+  icon: string;
+  category: ActivityCategory | 'balance' | 'evidence';
+  progress_value: number;
+  current_tier: AchievementTier | null;
+  next_target: number | null;
+  first_unlocked_at: string | null;
 }
 
 export type AchievementTier = 'bronze' | 'silver' | 'gold' | 'platinum';
@@ -101,4 +214,15 @@ export interface AppState {
   experiences: ExperienceCard[];
   crews: Crew[];
   goals: Goal[];
+}
+
+export interface RankingEntry {
+  id: string;
+  rank: number;
+  name: string;
+  detail: string;
+  score: number;
+  achievements: number;
+  records: number;
+  isCurrent: boolean;
 }

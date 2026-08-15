@@ -3565,38 +3565,7 @@
   box-shadow: 0 2px 5px rgba(30, 57, 98, 0.3);
 }
 
-.floating-chat-button {
-  width: 58px;
-  height: 58px;
-  display: grid;
-  place-items: center;
-  border: 1px solid #e8e4df;
-  border-radius: 50%;
-  color: #333942;
-  background: rgba(255, 255, 255, 0.94);
-  box-shadow: 0 10px 28px rgba(48, 45, 41, 0.12);
-  cursor: grab;
-}
-
-.floating-tools.is-dragging .floating-chat-button,
 .floating-tools.is-dragging .balance-slider-card { cursor: grabbing; }
-
-.floating-chat-popover {
-  width: 260px;
-  padding: 18px;
-  position: absolute;
-  right: 0;
-  top: calc(100% + 12px);
-  border: 1px solid #e9e5df;
-  border-radius: 18px;
-  background: #fff;
-  box-shadow: 0 18px 45px rgba(40, 37, 33, 0.14);
-}
-
-.floating-tools--bottom .floating-chat-popover { top: auto; bottom: calc(100% + 12px); }
-.floating-chat-popover button { position: absolute; top: 10px; right: 10px; padding: 4px; color: #8c8a86; background: transparent; }
-.floating-chat-popover strong { font-size: 13px; }
-.floating-chat-popover p { margin-top: 8px; color: #74716c; font-size: 11px; line-height: 1.55; }
 
 .home-dashboard {
   color: #292927;
@@ -3857,10 +3826,7 @@
 .home-page-section--recommendations { padding: 76px clamp(28px, 4vw, 62px) 78px; display: flex; flex-direction: column; justify-content: center; gap: 38px; }
 .home-page-section--recommendations::before{content:'STUDY와 PLAY, 지금 나에게 맞는 활동을 발견해보세요.';position:absolute;top:34px;left:clamp(28px,4vw,62px);color:#8f8a84;font-size:12px;font-weight:650;letter-spacing:-.01em}
 .recommendation-block header { margin: 0 44px 17px; display: flex; align-items: center; justify-content: space-between; }
-.recommendation-block header button { display: inline-flex; align-items: center; gap: 5px; color: #3e6db5; background: transparent; font-size: 10px; }
-.recommendation-carousel { display: grid; grid-template-columns: 34px minmax(0, 1fr) 34px; align-items: center; gap: 10px; }
-.carousel-arrow { width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid #eee8e1; border-radius: 50%; color: #6c6259; background: rgba(255,255,255,.82); box-shadow: 0 5px 13px rgba(69,61,53,.07); }
-.carousel-arrow svg { width: 17px; }
+.recommendation-carousel { display: grid; grid-template-columns: minmax(0, 1fr); }
 .recommendation-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .recommendation-card { min-width: 0; min-height: 190px; overflow:hidden;border:1px solid #cbdcef;border-top:5px solid #4774b9;border-radius:18px;background:#f4f8fd;box-shadow:0 6px 16px rgba(59,86,126,.08); }
 .recommendation-art { height: 190px; display: grid; place-items: end center; background: radial-gradient(circle at 70% 30%, #fff 0 18%, transparent 45%), linear-gradient(145deg, #e5eef4, #d7e3e9); }
@@ -3912,9 +3878,8 @@
 @media (max-width: 620px) {
   .floating-tools { right: 10px; left: 10px; justify-content: flex-end; }
   .floating-tools--top { top: 10px; }
-  .balance-slider-card { width: min(250px, calc(100vw - 82px)); min-height: 62px; padding-top: 11px; padding-bottom: 10px; }
+  .balance-slider-card { width: min(250px, calc(100vw - 20px)); min-height: 62px; padding-top: 11px; padding-bottom: 10px; }
   .balance-slider-card__grip { top: 23px; }
-  .floating-chat-button { width: 52px; height: 52px; }
   .home-page-section--record { padding: 94px 15px 30px; }
   .home-page-section--record::before{top:27px;left:15px}
   .home-page-section--record::after{top:49px;left:15px}
@@ -3926,7 +3891,6 @@
   .home-page-section--recommendations::before{top:26px;left:15px;text-align:left}
   .recommendation-block header { margin-right: 0; margin-left: 0; }
   .recommendation-carousel { grid-template-columns: 1fr; }
-  .carousel-arrow { display: none; }
   .recommendation-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; }
   .recommendation-card { min-width: 78%; scroll-snap-align: start; }
   .back-to-top { bottom: 88px; }
@@ -4084,7 +4048,77 @@
   }
 }
 
-.settings-form-card .form-grid > label:nth-of-type(7),
-.settings-form-card .form-grid > label:nth-of-type(8) {
-  display: none;
+.record-file-list {
+  margin-top: 10px;
+  display: grid;
+  gap: 6px;
+  list-style: none;
+}
+
+.record-file-list li {
+  padding: 7px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-radius: 8px;
+  color: #5f636b;
+  background: #f4f6f9;
+  font-size: 10px;
+}
+
+.record-file-list li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.record-file-list li button { color: #a34b42; background: transparent; font-size: 9px; }
+.record-error, .form-error { margin-top: 12px; color: #a23d36; font-size: 11px; }
+.record-recovery-actions { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 10px; }
+.record-recovery-actions button { color: #3d69aa; background: transparent; font-size: 10px; text-decoration: underline; }
+.record-recovery-actions button:last-child { color: #a23d36; }
+
+.candidate-status { align-items: flex-start; }
+.candidate-status small { color: #9a5a35; }
+.candidate-attachments { padding: 14px; display: grid; gap: 8px; border-radius: 12px; background: #f5f6f8; }
+.candidate-attachments span { display: flex; align-items: center; gap: 7px; color: #626973; font-size: 12px; }
+
+.server-status {
+  margin: 8px 18px 0;
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border: 1px solid #d8e2f2;
+  border-radius: 10px;
+  color: #4b6386;
+  background: #f1f6fd;
+  font-size: 12px;
+}
+
+.server-status.is-error { border-color: #efd0ca; color: #8b3d35; background: #fff5f2; }
+.server-status button { color: inherit; background: transparent; font-weight: 800; text-decoration: underline; }
+.signup-success { color: #2e7650; font-size: 12px; }
+
+.auth-page {
+  min-height: 100vh;
+  padding: 28px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at top left, #eef4fd, transparent 38%), #f7f4ef;
+}
+
+.auth-card {
+  width: min(440px, 100%);
+  padding: 34px;
+  display: grid;
+  gap: 18px;
+  border: 1px solid #e5ddd3;
+  border-radius: 22px;
+  background: rgba(255,255,255,.9);
+  box-shadow: 0 20px 55px rgba(72,60,48,.11);
+}
+
+.settings-form-card input[type="checkbox"] {
+  width: 18px;
+  min-height: 18px;
+  margin-right: 8px;
+  vertical-align: middle;
 }

@@ -8,29 +8,40 @@ export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () 
   const { addGoal, state } = useApp();
   const [title, setTitle] = useState('');
   const [category, setCategory] = useState<ActivityCategory>('career');
-  const [targetDate, setTargetDate] = useState('2026-12-31');
+  const [targetDate, setTargetDate] = useState(() =>
+    new Date(Date.now() + 90 * 86_400_000).toISOString().slice(0, 10));
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!title.trim()) return;
 
     const hasProject = state.experiences.some((card) => card.category === 'project');
-    addGoal({
-      title: title.trim(),
-      category,
-      targetDate,
-      required: [
-        { id: crypto.randomUUID(), label: '목표를 구체적인 결과물로 정의하기', done: false, source: 'ai' },
-        { id: crypto.randomUUID(), label: '현재 경험 카드에서 활용할 강점 3개 찾기', done: false, source: 'ai' },
-        { id: crypto.randomUUID(), label: hasProject ? '기존 프로젝트를 목표와 연결해 정리하기' : '작은 프로젝트 1개 시작하기', done: false, source: 'ai' },
-      ],
-      optional: [
-        { id: crypto.randomUUID(), label: '관련 크루 또는 선배에게 피드백 받기', done: false, source: 'community' },
-        { id: crypto.randomUUID(), label: '완료 후 경험 카드로 회고 남기기', done: false, source: 'personal' },
-      ],
-    });
-    setTitle('');
-    onClose();
+    setSubmitting(true);
+    setError('');
+    try {
+      await addGoal({
+        title: title.trim(),
+        category,
+        targetDate,
+        required: [
+          { id: crypto.randomUUID(), label: '목표를 구체적인 결과물로 정의하기', done: false, source: 'personal' },
+          { id: crypto.randomUUID(), label: '현재 경험 카드에서 활용할 강점 3개 찾기', done: false, source: 'personal' },
+          { id: crypto.randomUUID(), label: hasProject ? '기존 프로젝트를 목표와 연결해 정리하기' : '작은 프로젝트 1개 시작하기', done: false, source: 'personal' },
+        ],
+        optional: [
+          { id: crypto.randomUUID(), label: '관련 크루 또는 선배에게 피드백 받기', done: false, source: 'community' },
+          { id: crypto.randomUUID(), label: '완료 후 경험 카드로 회고 남기기', done: false, source: 'personal' },
+        ],
+      });
+      setTitle('');
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '목표를 만들지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -38,7 +49,7 @@ export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () 
       <form className="form-grid" onSubmit={submit}>
         <label className="field field--wide">
           <span>목표 *</span>
-          <input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="예: 겨울방학 전에 포트폴리오 완성" required />
+          <input value={title} onChange={(event) => setTitle(event.target.value)} maxLength={160} placeholder="예: 겨울방학 전에 포트폴리오 완성" required />
         </label>
         <label className="field">
           <span>영역</span>
@@ -54,9 +65,10 @@ export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () 
           <span>목표일</span>
           <input type="date" value={targetDate} onChange={(event) => setTargetDate(event.target.value)} />
         </label>
+        {error && <p className="form-error field--wide" role="alert">{error}</p>}
         <div className="modal-actions field--wide">
-          <Button type="button" variant="ghost" onClick={onClose}>취소</Button>
-          <Button type="submit">가이드 만들기</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>취소</Button>
+          <Button type="submit" disabled={submitting}>{submitting ? '만드는 중…' : '목표 만들기'}</Button>
         </div>
       </form>
     </Modal>

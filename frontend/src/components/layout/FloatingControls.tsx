@@ -1,4 +1,4 @@
-import { GripVertical, MessageCircle, X } from 'lucide-react';
+import { GripVertical } from 'lucide-react';
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { useApp } from '../../contexts/AppContext';
 
@@ -11,12 +11,21 @@ export function FloatingControls() {
   ));
   const [dragging, setDragging] = useState(false);
   const [previewTop, setPreviewTop] = useState(0);
-  const [chatOpen, setChatOpen] = useState(false);
+  const [playRatio, setPlayRatio] = useState(100 - state.profile.studyRatio);
   const dragStart = useRef(0);
   const pointerOffset = useRef(0);
   const dragHeight = useRef(72);
   const pressed = useRef(false);
   const moved = useRef(false);
+
+  useEffect(() => {
+    setPlayRatio(100 - state.profile.studyRatio);
+  }, [state.profile.studyRatio]);
+
+  const persistRatio = () => {
+    void updateProfile({ ...state.profile, studyRatio: 100 - playRatio })
+      .catch(() => setPlayRatio(100 - state.profile.studyRatio));
+  };
 
   useEffect(() => {
     const handlePointerMove = (event: globalThis.PointerEvent) => {
@@ -64,7 +73,7 @@ export function FloatingControls() {
         moved.current = false;
         pressed.current = true;
       }}
-      aria-label="학습 균형 및 채팅 도구"
+      aria-label="학습 균형 도구"
     >
       <div className="balance-slider-card" title="잡아서 오른쪽 위/아래로 옮길 수 있어요">
         <GripVertical className="balance-slider-card__grip" size={16} />
@@ -73,31 +82,13 @@ export function FloatingControls() {
           type="range"
           min="0"
           max="100"
-          value={100 - state.profile.studyRatio}
+          value={playRatio}
           aria-label="Study와 Play 비율"
-          onChange={(event) => updateProfile({ ...state.profile, studyRatio: 100 - Number(event.target.value) })}
+          onChange={(event) => setPlayRatio(Number(event.target.value))}
+          onPointerUp={persistRatio}
+          onKeyUp={persistRatio}
         />
       </div>
-      <button
-        className="floating-chat-button"
-        onClick={() => {
-          if (moved.current) {
-            moved.current = false;
-            return;
-          }
-          setChatOpen((value) => !value);
-        }}
-        aria-label="CQ 톡 열기"
-      >
-        <MessageCircle size={25} strokeWidth={1.7} />
-      </button>
-      {chatOpen && (
-        <div className="floating-chat-popover">
-          <button onClick={() => setChatOpen(false)} aria-label="닫기"><X size={15} /></button>
-          <strong>CQ 톡</strong>
-          <p>오늘의 기록을 남겨볼까요? 무엇을 했는지 편하게 이야기해 주세요.</p>
-        </div>
-      )}
     </div>
   );
 }

@@ -255,6 +255,35 @@
   max-width: 220px;
 }
 
+.settings-goal-planners {
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid #eee7df;
+}
+
+.settings-goal-planners > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.settings-goal-planners > header h3 {
+  font-size: 15px;
+}
+
+.settings-goal-planners > header p,
+.settings-goal-empty {
+  margin-top: 5px;
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.settings-goal-empty {
+  padding: 22px 0 4px;
+  text-align: center;
+}
+
 .settings-display-summary-card .settings-summary-icon {
   color: #dd7547;
   background: #fff1ea;
@@ -474,12 +503,6 @@ html[data-cq-theme='dark'] .sidebar .profile-link {
 html[data-cq-theme='dark'] :is(.showcase-count, .recent-achievement-date) {
   color: #dedad4;
   background: #34373c;
-}
-
-html[data-cq-theme='dark'] .floating-controls,
-html[data-cq-theme='dark'] .floating-chat {
-  border-color: #3f4349;
-  background: #292c31;
 }
 
 @media (max-width: 760px) {

@@ -2,6 +2,7 @@ import { AppShell } from './components/layout/AppShell';
 import { ExperienceCardModal } from './components/achievements/ExperienceCardModal';
 import { OnboardingModal } from './components/onboarding/OnboardingModal';
 import { useApp } from './contexts/AppContext';
+import { useAuth } from './contexts/AuthContext';
 import { AchievementsPage } from './pages/AchievementsPage';
 import { ArchivePage } from './pages/ArchivePage';
 import { CrewPage } from './pages/CrewPage';
@@ -12,11 +13,8 @@ import { RankingPage } from './pages/RankingPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SignUpPage } from './pages/SignUpPage';
 
-/**
- * 라우터 라이브러리를 쓰지 않은 단일 페이지 프로토타입입니다.
- * URL 공유가 필요해지면 currentPage를 React Router 경로로 교체하면 됩니다.
- */
 export default function App() {
+  const { configured, loading, user } = useAuth();
   const {
     currentPage,
     isExperienceModalOpen,
@@ -25,6 +23,22 @@ export default function App() {
     setOnboardingOpen,
   } = useApp();
 
+  if (!configured) {
+    return (
+      <main className="auth-page">
+        <section className="auth-card">
+          <h1>Supabase 연결이 필요합니다.</h1>
+          <p><code>VITE_SUPABASE_URL</code>과 <code>VITE_SUPABASE_ANON_KEY</code>를 설정해주세요.</p>
+        </section>
+      </main>
+    );
+  }
+  if (loading) {
+    return <main className="auth-page"><p>로그인 상태를 확인하고 있습니다…</p></main>;
+  }
+  if (!user) {
+    return currentPage === 'signup' ? <SignUpPage /> : <LoginPage />;
+  }
   if (currentPage === 'login') return <LoginPage />;
   if (currentPage === 'signup') return <SignUpPage />;
 

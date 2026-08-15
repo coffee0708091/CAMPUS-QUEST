@@ -1,30 +1,22 @@
-import { ArrowRight, Award, ChevronDown, Crown, Flame, Sparkles, TrendingUp, Users } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { ArrowRight, Award, Crown, Sparkles, TrendingUp, Users } from 'lucide-react';
+import { useState } from 'react';
 import { useApp } from '../contexts/AppContext';
+import type { RankingEntry } from '../types';
 import '../styles/home-ranking.css';
 
 type RankingMode = 'personal' | 'crew';
 
-interface RankingEntry {
-  id: string;
-  name: string;
-  detail: string;
-  score: number;
-  achievements: number;
-  streak: number;
-  isCurrent?: boolean;
-}
-
-const studentNames = ['박서준', '이하늘', '최유진', '정다은', '강민호', '윤서아', '한지우', '오현우', '송예린', '임도윤', '문채린', '조하람', '김태오', '배수아'];
-const crewNames = ['Campus Makers', '오늘도 한 걸음', 'Sejong Explorers', 'Pixel Pioneers', '러닝 메이트', 'Code & Coffee', '기록의 발견', 'Dream Builders', '청춘 연구소', '함께 걷는 길', 'Project Nova', 'Open Campus'];
-
 function Podium({ entries, mode }: { entries: RankingEntry[]; mode: RankingMode }) {
-  const order = [entries[1], entries[0], entries[2]].filter(Boolean);
+  const order = [
+    entries.find((entry) => entry.rank === 2),
+    entries.find((entry) => entry.rank === 1),
+    entries.find((entry) => entry.rank === 3),
+  ].filter((entry): entry is RankingEntry => Boolean(entry));
 
   return (
     <div className="cq-ranking__podium" aria-label={`${mode === 'personal' ? '개인' : '크루'} 상위 3위`}>
-      {order.map((entry, index) => {
-        const rank = index === 0 ? 2 : index === 1 ? 1 : 3;
+      {order.map((entry) => {
+        const rank = entry.rank;
         return (
           <article key={entry.id} className={`cq-ranking__podium-card is-rank-${rank}`}>
             {rank === 1 && <Crown className="cq-ranking__crown" size={25} aria-hidden="true" />}
@@ -41,56 +33,27 @@ function Podium({ entries, mode }: { entries: RankingEntry[]; mode: RankingMode 
 }
 
 export function RankingPage() {
-  const { state, achievements, setCurrentPage } = useApp();
+  const { state, achievements, rankings, setCurrentPage, userProgress } = useApp();
   const [mode, setMode] = useState<RankingMode>('personal');
-  const [period, setPeriod] = useState('이번 학기');
-  const myPoints = state.experiences.reduce((sum, experience) => sum + experience.points, 0);
+  const myPoints = userProgress?.total_points ?? 0;
   const myAchievements = achievements.filter((achievement) => achievement.unlocked).length;
 
-  const personalRanking = useMemo<RankingEntry[]>(() => {
-    const generated = studentNames.map((name, index) => ({
-      id: `student-${index}`,
-      name,
-      detail: `${['컴퓨터공학과', '디자인학과', '경영학과', '전자정보통신공학과'][index % 4]} ${2 + (index % 3)}학년`,
-      score: Math.max(120, 1380 - index * 73),
-      achievements: Math.max(3, 24 - index),
-      streak: Math.max(1, 18 - index),
-    }));
-    const mine: RankingEntry = {
-      id: 'current-user',
-      name: state.profile.nickname,
-      detail: `${state.profile.major || '전공 미설정'} · ${state.profile.grade}`,
-      score: myPoints,
-      achievements: myAchievements,
-      streak: Math.max(1, Math.min(14, state.experiences.length)),
-      isCurrent: true,
-    };
-    return [...generated, mine].sort((a, b) => b.score - a.score).slice(0, 15);
-  }, [myAchievements, myPoints, state.experiences.length, state.profile]);
-
-  const crewRanking = useMemo<RankingEntry[]>(() => {
-    const stateEntries = state.crews.map((crew) => ({
+  const personalRanking = rankings;
+  const crewRanking: RankingEntry[] = state.crews
+    .map((crew) => ({
       id: crew.id,
+      rank: crew.rank,
       name: crew.name,
-      detail: `${crew.memberCount}명 · ${crew.tags.slice(0, 2).join(' / ')}`,
-      score: crew.activityScore * 12,
-      achievements: Math.max(3, Math.round(crew.activityScore / 5)),
-      streak: Math.max(1, 16 - crew.rank),
+      detail: `${crew.memberCount}명${crew.tags.length ? ` · ${crew.tags.slice(0, 2).join(' / ')}` : ''}`,
+      score: crew.activityScore,
+      achievements: 0,
+      records: 0,
       isCurrent: crew.joined,
-    }));
-    const generated = crewNames.map((name, index) => ({
-      id: `crew-rank-${index}`,
-      name,
-      detail: `${4 + (index % 5)}명 · 캠퍼스 활동 크루`,
-      score: 1420 - index * 77,
-      achievements: 25 - index,
-      streak: Math.max(2, 20 - index),
-    }));
-    return [...stateEntries, ...generated].sort((a, b) => b.score - a.score).slice(0, 15);
-  }, [state.crews]);
+    }))
+    .sort((a, b) => a.rank - b.rank);
 
   const ranking = mode === 'personal' ? personalRanking : crewRanking;
-  const myRank = ranking.findIndex((entry) => entry.isCurrent) + 1;
+  const myRank = ranking.find((entry) => entry.isCurrent)?.rank ?? 0;
 
   return (
     <main className="cq-ranking" aria-label="Campus Quest 랭킹">
@@ -106,15 +69,7 @@ export function RankingPage() {
 
         <section className="cq-ranking__viewport cq-ranking__overview" aria-labelledby="ranking-title">
         <header className="cq-ranking__header" style={{ float: 'right' }}>
-          <label className="cq-ranking__period">
-            <span className="sr-only">집계 기간</span>
-            <select value={period} onChange={(event) => setPeriod(event.target.value)}>
-              <option>이번 학기</option>
-              <option>이번 달</option>
-              <option>전체 기간</option>
-            </select>
-            <ChevronDown size={15} aria-hidden="true" />
-          </label>
+          <span className="cq-ranking__period">전체 기간</span>
         </header>
 
         <div className="cq-ranking__mode-tabs" role="tablist" aria-label="랭킹 구분">
@@ -138,26 +93,27 @@ export function RankingPage() {
 
         <section className="cq-ranking__viewport cq-ranking__details" aria-labelledby="ranking-table-title">
         <div className="cq-section-heading cq-section-heading--page">
-          <div><span className="cq-kicker">FULL RANKING</span><h2 id="ranking-table-title">{mode === 'personal' ? '개인' : '크루'} 전체 랭킹</h2><p>{period} 활동 점수와 성장 지표를 비교해보세요.</p></div>
+          <div><span className="cq-kicker">FULL RANKING</span><h2 id="ranking-table-title">{mode === 'personal' ? '개인' : '크루'} 전체 랭킹</h2><p>서버에서 집계한 활동 점수와 성장 기록을 확인해보세요.</p></div>
           <span className="cq-ranking__updated">최근 업데이트 · 오늘</span>
         </div>
 
         <div className="cq-ranking__content-grid">
           <div className="cq-ranking__table-wrap" tabIndex={0} aria-label="가로로 스크롤 가능한 랭킹 표">
             <table>
-              <caption className="sr-only">{mode === 'personal' ? '개인' : '크루'} 1위부터 15위까지 상세 순위</caption>
-              <thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">활동 점수</th><th scope="col">업적</th><th scope="col">연속 기록</th><th scope="col">변동</th></tr></thead>
+              <caption className="sr-only">{mode === 'personal' ? '개인' : '크루'} 상세 순위</caption>
+              <thead><tr><th scope="col">순위</th><th scope="col">이름</th><th scope="col">활동 점수</th><th scope="col">업적</th><th scope="col">기록</th><th scope="col">집계</th></tr></thead>
               <tbody>
-                {ranking.map((entry, index) => (
+                {ranking.map((entry) => (
                   <tr key={entry.id} className={entry.isCurrent ? 'is-current' : ''}>
-                    <td><span className={`cq-ranking__rank is-${index + 1}`}>{index + 1}</span></td>
+                    <td><span className={`cq-ranking__rank is-${entry.rank}`}>{entry.rank}</span></td>
                     <th scope="row"><span className="cq-ranking__table-avatar" aria-hidden="true">{entry.name.slice(0, 1)}</span><span>{entry.name}<small>{entry.detail}</small></span>{entry.isCurrent && <em>MY</em>}</th>
                     <td><strong>{entry.score.toLocaleString()}</strong> P</td>
                     <td>{entry.achievements}개</td>
-                    <td><Flame size={14} /> {entry.streak}일</td>
-                    <td><span className={index % 4 === 3 ? 'is-down' : 'is-up'}>{index % 4 === 3 ? '−1' : index % 3 === 0 ? '+2' : '−'}</span></td>
+                    <td>{entry.records}개</td>
+                    <td><span>현재</span></td>
                   </tr>
                 ))}
+                {ranking.length === 0 && <tr><td colSpan={6}>공개된 랭킹 데이터가 없습니다.</td></tr>}
               </tbody>
             </table>
           </div>

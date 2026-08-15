@@ -3,7 +3,6 @@ import { useApp } from '../../contexts/AppContext';
 import '../../styles/layout-enhancements.css';
 import '../../styles/design-alignment.css';
 import { FloatingControls } from './FloatingControls';
-import { Header } from './Header';
 import { MobileNav } from './MobileNav';
 import { Sidebar } from './Sidebar';
 
@@ -11,7 +10,7 @@ const SIDEBAR_STORAGE_KEY = 'cq-sidebar-expanded-v1';
 const DISPLAY_PREFERENCES_KEY = 'cq-display-preferences-v1';
 
 export function AppShell({ children }: { children: ReactNode }) {
-  const { currentPage } = useApp();
+  const { currentPage, dataError, dataLoading, refreshServerData } = useApp();
   const [isSidebarExpanded, setSidebarExpanded] = useState(() => {
     try {
       return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) !== 'false';
@@ -46,8 +45,6 @@ export function AppShell({ children }: { children: ReactNode }) {
     }
   }, []);
 
-  const usesImmersiveHeader = ['home', 'archive', 'crew', 'achievements', 'ranking', 'guide', 'settings'].includes(currentPage);
-
   return (
     <div
       className={`app-frame ${isSidebarExpanded ? '' : 'is-sidebar-collapsed'} ${currentPage === 'home' ? 'is-home' : ''}`}
@@ -56,8 +53,9 @@ export function AppShell({ children }: { children: ReactNode }) {
         collapsed={!isSidebarExpanded}
         onToggle={() => updateSidebar(!isSidebarExpanded)}
       />
-      <div className={`app-main ${usesImmersiveHeader ? 'app-main--immersive' : ''}`}>
-        {!usesImmersiveHeader && <Header />}
+      <div className="app-main app-main--immersive">
+        {dataLoading && <div className="server-status" role="status">최신 데이터를 불러오는 중입니다…</div>}
+        {dataError && <div className="server-status is-error" role="alert"><span>{dataError}</span><button type="button" onClick={() => void refreshServerData()}>다시 시도</button></div>}
         <main className="page-content">{children}</main>
       </div>
       <FloatingControls />

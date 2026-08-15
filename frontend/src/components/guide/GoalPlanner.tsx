@@ -8,9 +8,11 @@ export function GoalPlanner({ goal }: { goal: Goal }) {
 
   const renderItem = (item: Goal['required'][number]) => (
     <button
+      type="button"
       key={item.id}
       className={`checklist-item ${item.done ? 'is-done' : ''}`}
-      onClick={() => toggleGoalItem(goal.id, item.id)}
+      aria-pressed={item.done}
+      onClick={() => void toggleGoalItem(goal.id, item.id).catch(() => undefined)}
     >
       {item.done ? <CheckCircle2 size={20} /> : <Circle size={20} />}
       <span>{item.label}</span>

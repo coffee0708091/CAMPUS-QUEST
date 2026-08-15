@@ -1,8 +1,10 @@
-import { LogOut, MonitorCog, Moon, RotateCcw, Save, SlidersHorizontal, Sun, Target, UserRound } from 'lucide-react';
+import { LogOut, MonitorCog, Moon, Plus, RotateCcw, Save, SlidersHorizontal, Sun, Target, UserRound } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../components/common/Button';
+import { CreateGoalModal } from '../components/guide/CreateGoalModal';
+import { GoalPlanner } from '../components/guide/GoalPlanner';
 import { useApp } from '../contexts/AppContext';
-import { logoutLocalAccount } from '../services/localAuth';
+import { useAuth } from '../contexts/AuthContext';
 import type { UserProfile } from '../types';
 import '../styles/settings-theme.css';
 
@@ -35,13 +37,17 @@ function readDisplayPreferences(): DisplayPreferences {
 }
 
 export function SettingsPage() {
-  const { state, updateProfile, resetDemo, setOnboardingOpen, setCurrentPage } = useApp();
+  const { state, updateProfile, refreshServerData, setOnboardingOpen } = useApp();
+  const { signOut } = useAuth();
   const [profile, setProfile] = useState<UserProfile>(state.profile);
   const [hobbies, setHobbies] = useState(state.profile.hobbies.join(', '));
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<SettingsTab>('personal');
   const [displayPreferences, setDisplayPreferences] = useState<DisplayPreferences>(readDisplayPreferences);
   const [displaySaved, setDisplaySaved] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [goalModalOpen, setGoalModalOpen] = useState(false);
 
   useEffect(() => {
     setProfile(state.profile);
@@ -59,16 +65,31 @@ export function SettingsPage() {
     setProfile((previous) => ({ ...previous, [key]: value }));
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    updateProfile({ ...profile, hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean) });
-    setSaved(true);
-    window.setTimeout(() => setSaved(false), 1800);
+    setSubmitting(true);
+    setError('');
+    try {
+      await updateProfile({
+        ...profile,
+        hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean),
+      });
+      setSaved(true);
+      window.setTimeout(() => setSaved(false), 1800);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '프로필을 저장하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
-  const logout = () => {
-    logoutLocalAccount();
-    setCurrentPage('login');
+  const logout = async () => {
+    setError('');
+    try {
+      await signOut();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '로그아웃하지 못했습니다.');
+    }
   };
 
   const saveDisplayPreferences = (event: FormEvent) => {
@@ -120,7 +141,7 @@ export function SettingsPage() {
                 <span>{profile.university}</span>
                 <strong>{profile.major || '전공 미설정'}</strong>
               </div>
-              <Button variant='ghost' icon={<LogOut size={17} />} onClick={logout}>로그아웃</Button>
+              <Button variant='ghost' icon={<LogOut size={17} />} onClick={() => void logout()}>로그아웃</Button>
               <Button variant="secondary" onClick={() => setOnboardingOpen(true)}>시작 설정 다시 보기</Button>
             </section>
 
@@ -130,24 +151,26 @@ export function SettingsPage() {
                 <div><h2>개인정보</h2><p>추천, 업적, 크루 프로필에 사용되는 기본 정보입니다.</p></div>
               </header>
               <form className="form-grid" onSubmit={submit}>
-                <label className="field"><span>닉네임</span><input value={profile.nickname} onChange={(e) => update('nickname', e.target.value)} /></label>
-                <label className="field"><span>학년</span><select value={profile.grade} onChange={(e) => update('grade', e.target.value)}><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>대학원</option><option>기타</option></select></label>
-                <label className="field"><span>학번</span><input value={profile.studentId} onChange={(e) => update('studentId', e.target.value)} /></label>
-                <label className="field"><span>학교</span><input value={profile.university} onChange={(e) => update('university', e.target.value)} /></label>
-                <label className="field field--wide"><span>전공</span><input value={profile.major} onChange={(e) => update('major', e.target.value)} /></label>
+                <label className="field"><span>닉네임</span><input maxLength={24} value={profile.nickname} onChange={(e) => update('nickname', e.target.value)} /></label>
+                <label className="field"><span>학년</span><select value={profile.grade} onChange={(e) => update('grade', e.target.value)}><option>1학년</option><option>2학년</option><option>3학년</option><option>4학년</option><option>5학년</option><option>6학년</option></select></label>
+                <label className="field"><span>학번</span><input maxLength={30} value={profile.studentId} onChange={(e) => update('studentId', e.target.value)} /></label>
+                <label className="field"><span>학교</span><input maxLength={120} value={profile.university} onChange={(e) => update('university', e.target.value)} /></label>
+                <label className="field field--wide"><span>전공</span><input maxLength={60} value={profile.major} onChange={(e) => update('major', e.target.value)} /></label>
                 <label className="field field--wide"><span>취미 · 관심사</span><input value={hobbies} onChange={(e) => setHobbies(e.target.value)} /></label>
-                <label className="field field--wide"><span>한 줄 소개</span><textarea rows={4} value={profile.bio} onChange={(e) => update('bio', e.target.value)} /></label>
+                <label className="field field--wide"><span>한 줄 소개</span><textarea rows={4} maxLength={300} value={profile.bio} onChange={(e) => update('bio', e.target.value)} /></label>
+                <label className="field field--wide"><span>랭킹 공개</span><input type="checkbox" checked={profile.rankingVisible} onChange={(e) => update('rankingVisible', e.target.checked)} /> 다른 사용자에게 내 닉네임과 점수를 공개합니다.</label>
 
                 <div className="settings-actions field--wide">
                   <span className={saved ? 'save-message is-visible' : 'save-message'}>저장되었습니다.</span>
-                  <Button type="submit" icon={<Save size={17} />}>개인정보 저장</Button>
+                  <Button type="submit" icon={<Save size={17} />} disabled={submitting}>{submitting ? '저장 중…' : '개인정보 저장'}</Button>
                 </div>
+                {error && <p className="form-error field--wide" role="alert">{error}</p>}
               </form>
             </section>
 
             <section className="settings-danger-card">
-              <div><RotateCcw size={20} /><div><h3>데모 데이터 초기화</h3><p>모든 로컬 변경 내용을 지우고 처음 제공된 샘플 상태로 되돌립니다.</p></div></div>
-              <Button variant="danger" onClick={() => { if (window.confirm('데모 데이터를 초기화할까요?')) resetDemo(); }}>초기화</Button>
+              <div><RotateCcw size={20} /><div><h3>서버 데이터 새로고침</h3><p>Supabase에 저장된 최신 프로필과 활동을 다시 불러옵니다.</p></div></div>
+              <Button variant="secondary" onClick={() => void refreshServerData()}>새로고침</Button>
             </section>
           </div>
         )}
@@ -169,7 +192,7 @@ export function SettingsPage() {
                 <div><h2>목표설정</h2><p>진로 방향과 추천 활동의 균형을 조정하세요.</p></div>
               </header>
               <form className="form-grid" onSubmit={submit}>
-                <label className="field field--wide"><span>관심 직무 · 진로</span><input value={profile.careerInterest} onChange={(e) => update('careerInterest', e.target.value)} placeholder="예: 데이터 분석, UX 디자인" /></label>
+                <label className="field field--wide"><span>관심 직무 · 진로</span><input maxLength={120} value={profile.careerInterest} onChange={(e) => update('careerInterest', e.target.value)} placeholder="예: 데이터 분석, UX 디자인" /></label>
                 <label className="field field--wide"><span>추천에 반영할 관심사</span><input value={hobbies} onChange={(e) => setHobbies(e.target.value)} placeholder="쉼표로 구분해 입력하세요" /></label>
                 <div className="ratio-setting field--wide">
                   <div><SlidersHorizontal size={18} /><span>Study / Play 비율</span><strong>{profile.studyRatio}:{100 - profile.studyRatio}</strong></div>
@@ -177,9 +200,19 @@ export function SettingsPage() {
                 </div>
                 <div className="settings-actions field--wide">
                   <span className={saved ? 'save-message is-visible' : 'save-message'}>저장되었습니다.</span>
-                  <Button type="submit" icon={<Save size={17} />}>목표 저장</Button>
+                  <Button type="submit" icon={<Save size={17} />} disabled={submitting}>{submitting ? '저장 중…' : '목표 저장'}</Button>
                 </div>
+                {error && <p className="form-error field--wide" role="alert">{error}</p>}
               </form>
+              <section className="settings-goal-planners" aria-label="실행 목표">
+                <header>
+                  <div><h3>실행 목표</h3><p>목표별 할 일을 서버에 저장하고 완료 상태를 관리합니다.</p></div>
+                  <Button type="button" icon={<Plus size={16} />} onClick={() => setGoalModalOpen(true)}>목표 추가</Button>
+                </header>
+                {state.goals.length > 0
+                  ? <div className="goal-list">{state.goals.map((goal) => <GoalPlanner key={goal.id} goal={goal} />)}</div>
+                  : <p className="settings-goal-empty">아직 실행 목표가 없습니다.</p>}
+              </section>
             </section>
           </div>
         )}
@@ -235,6 +268,7 @@ export function SettingsPage() {
           </div>
         )}
       </section>
+      <CreateGoalModal open={goalModalOpen} onClose={() => setGoalModalOpen(false)} />
     </div>
   );
 }

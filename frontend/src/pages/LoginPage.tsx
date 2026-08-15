@@ -1,24 +1,31 @@
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { loginLocalAccount } from '../services/localAuth';
+import { useAuth } from '../contexts/AuthContext';
 import '../styles/signup.css';
 
 export function LoginPage() {
-  const { updateProfile, setCurrentPage } = useApp();
+  const { setCurrentPage } = useApp();
+  const { signIn } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
+  const [submitting, setSubmitting] = useState(false);
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError('올바른 이메일을 입력해주세요.');
     if (!password) return setError('비밀번호를 입력해주세요.');
-    const result = loginLocalAccount(email, password);
-    if (!result.ok) return setError(result.message);
-    updateProfile(result.account.profile);
-    setCurrentPage('home');
+    setSubmitting(true);
+    setError('');
+    try {
+      await signIn(email.trim(), password);
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '로그인하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -35,9 +42,9 @@ export function LoginPage() {
           <label><span>이메일 · 아이디</span><div><Mail size={17}/><input type='email' value={email} onChange={(event)=>setEmail(event.target.value)} placeholder='name@university.ac.kr' autoComplete='email'/></div></label>
           <label><span>비밀번호</span><div><LockKeyhole size={17}/><input type={showPassword?'text':'password'} value={password} onChange={(event)=>setPassword(event.target.value)} placeholder='비밀번호 입력' autoComplete='current-password'/><button type='button' onClick={()=>setShowPassword((value)=>!value)} aria-label={showPassword?'비밀번호 숨기기':'비밀번호 보기'}>{showPassword?<EyeOff size={17}/>:<Eye size={17}/>}</button></div></label>
           {error&&<p className='signup-error' role='alert'>{error}</p>}
-          <button className='signup-submit' type='submit'>로그인<ArrowRight size={17}/></button>
+          <button className='signup-submit' type='submit' disabled={submitting}>{submitting?'로그인 중…':'로그인'}<ArrowRight size={17}/></button>
           <button className='auth-switch' type='button' onClick={()=>setCurrentPage('signup')}>아직 계정이 없나요? <strong>회원가입</strong></button>
-          <small>현재 계정은 이 브라우저의 임시 로컬 저장소에서만 사용할 수 있습니다.</small>
+          <small>계정과 경험 데이터는 Supabase에 안전하게 저장됩니다.</small>
         </form>
       </section>
     </main>

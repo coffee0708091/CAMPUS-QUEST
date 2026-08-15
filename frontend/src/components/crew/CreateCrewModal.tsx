@@ -12,36 +12,45 @@ export function CreateCrewModal({ open, onClose }: { open: boolean; onClose: () 
   const [capacity, setCapacity] = useState(6);
   const [tags, setTags] = useState('');
   const [nextActivity, setNextActivity] = useState('일정 미정 · 첫 모임에서 함께 결정');
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!name.trim() || !description.trim()) return;
 
-    addCrew({
-      name: name.trim(),
-      description: description.trim(),
-      visibility,
-      memberCount: 1,
-      capacity,
-      tags: tags.split(',').map((tag) => tag.trim()).filter(Boolean),
-      nextActivity,
-    });
-    setName('');
-    setDescription('');
-    setTags('');
-    onClose();
+    setSubmitting(true);
+    setError('');
+    try {
+      await addCrew({
+        name: name.trim(),
+        description: description.trim(),
+        visibility,
+        capacity,
+        tags: tags.split(',').map((tag) => tag.trim()).filter(Boolean),
+        nextActivity,
+      });
+      setName('');
+      setDescription('');
+      setTags('');
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '크루를 만들지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="새 CREW 만들기" description="크루를 만든 뒤 활동 제안을 받아 첫 모임을 쉽게 시작할 수 있습니다.">
+    <Modal open={open} onClose={onClose} title="새 CREW 만들기" description="크루 소개와 첫 활동을 정해 멤버를 모아보세요.">
       <form className="form-grid" onSubmit={submit}>
         <label className="field field--wide">
           <span>크루 이름 *</span>
-          <input value={name} onChange={(event) => setName(event.target.value)} required />
+          <input value={name} onChange={(event) => setName(event.target.value)} maxLength={40} required />
         </label>
         <label className="field field--wide">
           <span>소개 *</span>
-          <textarea rows={4} value={description} onChange={(event) => setDescription(event.target.value)} required />
+          <textarea rows={4} value={description} onChange={(event) => setDescription(event.target.value)} maxLength={180} required />
         </label>
         <label className="field">
           <span>공개 범위</span>
@@ -60,11 +69,12 @@ export function CreateCrewModal({ open, onClose }: { open: boolean; onClose: () 
         </label>
         <label className="field field--wide">
           <span>첫 활동</span>
-          <input value={nextActivity} onChange={(event) => setNextActivity(event.target.value)} />
+          <input value={nextActivity} onChange={(event) => setNextActivity(event.target.value)} maxLength={160} />
         </label>
+        {error && <p className="form-error field--wide" role="alert">{error}</p>}
         <div className="modal-actions field--wide">
-          <Button type="button" variant="ghost" onClick={onClose}>취소</Button>
-          <Button type="submit">크루 만들기</Button>
+          <Button type="button" variant="ghost" onClick={onClose} disabled={submitting}>취소</Button>
+          <Button type="submit" disabled={submitting}>{submitting ? '만드는 중…' : '크루 만들기'}</Button>
         </div>
       </form>
     </Modal>

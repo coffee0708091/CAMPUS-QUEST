@@ -427,6 +427,35 @@
   border-bottom: 1px solid #e7e9ed;
 }
 
+.archive-record-form__actions {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.archive-record-form__actions button {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border-radius: 12px;
+  color: #fff;
+  background: #ff5a1f;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.archive-record-form__actions button.is-danger {
+  color: #a23d36;
+  border: 1px solid #e8c8c3;
+  background: #fff5f2;
+}
+
+.archive-record-form__actions button:disabled { opacity: .55; cursor: wait; }
+.archive-storage-thumb img { width: 100%; height: 100%; object-fit: contain; }
+.archive-detail-resources a { color: #3e6db5; }
+
 .archive-record-form > section { padding: 25px 0 4px; }
 .archive-record-form > section + section { margin-top: 10px; border-top: 1px solid #e7e9ed; }
 .archive-form-section-title { display: flex; align-items: center; gap: 13px; }

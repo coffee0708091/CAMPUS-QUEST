@@ -136,7 +136,7 @@ function PastPathway() {
                 <button type="button" key={item.id} className={`${active?.id === item.id ? 'is-active' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) !== experienceFilter ? 'is-filtered-out' : ''} ${experienceFilter !== 'all' && filterGroup(item.category) === experienceFilter ? 'is-category-highlighted' : ''} is-${filterGroup(item.category)}`} onClick={() => setSelectedId(item.id)}>
                   <span className={`is-${item.category}`}><Icon size={17} /></span>
                   <strong>{item.title}</strong>
-                  <small>{item.date.replaceAll('-', '.')} · {filterGroup(item.category).toUpperCase()}</small>
+                  <small>{item.date.replaceAll('-', '.')} · {item.category.toUpperCase()}</small>
                   <p>{item.summary}</p>
                 </button>
               );
@@ -213,7 +213,7 @@ function FuturePathway() {
 
   return (
     <main className="pathways-future-page pathway-inner-panel" role="tabpanel" id="pathway-panel-future" aria-labelledby="pathway-tab-future">
-      <header className="pathways-future-head"><h1>미래에 준비해야 할 역량</h1><p>아카이브 경험과 현재 역량을 분석해 다음 활동을 제안합니다.</p></header>
+      <header className="pathways-future-head"><h1>미래에 준비해야 할 역량</h1><p>아카이브 기록을 기준으로 다음 활동을 제안합니다.</p></header>
       <section className="pathways-future-summary">
         <div><span>현재 목표</span><strong>{career}</strong><section className="pathways-future-career-keywords"><small>필수 역량</small><div>{careerKeywords.slice(0, 5).map((keyword) => <em key={keyword}>#{keyword}</em>)}</div></section><button type="button" onClick={() => setCurrentPage('settings')}>목표 변경</button></div>
         <div className="pathways-future-radar-summary">
@@ -226,7 +226,7 @@ function FuturePathway() {
           </svg>
           <footer><span><i className="is-current" />현재 역량</span><span><i className="is-target" />진로 목표</span></footer>
         </div>
-        <div><span>다음 계획까지</span><strong>{gaps.filter((item) => item.gap > 0).slice(0, 4).length}개 역량 보완 필요</strong><button type="button">로드맵 보기</button></div>
+        <div><span>다음 계획까지</span><strong>{gaps.filter((item) => item.gap > 0).slice(0, 4).length}개 역량 보완 필요</strong></div>
       </section>
       <section className="pathways-future-grid">
         <article className="pathways-gap-panel">
@@ -234,7 +234,7 @@ function FuturePathway() {
           <div>{gaps.slice(0, 5).map((item, index) => <section key={item.label}><b>{index + 1}</b><div><strong>{item.label}</strong><span>현재 {item.current} · 목표 {item.target}</span><div><i style={{ width: `${item.current}%` }} /></div></div><em>-{item.gap}</em></section>)}</div>
         </article>
         <article className="pathways-action-panel">
-          <header><h2>부족한 역량을 채우는 활동</h2><span>AI SUGGESTION</span></header>
+          <header><h2>부족한 역량을 채우는 활동</h2><span>ARCHIVE BASED</span></header>
           <div>{gaps.slice(0, 4).map((item, index) => <section key={item.label}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{item.label} +10</small><strong>{item.action}</strong><p>완료 후 경험 카드로 기록하면 역량 점수에 반영됩니다.</p></div></section>)}</div>
           <button type="button" onClick={() => setExperienceModalOpen(true)}>새 경험 기록하기</button>
         </article>

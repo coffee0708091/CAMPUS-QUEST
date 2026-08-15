@@ -1,5 +1,5 @@
 import { ArrowLeft, ArrowRight, Check, Gamepad2, GraduationCap, Sparkles } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useApp } from '../../contexts/AppContext';
 import type { UserProfile } from '../../types';
 import { Button } from '../common/Button';
@@ -22,6 +22,15 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
   const [step, setStep] = useState(1);
   const [profile, setProfile] = useState<UserProfile>(state.profile);
   const [hobbyText, setHobbyText] = useState(profile.hobbies.join(', '));
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!open) return;
+    setProfile(state.profile);
+    setHobbyText(state.profile.hobbies.join(', '));
+    setError('');
+  }, [open, state.profile]);
 
   const needsStudyDetails = profile.studyRatio >= STUDY_DETAIL_THRESHOLD;
   const totalSteps = needsStudyDetails ? 3 : 2;
@@ -30,16 +39,24 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
     setProfile((previous) => ({ ...previous, [key]: value }));
   };
 
-  const handleSubmit = (event: FormEvent) => {
+  const handleSubmit = async (event: FormEvent) => {
     event.preventDefault();
-    updateProfile({
-      ...profile,
-      hobbies: hobbyText
-        .split(',')
-        .map((item) => item.trim())
-        .filter(Boolean),
-    });
-    onClose();
+    setSubmitting(true);
+    setError('');
+    try {
+      await updateProfile({
+        ...profile,
+        hobbies: hobbyText
+          .split(',')
+          .map((item) => item.trim())
+          .filter(Boolean),
+      });
+      onClose();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : '시작 설정을 저장하지 못했습니다.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -86,8 +103,8 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
                   <option>2학년</option>
                   <option>3학년</option>
                   <option>4학년</option>
-                  <option>대학원</option>
-                  <option>기타</option>
+                  <option>5학년</option>
+                  <option>6학년</option>
                 </select>
               </label>
               <label className="field">
@@ -236,11 +253,12 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
               다음
             </Button>
           ) : (
-            <Button type="submit" icon={<Check size={17} />}>
-              시작하기
+            <Button type="submit" icon={<Check size={17} />} disabled={submitting}>
+              {submitting ? '저장 중…' : '시작하기'}
             </Button>
           )}
         </div>
+        {error && <p className="form-error" role="alert">{error}</p>}
       </form>
     </Modal>
   );
