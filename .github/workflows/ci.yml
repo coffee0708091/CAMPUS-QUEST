@@ -35,8 +35,9 @@ jobs:
       - run: npm run typecheck
       - run: npm run test
       - run: npm run build
-      - name: Audit production dependencies
-        run: npm audit --omit=dev --audit-level=high
+      - run: npm run check:bundle
+      - name: Audit production and build dependencies
+        run: npm audit --audit-level=high
 
   backend:
     name: Deno format, lint, check, tests
@@ -86,6 +87,28 @@ jobs:
         run: >-
           npx --yes supabase@2.114.0 test db --local --workdir backend
           backend/supabase/tests/database
+      - name: Serve Edge Functions with non-secret test configuration
+        shell: bash
+        run: |
+          nohup npx --yes supabase@2.114.0 functions serve \
+            --workdir backend \
+            --env-file backend/supabase/functions/.env.example \
+            > "$RUNNER_TEMP/supabase-functions.log" 2>&1 &
+          echo "$!" > "$RUNNER_TEMP/supabase-functions.pid"
+          for attempt in {1..30}; do
+            status="$(curl --silent --output /dev/null --write-out '%{http_code}' \
+              --request POST \
+              --header 'Origin: http://127.0.0.1:5173' \
+              --header 'Content-Type: application/json' \
+              --data '{}' \
+              http://127.0.0.1:54321/functions/v1/organize-experience)"
+            if [[ "$status" == "401" ]]; then
+              exit 0
+            fi
+            sleep 1
+          done
+          cat "$RUNNER_TEMP/supabase-functions.log"
+          exit 1
       - name: Export ephemeral local API credentials
         shell: bash
         run: |
@@ -96,9 +119,24 @@ jobs:
             echo "CQ_SUPABASE_URL=$API_URL"
             echo "CQ_SUPABASE_ANON_KEY=$ANON_KEY"
             echo "CQ_SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "CQ_CHECK_EDGE_FAILURE=1"
+            echo "VITE_SUPABASE_URL=$API_URL"
+            echo "VITE_SUPABASE_ANON_KEY=$ANON_KEY"
           } >> "$GITHUB_ENV"
       - name: Run Auth, RLS, RPC, and Storage integration tests
         run: node frontend/scripts/local-api-e2e.mjs
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+        working-directory: frontend
+      - name: Run core browser flows
+        run: npm run test:e2e
+        working-directory: frontend
       - name: Stop local Supabase
         if: always()
-        run: npx --yes supabase@2.114.0 stop --workdir backend --no-backup
+        shell: bash
+        run: |
+          if [[ -f "$RUNNER_TEMP/supabase-functions.pid" ]]; then
+            function_server_pid="$(<"$RUNNER_TEMP/supabase-functions.pid")"
+            kill "$function_server_pid" 2>/dev/null || true
+          fi
+          npx --yes supabase@2.114.0 stop --workdir backend --no-backup

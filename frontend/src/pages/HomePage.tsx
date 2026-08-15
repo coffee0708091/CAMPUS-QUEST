@@ -272,9 +272,9 @@ export function HomePage() {
             <a className="home-scroll-cue" href="#recommendations"><ChevronDown />맨 아래로</a>
           </section>
 
-          <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="추천 활동">
-            <RecommendationRow title="추천활동" items={activities} />
-            <RecommendationRow title="프리셋 추천활동" items={presets} preset />
+          <section id="recommendations" className="home-page-section home-page-section--recommendations" aria-label="활동 아이디어 예시">
+            <RecommendationRow title="캠퍼스 활동 예시" items={activities} />
+            <RecommendationRow title="자가진단 비율별 예시" items={presets} preset />
             <button className="back-to-top" onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}><ChevronDown />맨 위로</button>
           </section>
         </div>

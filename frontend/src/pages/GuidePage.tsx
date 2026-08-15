@@ -117,7 +117,7 @@ function PastPathway() {
       <header className="pathways-career-head">
         <span>PAST</span>
         <h1>나의 대학생활 타임라인</h1>
-        <p>지금까지의 경험이 나의 꿈과 어떻게 연결되는지 확인해보세요.</p>
+        <p>저장된 경험을 분류별로 살펴보는 기록 기반 자가진단입니다.</p>
       </header>
 
       <section className="pathways-career-top">
@@ -145,9 +145,9 @@ function PastPathway() {
         <aside className="pathways-career-goal">
           <span><BriefcaseBusiness size={17} />나의 진로</span>
           <h2>{career}</h2>
-          <p>설정한 진로를 기준으로 경험과 역량을 연결합니다.</p>
+          <p>설정한 진로를 자가진단의 참고 기준으로 표시합니다.</p>
           <section className="pathways-career-keywords">
-            <strong>필요한 핵심 역량</strong>
+            <strong>공통 역량 예시</strong>
             <div>{careerKeywords.slice(0, 4).map((keyword) => <span key={keyword}>#{keyword}</span>)}</div>
           </section>
           <button type="button" onClick={() => setCurrentPage('settings')}><Settings size={14} />진로 변경</button>
@@ -163,16 +163,16 @@ function PastPathway() {
                 <div className={`pathways-experience-visual is-${active.category}`}><span>{active.title.slice(0, 2)}</span></div>
                 <div><h2>{active.title}</h2><p>{active.summary}</p><small>{active.visibility.toUpperCase()}</small></div>
               </div>
-              <section className="pathways-career-insight"><h3>진로 연결 설명</h3><p>{active.detail}</p><ArrowRight size={16} /><strong>{career}</strong></section>
-              <section className="pathways-skill-growth"><h3>성장한 역량</h3><div>{skillGrowth[active.category].map(([label, value]) => <span key={label}><b>{label}</b><strong>+{value}</strong></span>)}</div></section>
+              <section className="pathways-career-insight"><h3>내 기록과 설정한 목표</h3><p>{active.detail}</p><ArrowRight size={16} /><strong>{career}</strong></section>
+              <section className="pathways-skill-growth"><h3>분류별 환산 예시</h3><div>{skillGrowth[active.category].map(([label, value]) => <span key={label}><b>{label}</b><strong>+{value}</strong></span>)}</div></section>
             </>
           ) : <p>타임라인에서 활동을 선택해주세요.</p>}
         </article>
 
         <aside className="pathways-radar-panel">
-          <header><div><h2>경험 · 역량 · 진로 분석</h2><p>{career}</p></div></header>
+          <header><div><h2>기록 점수 환산 자가진단</h2><p>{career}</p></div></header>
           <div className="pathways-radar-chart">
-            <svg viewBox="0 0 360 300" role="img" aria-label="진로 역량 레이더 차트">
+            <svg viewBox="0 0 360 300" role="img" aria-label="기록 점수 환산 참고 차트">
               {[20, 40, 60, 80, 100].map((level) => <polygon key={level} points={radarSkills.map((_, index) => radarPoint(level, index)).join(' ')} className="radar-grid" />)}
               {radarSkills.map((skill, index) => {
                 const [x, y] = radarPoint(100, index).split(',');
@@ -187,8 +187,8 @@ function PastPathway() {
               })}
             </svg>
           </div>
-          <div className="pathways-radar-legend"><span><i className="is-current" />현재 역량</span><span><i className="is-target" />진로 목표</span></div>
-          <footer><span>선택한 경험의 핵심 성장</span><strong>{strongest ?? '-'} +{Math.max(...selectedScores)}</strong></footer>
+          <div className="pathways-radar-legend"><span><i className="is-current" />기록 기반 환산치</span><span><i className="is-target" />참고 목표선</span></div>
+          <footer><span>선택한 경험의 분류별 참고치</span><strong>{strongest ?? '-'} +{Math.max(...selectedScores)}</strong></footer>
         </aside>
       </section>
     </main>
@@ -212,29 +212,29 @@ function FuturePathway() {
 
   return (
     <main className="pathways-future-page pathway-inner-panel" role="tabpanel" id="pathway-panel-future" aria-labelledby="pathway-tab-future">
-      <header className="pathways-future-head"><h1>미래에 준비해야 할 역량</h1><p>아카이브 기록을 기준으로 다음 활동을 제안합니다.</p></header>
+      <header className="pathways-future-head"><h1>기록 기반 자가진단 예시</h1><p>저장된 경험의 분류와 점수를 단순 환산한 참고 화면이며 전문 진로 진단이 아닙니다.</p></header>
       <section className="pathways-future-summary">
         <div><span>현재 목표</span><strong>{career}</strong><section className="pathways-future-career-keywords"><small>필수 역량</small><div>{careerKeywords.slice(0, 5).map((keyword) => <em key={keyword}>#{keyword}</em>)}</div></section><button type="button" onClick={() => setCurrentPage('settings')}>목표 변경</button></div>
         <div className="pathways-future-radar-summary">
-          <header><span>현재 역량 분석</span><strong>{fit}% <small>FIT</small></strong></header>
-          <svg viewBox="0 0 360 285" role="img" aria-label="현재 역량과 진로 목표 비교">
+          <header><span>기록 점수 환산</span><strong>{fit}% <small>참고치</small></strong></header>
+          <svg viewBox="0 0 360 285" role="img" aria-label="기록 점수 환산치와 참고 목표선 비교">
             {[25, 50, 75, 100].map((level) => <polygon key={level} points={radarSkills.map((_, index) => radarPoint(level, index)).join(' ')} className="radar-grid" />)}
             {radarSkills.map((skill, index) => { const [x, y] = radarPoint(100, index).split(','); const [tx, ty] = radarPoint(120, index).split(','); return <g key={skill.label}><line x1="180" y1="142" x2={x} y2={y} className="radar-axis" /><text x={tx} y={ty} textAnchor="middle" dominantBaseline="middle">{skill.label}</text></g>; })}
             <polygon points={futureTargetPoints} className="radar-target" />
             <polygon points={futureCurrentPoints} className="radar-current" />
           </svg>
-          <footer><span><i className="is-current" />현재 역량</span><span><i className="is-target" />진로 목표</span></footer>
+          <footer><span><i className="is-current" />기록 기반 환산치</span><span><i className="is-target" />참고 목표선</span></footer>
         </div>
-        <div><span>다음 계획까지</span><strong>{gaps.filter((item) => item.gap > 0).slice(0, 4).length}개 역량 보완 필요</strong></div>
+        <div><span>참고 목표선과 차이</span><strong>{gaps.filter((item) => item.gap > 0).slice(0, 4).length}개 항목 확인</strong></div>
       </section>
       <section className="pathways-future-grid">
         <article className="pathways-gap-panel">
-          <header><h2>보완이 필요한 역량</h2><span>ARCHIVE BASED</span></header>
+          <header><h2>환산치가 낮은 항목</h2><span>자가진단</span></header>
           <div>{gaps.slice(0, 5).map((item, index) => <section key={item.label}><b>{index + 1}</b><div><strong>{item.label}</strong><span>현재 {item.current} · 목표 {item.target}</span><div><i style={{ width: `${item.current}%` }} /></div></div><em>-{item.gap}</em></section>)}</div>
         </article>
         <article className="pathways-action-panel">
-          <header><h2>부족한 역량을 채우는 활동</h2><span>ARCHIVE BASED</span></header>
-          <div>{gaps.slice(0, 4).map((item, index) => <section key={item.label}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{item.label} +10</small><strong>{item.action}</strong><p>완료 후 경험 카드로 기록하면 역량 점수에 반영됩니다.</p></div></section>)}</div>
+          <header><h2>활동 아이디어 예시</h2><span>정적 예시</span></header>
+          <div>{gaps.slice(0, 4).map((item, index) => <section key={item.label}><span>{String(index + 1).padStart(2, '0')}</span><div><small>{item.label} 참고</small><strong>{item.action}</strong><p>완료한 활동은 새 경험 카드로 직접 기록할 수 있습니다.</p></div></section>)}</div>
           <button type="button" onClick={() => setExperienceModalOpen(true)}>새 경험 기록하기</button>
         </article>
       </section>
@@ -275,7 +275,7 @@ export function GuidePage() {
     <div className="pathway-page">
       <header className="pathway-page__header">
         <div className="pathway-page__title">
-          <div><h1>Pathways</h1><p>나의 경험에서 다음 가능성으로</p></div>
+          <div><h1>Pathways</h1><p>경험 기록을 정리하는 자가진단 참고 화면</p></div>
         </div>
       </header>
 

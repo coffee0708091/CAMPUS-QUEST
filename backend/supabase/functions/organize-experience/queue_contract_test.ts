@@ -74,6 +74,36 @@ Deno.test("ops admission/event는 006 시그니처와 003 티켓 계약을 따�
   );
 });
 
+Deno.test("OpenAI 키 누락은 외부 호출 전에 AI_NOT_CONFIGURED로 종료한다", () => {
+  assertIncludes(
+    edge,
+    'AI_NOT_CONFIGURED: "AI 설정이 없어 분석 요청을 시작하지 않았습니다."',
+    "키 누락 오류가 명시적이지 않다",
+  );
+  const admissionLookup = edge.indexOf(
+    "const providerConfig = getProviderConfig(undefined, productKey)",
+  );
+  const admissionMissing = edge.indexOf(
+    '"AI_NOT_CONFIGURED"',
+    admissionLookup,
+  );
+  const enqueue = edge.indexOf('"enqueue_analysis_job"', admissionLookup);
+  const workerLookup = edge.indexOf(
+    "providerConfig = getProviderConfig(undefined, lease.productKey)",
+  );
+  const workerMissing = edge.indexOf('"AI_NOT_CONFIGURED"', workerLookup);
+  const providerCall = edge.indexOf("organizeWithProvider(", workerLookup);
+  if (
+    admissionLookup < 0 || admissionMissing < 0 || enqueue < 0 ||
+    admissionMissing >= enqueue || workerLookup < 0 || workerMissing < 0 ||
+    providerCall < 0 || workerMissing >= providerCall
+  ) {
+    throw new Error(
+      "키 누락 검사가 작업 생성과 provider 호출보다 먼저 실행되지 않는다",
+    );
+  }
+});
+
 Deno.test("lease/drain은 service role 경계를 유지한다", () => {
   assertIncludes(
     edge,

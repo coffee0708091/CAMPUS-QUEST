@@ -11,6 +11,7 @@ cp .env.example .env.local
 ```env
 VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_ANON_KEY=<supabase start가 출력한 anon key>
+VITE_ENABLE_PRECISION_PRODUCT=false
 ```
 
 `service_role` 키와 AI 제공자 키는 프론트 환경 변수에 넣지 않습니다.
@@ -20,8 +21,10 @@ VITE_SUPABASE_ANON_KEY=<supabase start가 출력한 anon key>
 ```bash
 npm ci
 npm run dev
-npm run lint
-npm run build
+npm run check
+npm audit --audit-level=high
 ```
 
-주요 서버 연결은 `src/services/api.ts`, 인증 세션은 `src/contexts/AuthContext.tsx`, 서버 상태 동기화는 `src/contexts/AppContext.tsx`에 있습니다.
+`npm run check`는 lint, TypeScript, 단위 테스트, production build, 클라이언트 번들의 서버 비밀키 검사를 실행합니다. Playwright E2E는 로컬 Supabase 환경값을 `CQ_SUPABASE_*`와 `VITE_SUPABASE_*`에 주입한 뒤 `npm run test:e2e`로 실행합니다.
+
+주요 서버 연결은 `src/services/api.ts`, 인증 세션은 `src/contexts/AuthContext.tsx`, 서버 상태 동기화는 React Query와 `src/contexts/AppContext.tsx`에 있습니다.

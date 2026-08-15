@@ -113,7 +113,7 @@ export function SettingsPage() {
       <header className="settings-page-intro">
         <div className="settings-page-intro__copy">
           <h1>Settings</h1>
-          <p>프로필과 추천 환경을 관리하세요.</p>
+          <p>프로필과 기록 자가진단 기준을 관리하세요.</p>
         </div>
       </header>
 
@@ -159,7 +159,7 @@ export function SettingsPage() {
             <section className="settings-form-card">
               <header>
                 <span className="settings-section-icon"><UserRound size={20} /></span>
-                <div><h2>개인정보</h2><p>추천, 업적, 크루 프로필에 사용되는 기본 정보입니다.</p></div>
+                <div><h2>개인정보</h2><p>활동 예시, 업적, 크루 프로필에 사용되는 기본 정보입니다.</p></div>
               </header>
               <form className="form-grid" onSubmit={submit}>
                 <label className="field"><span>닉네임</span><input maxLength={24} value={profile.nickname} onChange={(e) => update('nickname', e.target.value)} /></label>
@@ -193,18 +193,18 @@ export function SettingsPage() {
               <span className="settings-summary-icon"><Target size={27} /></span>
               <h2>현재 목표</h2>
               <strong>{profile.careerInterest || '목표 미설정'}</strong>
-              <p>경험과 추천 활동이 이 목표를 기준으로 연결됩니다.</p>
+              <p>경험 기록과 활동 아이디어 예시를 살펴볼 때 참고하는 목표입니다.</p>
               <div><span>Study / Play</span><strong>{profile.studyRatio}:{100 - profile.studyRatio}</strong></div>
             </section>
 
             <section className="settings-form-card">
               <header>
                 <span className="settings-section-icon"><Target size={20} /></span>
-                <div><h2>목표설정</h2><p>진로 방향과 추천 활동의 균형을 조정하세요.</p></div>
+                <div><h2>목표설정</h2><p>진로 방향과 자가진단 참고 비율을 조정하세요.</p></div>
               </header>
               <form className="form-grid" onSubmit={submit}>
                 <label className="field field--wide"><span>관심 직무 · 진로</span><input maxLength={120} value={profile.careerInterest} onChange={(e) => update('careerInterest', e.target.value)} placeholder="예: 데이터 분석, UX 디자인" /></label>
-                <label className="field field--wide"><span>추천에 반영할 관심사</span><input value={hobbies} onChange={(e) => setHobbies(e.target.value)} placeholder="쉼표로 구분해 입력하세요" /></label>
+                <label className="field field--wide"><span>활동 예시에 참고할 관심사</span><input value={hobbies} onChange={(e) => setHobbies(e.target.value)} placeholder="쉼표로 구분해 입력하세요" /></label>
                 <div className="ratio-setting field--wide">
                   <div><SlidersHorizontal size={18} /><span>Study / Play 비율</span><strong>{profile.studyRatio}:{100 - profile.studyRatio}</strong></div>
                   <input type="range" min="0" max="100" step="5" value={profile.studyRatio} onChange={(e) => update('studyRatio', Number(e.target.value))} />

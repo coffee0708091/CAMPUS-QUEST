@@ -6,11 +6,13 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "check:bundle": "node scripts/check-client-bundle.mjs",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
-    "test": "vitest run",
+    "test": "vitest run src",
+    "test:e2e": "playwright test",
     "typecheck": "tsc --noEmit",
-    "check": "npm run lint && npm run typecheck && npm run test && npm run build"
+    "check": "npm run lint && npm run typecheck && npm run test && npm run build && npm run check:bundle"
   },
   "dependencies": {
     "@supabase/supabase-js": "2.110.8",
@@ -21,6 +23,7 @@
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.62.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
     "@vitejs/plugin-react": "latest",
@@ -30,7 +33,7 @@
     "globals": "17.4.0",
     "typescript": "latest",
     "typescript-eslint": "8.67.0",
-    "vitest": "4.1.10",
-    "vite": "latest"
+    "vite": "8.2.1",
+    "vitest": "4.1.10"
   }
 }

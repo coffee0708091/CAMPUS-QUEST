@@ -18,7 +18,7 @@ export function GoalPlanner({ goal }: { goal: Goal }) {
       <span>{item.label}</span>
       {item.source === 'ai' && (
         <small>
-          <Sparkles size={12} /> AI 제안
+          <Sparkles size={12} /> 제안 항목
         </small>
       )}
     </button>

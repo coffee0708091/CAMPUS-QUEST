@@ -95,7 +95,7 @@ try {
     });
     const edgeBody = await edgeResponse.json();
     assert.equal(edgeResponse.status, 503);
-    assert.equal(edgeBody.error?.code, 'PROVIDER_NOT_CONFIGURED');
+    assert.equal(edgeBody.error?.code, 'AI_NOT_CONFIGURED');
     const jobs = ok(await admin
       .from('analysis_jobs')
       .select('id')

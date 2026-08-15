@@ -121,9 +121,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
 
     setCurrentPage('home');
-    setOnboardingOpenState(
-      window.localStorage.getItem(userStorageKey(ONBOARDING_KEY, userId)) !== 'true',
-    );
+    setOnboardingOpenState(false);
 
     const candidateKey = userStorageKey(ACTIVE_CANDIDATE_KEY, userId);
     const candidateId = window.sessionStorage.getItem(candidateKey);
@@ -156,6 +154,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
       active = false;
     };
   }, [userId]);
+
+  useEffect(() => {
+    if (!userId || !profileQuery.isSuccess) return;
+    setOnboardingOpenState(
+      window.localStorage.getItem(userStorageKey(ONBOARDING_KEY, userId)) !== 'true',
+    );
+  }, [profileQuery.isSuccess, userId]);
 
   const navigateToRecorder = useCallback(() => {
     setModalOpen(false);

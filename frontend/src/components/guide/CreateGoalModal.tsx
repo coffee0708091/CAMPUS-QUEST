@@ -46,7 +46,7 @@ export function CreateGoalModal({ open, onClose }: { open: boolean; onClose: () 
   };
 
   return (
-    <Modal open={open} onClose={onClose} title="새 목표 설정" description="목표를 입력하면 기존 경험을 바탕으로 필수·선택 리스트를 구성합니다.">
+    <Modal open={open} onClose={onClose} title="새 목표 설정" description="목표·영역과 프로젝트 기록 유무를 바탕으로 자가진단용 예시 체크리스트를 만듭니다.">
       <form className="form-grid" onSubmit={submit}>
         <label className="field field--wide">
           <span>목표 *</span>

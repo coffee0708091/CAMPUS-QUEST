@@ -70,7 +70,7 @@ export function SignUpPage() {
       </section>
 
       <section className='signup-card'>
-        <header><span>WELCOME</span><h2>회원가입</h2><p>나에게 맞는 경험을 추천받기 위한 기본 정보를 입력해주세요.</p></header>
+        <header><span>WELCOME</span><h2>회원가입</h2><p>프로필과 활동 예시를 구성할 기본 정보를 입력해주세요.</p></header>
         <form onSubmit={submit} noValidate>
           <div className='signup-field-row'>
             <label><span>이름</span><div><UserRound size={17}/><input value={name} onChange={(event)=>setName(event.target.value)} placeholder='홍길동' autoComplete='name'/></div></label>

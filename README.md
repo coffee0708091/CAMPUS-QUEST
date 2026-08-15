@@ -5,7 +5,7 @@
 ## 현재 상태
 
 - 프론트엔드: Supabase Auth, PostgreSQL RPC/RLS, Private Storage, Edge Function 연결
-- 백엔드: `001`~`010` 마이그레이션, OpenAI Responses 기반 경험 정리, durable job/ticket, 개인정보 수명주기, Storage 정리 outbox
+- 백엔드: 13개 순차 마이그레이션, OpenAI Responses 기반 경험 정리, 서버 업적·공개 수명주기·크루 랭킹, durable job/ticket, 개인정보 수명주기, Storage 정리 outbox
 - 검증: 실제 로컬 PostgreSQL 마이그레이션, Auth/RLS/RPC/Private Storage/Edge Function E2E, 브라우저 주요 흐름, TypeScript 프로덕션 빌드
 - 미실행: 운영 Supabase 링크, 실제 secret 설정, 원격 배포
 
@@ -15,10 +15,10 @@ Docker가 실행 중이어야 합니다.
 
 ```bash
 cd backend
-npx supabase@latest start
-npx supabase@latest db reset
+npx supabase@2.114.0 start
+npx supabase@2.114.0 db reset
 cp supabase/functions/.env.example supabase/functions/.env.local
-npx supabase@latest functions serve --env-file supabase/functions/.env.local
+npx supabase@2.114.0 functions serve --env-file supabase/functions/.env.local
 ```
 
 다른 터미널에서 `supabase start` 출력의 API URL과 anon key를 `frontend/.env.local`에 넣습니다.
@@ -46,6 +46,6 @@ AI 정리까지 실행하려면 `backend/supabase/functions/.env.local`에 `OPEN
 4. `organize-experience`, `cleanup-storage-outbox` 배포
 5. Auth Site URL과 Redirect URL을 실제 프론트 도메인으로 설정
 6. Storage cleanup과 AI drain을 호출할 service-role scheduler 구성
-7. 프론트 호스트에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 설정
+7. 프론트 호스트에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 설정 (`service_role`은 금지)
 
 계약과 신뢰 경계는 [backend/docs/golden-path.md](backend/docs/golden-path.md)를 기준으로 합니다.

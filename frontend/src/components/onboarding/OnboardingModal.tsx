@@ -64,7 +64,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
       open={open}
       onClose={onClose}
       title="CQ 시작하기"
-      description="나에게 맞는 경험 추천과 업적 기준을 설정합니다."
+      description="기본 프로필과 기록 기반 자가진단 기준을 설정합니다."
       width="lg"
       closeOnBackdrop={false}
     >
@@ -81,7 +81,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
               <span className="onboarding-step__icon">👋</span>
               <div>
                 <h3>먼저 기본 정보를 알려주세요.</h3>
-                <p>닉네임과 학교 정보는 프로필 및 활동 추천에 사용됩니다.</p>
+                <p>닉네임과 학교 정보는 프로필 및 활동 예시 구성에 사용됩니다.</p>
               </div>
             </div>
             <div className="form-grid">
@@ -185,7 +185,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
             <div className="info-callout">
               <Sparkles size={18} />
               <span>
-                STUDY가 {STUDY_DETAIL_THRESHOLD}% 이상이면 전공·취업 관련 정보를 추가로 받아 더 구체적인 활동을 추천합니다.
+                STUDY가 {STUDY_DETAIL_THRESHOLD}% 이상이면 전공·취업 관련 정보를 추가로 받아 활동 예시를 구성합니다.
               </span>
             </div>
           </section>
@@ -197,7 +197,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
               <span className="onboarding-step__icon">🎯</span>
               <div>
                 <h3>학업과 진로 방향을 조금 더 알려주세요.</h3>
-                <p>이 정보는 자격증, 교내·교외 활동, 포트폴리오 가이드를 만드는 데 사용됩니다.</p>
+                <p>이 정보는 기록 기반 자가진단과 활동 아이디어 예시에 사용됩니다.</p>
               </div>
             </div>
             <div className="form-grid">
@@ -245,6 +245,7 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
           </div>
           {step < totalSteps ? (
             <Button
+              key="onboarding-next"
               type="button"
               icon={<ArrowRight size={17} />}
               onClick={() => setStep((value) => value + 1)}
@@ -253,7 +254,12 @@ export function OnboardingModal({ open, onClose }: OnboardingModalProps) {
               다음
             </Button>
           ) : (
-            <Button type="submit" icon={<Check size={17} />} disabled={submitting}>
+            <Button
+              key="onboarding-submit"
+              type="submit"
+              icon={<Check size={17} />}
+              disabled={submitting}
+            >
               {submitting ? '저장 중…' : '시작하기'}
             </Button>
           )}

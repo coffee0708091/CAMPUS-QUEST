@@ -125,6 +125,7 @@ const rpcMessages: Record<string, string> = {
 };
 
 const ORGANIZE_PRODUCT = 'basic';
+const PRECISION_PRODUCT_ENABLED = import.meta.env.VITE_ENABLE_PRECISION_PRODUCT === 'true';
 const MAX_ORGANIZE_POLLS = 8;
 const ORGANIZE_REQUEST_PREFIX = 'cq-organize-request-v1';
 const volatileRequestIds = new Map<string, string>();
@@ -240,6 +241,13 @@ export async function organizeExperience(
   experienceId: string,
   productKey: 'basic' | 'precision' = ORGANIZE_PRODUCT,
 ) {
+  if (productKey === 'precision' && !PRECISION_PRODUCT_ENABLED) {
+    throw new CampusQuestApiError(
+      '정밀 분석 상품은 현재 출시 버전에서 제공하지 않습니다.',
+      'FEATURE_NOT_AVAILABLE',
+      experienceId,
+    );
+  }
   const clientRequestId = stableOrganizeRequestId(experienceId, productKey);
   for (let attempt = 0; attempt < MAX_ORGANIZE_POLLS; attempt += 1) {
     const { data, error } = await requireSupabase().functions.invoke<OrganizeResponse>(

@@ -46,6 +46,7 @@ type ErrorCode =
   | "RATE_LIMIT_EXCEEDED"
   | "QUEUE_LIMIT_EXCEEDED"
   | "TICKET_POLICY_MISMATCH"
+  | "AI_NOT_CONFIGURED"
   | "INTERNAL_ERROR"
   | ProviderErrorCode;
 
@@ -171,6 +172,7 @@ const ERROR_MESSAGES: Record<ErrorCode, string> = {
   QUEUE_LIMIT_EXCEEDED:
     "분석 대기열이 가득 찼습니다. 잠시 후 다시 시도해주세요.",
   TICKET_POLICY_MISMATCH: "분석 상품의 티켓 정책을 확인할 수 없습니다.",
+  AI_NOT_CONFIGURED: "AI 설정이 없어 분석 요청을 시작하지 않았습니다.",
   PROVIDER_NOT_CONFIGURED: "AI 분석을 지금 시작할 수 없습니다.",
   PROVIDER_KEY_INVALID: "AI 분석을 지금 시작할 수 없습니다.",
   PROVIDER_CREDIT_EXHAUSTED: "AI 분석을 지금 시작할 수 없습니다.",
@@ -261,6 +263,7 @@ function statusForCode(code: ErrorCode): number {
     RATE_LIMIT_EXCEEDED: 429,
     QUEUE_LIMIT_EXCEEDED: 429,
     TICKET_POLICY_MISMATCH: 503,
+    AI_NOT_CONFIGURED: 503,
     FILE_TOO_LARGE: 413,
     UNSUPPORTED_FILE: 415,
     ATTACHMENT_NOT_FOUND: 422,
@@ -332,6 +335,7 @@ function failureClassForCode(code: ErrorCode): FailureClass {
   if (
     [
       "PROVIDER_NOT_CONFIGURED",
+      "AI_NOT_CONFIGURED",
       "PROVIDER_KEY_INVALID",
       "PROVIDER_CREDIT_EXHAUSTED",
       "PROVIDER_MODEL_INVALID",
@@ -683,7 +687,6 @@ async function recordAiOpsEvent(
     if (!error) return;
   }
   console.error("AI ops event 기록 실패", {
-    job_id: event.jobId,
     event_type: event.eventType,
   });
 }
@@ -843,7 +846,6 @@ async function failLegacyProcessing(
   const appError = appErrorFromRpc(data, "INTERNAL_ERROR");
   if (error || appError) {
     console.error("legacy processing fail RPC 실패", {
-      job_id: lease.jobId,
       code: error ? "RPC_ERROR" : appError?.code,
     });
   }
@@ -865,7 +867,6 @@ async function failAnalysisJob(
   );
   if (failError) {
     console.error("analysis job fail RPC 실패", {
-      job_id: lease.jobId,
       code: "RPC_ERROR",
     });
     return {
@@ -1033,7 +1034,6 @@ async function settleJob(
   }
   if (error) {
     console.error("analysis job settle RPC 실패", {
-      job_id: lease.jobId,
       code: "RPC_ERROR",
     });
     return {
@@ -1047,7 +1047,6 @@ async function settleJob(
   const appError = appErrorFromRpc(data, "INTERNAL_ERROR");
   if (appError) {
     console.error("analysis job settle RPC 거부", {
-      job_id: lease.jobId,
       code: appError.code,
     });
     return {
@@ -1127,7 +1126,6 @@ async function storeAnalysisResult(
     }
   }
   console.error("analysis result 저장 응답 확인 실패", {
-    job_id: lease.jobId,
     code: "RPC_ERROR",
   });
   return "pending";
@@ -1178,7 +1176,6 @@ async function restoreLegacyAttempt(
     .maybeSingle();
   if (error || !data) {
     console.error("legacy processing attempt 복구 실패", {
-      experience_id: experience.id,
       code: error ? "UPDATE_ERROR" : "STATE_CHANGED",
     });
   }
@@ -1255,7 +1252,6 @@ async function processLegacyRequest(
     const completeAppError = appErrorFromRpc(completed, "INVALID_STATE");
     if (completeAppError) throw completeAppError;
     console.info("legacy analysis provider completed", {
-      request_id: requestId,
       provider_attempts: result.providerAttempts,
       input_tokens: result.usage.inputTokens,
       output_tokens: result.usage.outputTokens,
@@ -1362,11 +1358,13 @@ async function processLeasedJob(
 
     providerConfig = getProviderConfig(undefined, lease.productKey);
     if (!providerConfig) {
-      throw new ProviderError(
-        "PROVIDER_NOT_CONFIGURED",
+      throw new AppError(
+        "AI_NOT_CONFIGURED",
         "AI provider 설정 누락",
+        503,
         false,
         "provider_configuration",
+        lease.jobId,
       );
     }
 
@@ -1440,7 +1438,6 @@ async function processLeasedJob(
     completedExperience(completed, lease.experienceId);
 
     console.info("analysis provider completed", {
-      job_id: lease.jobId,
       provider_attempts: result.providerAttempts,
       input_tokens: result.usage.inputTokens,
       output_tokens: result.usage.outputTokens,
@@ -1524,7 +1521,6 @@ async function leaseSpecificJob(
   });
   if (error) {
     console.error("analysis job fast-path lease 실패", {
-      job_id: jobId,
       code: "RPC_ERROR",
     });
     return null;
@@ -1764,7 +1760,7 @@ Deno.serve(async (req) => {
       const providerConfig = getProviderConfig(undefined, productKey);
       if (!providerConfig) {
         throw new AppError(
-          "PROVIDER_NOT_CONFIGURED",
+          "AI_NOT_CONFIGURED",
           "AI provider 설정 누락",
           503,
           false,
