@@ -220,7 +220,7 @@ export interface Goal {
   optional: ChecklistItem[];
 }
 
-export interface RankingEntry {
+export interface PersonalRankingEntry {
   id: string;
   rank: number;
   name: string;
@@ -229,4 +229,14 @@ export interface RankingEntry {
   achievements: number;
   records: number;
   isCurrent: boolean;
+}
+
+export interface CrewRankingEntry {
+  id: string;
+  rank: number;
+  name: string;
+  score: number;
+  memberCount: number;
+  completedExperiences: number;
+  isJoined: boolean;
 }

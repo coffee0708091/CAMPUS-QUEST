@@ -266,11 +266,6 @@ try {
     .eq('id', publication.staged_snapshot_id), '철회 후 외부 조회');
   assert.equal(withdrawnSnapshot.length, 0);
 
-  ok(await client.rpc('trash_experience', {
-    p_experience_id: manual.experience.id,
-    p_expected_version: withdrawn.version,
-  }), '경험 휴지통');
-
   const crew = ok(await client.rpc('create_crew', {
     p_name: 'E2E Crew',
     p_description: '로컬 통합 검증 크루',
@@ -303,6 +298,22 @@ try {
 
   const rankings = ok(await client.rpc('list_personal_rankings', { p_limit: 15 }), '랭킹 조회');
   assert(rankings.some((row) => row.id === userId && row.is_current));
+  const crewRankings = ok(
+    await client.rpc('list_crew_rankings', { p_limit: 15 }),
+    '크루 랭킹 조회',
+  );
+  const crewRanking = crewRankings.find((row) => row.crew_id === crew.crew.id);
+  assert(crewRanking, '생성한 크루가 크루 랭킹에 있어야 합니다.');
+  assert.equal(crewRanking.crew_rank, 1);
+  assert.equal(crewRanking.member_count, 1);
+  assert.equal(crewRanking.completed_experience_count, 1);
+  assert(crewRanking.crew_score > 0);
+  assert.equal(crewRanking.is_joined, true);
+
+  ok(await client.rpc('trash_experience', {
+    p_experience_id: manual.experience.id,
+    p_expected_version: withdrawn.version,
+  }), '경험 휴지통');
 
   console.log(
     `local-api-e2e: Auth/RLS/RPC/Storage/Publication${process.env.CQ_CHECK_EDGE_FAILURE === '1' ? '/Edge' : ''} 검증 통과`,

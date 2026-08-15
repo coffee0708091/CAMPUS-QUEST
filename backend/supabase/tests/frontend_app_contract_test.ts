@@ -14,6 +14,7 @@ const MIGRATIONS = [
   "../migrations/202607300010_frontend_app_contract.sql",
   "../migrations/20260815153217_achievements_single_source.sql",
   "../migrations/20260816100000_publication_user_flow.sql",
+  "../migrations/20260816110000_crew_rankings.sql",
 ].map((path) => new URL(path, import.meta.url));
 
 const USER_A = "11111111-1111-4111-8111-111111111111";
@@ -135,6 +136,15 @@ Deno.test("010-011: frontend contracts and server achievement progress", async (
         'active',
         1,
         false
+      );
+
+      insert into public.score_events (
+        user_id, experience_id, event_type, points
+      ) values (
+        '${USER_A}',
+        '33333333-3333-4333-8333-333333333333',
+        'experience_confirmed',
+        20
       );
     `);
 
@@ -433,6 +443,26 @@ Deno.test("010-011: frontend contracts and server achievement progress", async (
       rankings.rows.map((row) => [row.name, row.is_current]),
       [["새 이름", false], ["둘째", true]],
     );
+
+    const crewRanking = await one<{
+      crew_rank: number;
+      crew_score: number;
+      member_count: number;
+      completed_experience_count: number;
+      is_joined: boolean;
+    }>(
+      db,
+      `select crew_rank, crew_score, member_count,
+              completed_experience_count, is_joined
+       from list_crew_rankings(15)
+       where crew_id = $1`,
+      [crew.result.crew.id],
+    );
+    assertEquals(crewRanking.crew_rank, 1);
+    assertEquals(crewRanking.crew_score > 0, true);
+    assertEquals(crewRanking.member_count, 2);
+    assertEquals(crewRanking.completed_experience_count, 1);
+    assertEquals(crewRanking.is_joined, true);
   } finally {
     await db.close();
   }

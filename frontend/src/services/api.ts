@@ -5,13 +5,14 @@ import type {
   ActivityType,
   CandidateExperience,
   Crew,
+  CrewRankingEntry,
   ConfirmExperienceInput,
   DraftAttachmentInput,
   DraftInput,
   EvidenceType,
   ExperienceCard,
   Goal,
-  RankingEntry,
+  PersonalRankingEntry,
   ReservedUpload,
   UserProfile,
   UserProgress,
@@ -843,7 +844,7 @@ export async function toggleGoalItem(goalId: string, itemId: string) {
   return data;
 }
 
-export async function listPersonalRankings(): Promise<RankingEntry[]> {
+export async function listPersonalRankings(): Promise<PersonalRankingEntry[]> {
   const { data, error } = await requireSupabase().rpc('list_personal_rankings', {
     p_limit: 15,
   });
@@ -857,5 +858,21 @@ export async function listPersonalRankings(): Promise<RankingEntry[]> {
     achievements: Number(row.achievements ?? 0),
     records: Number(row.records ?? 0),
     isCurrent: Boolean(row.is_current),
+  }));
+}
+
+export async function listCrewRankings(): Promise<CrewRankingEntry[]> {
+  const { data, error } = await requireSupabase().rpc('list_crew_rankings', {
+    p_limit: 15,
+  });
+  rpcError(error, '크루 랭킹을 불러오지 못했습니다.');
+  return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+    id: String(row.crew_id),
+    rank: Number(row.crew_rank),
+    name: String(row.crew_name),
+    score: Number(row.crew_score ?? 0),
+    memberCount: Number(row.member_count ?? 0),
+    completedExperiences: Number(row.completed_experience_count ?? 0),
+    isJoined: Boolean(row.is_joined),
   }));
 }

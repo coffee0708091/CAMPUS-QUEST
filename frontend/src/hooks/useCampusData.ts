@@ -8,6 +8,7 @@ import {
   getAchievementProgress,
   getUserProgress,
   listArchiveExperiences,
+  listCrewRankings,
   listCrews,
   listGoals,
   listPersonalRankings,
@@ -59,6 +60,10 @@ export function useAchievementsQuery() {
 
 export function usePersonalRankingsQuery() {
   return useCampusQuery('personal-rankings', listPersonalRankings);
+}
+
+export function useCrewRankingsQuery() {
+  return useCampusQuery('crew-rankings', listCrewRankings);
 }
 
 function useInvalidateCampusData() {
