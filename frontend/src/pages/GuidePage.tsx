@@ -107,10 +107,6 @@ function PastPathway() {
   const radarScores = scoreSkills(state.experiences);
   const currentPoints = radarScores.map((value, index) => radarPoint(value, index)).join(' ');
   const targetPoints = radarSkills.map((skill, index) => radarPoint(skill.target, index)).join(' ');
-  const fit = Math.round(radarScores.reduce(
-    (sum, value, index) => sum + Math.min(value, radarSkills[index].target) / radarSkills[index].target,
-    0,
-  ) / radarSkills.length * 100);
   const selectedScores = active ? scoreSkills([active]) : [0, 0, 0, 0, 0, 0];
   const strongest = active ? radarSkills[selectedScores.indexOf(Math.max(...selectedScores))]?.label : undefined;
 
@@ -172,7 +168,7 @@ function PastPathway() {
         </article>
 
         <aside className="pathways-radar-panel">
-          <header><div><h2>경험 · 역량 · 진로 분석</h2><p>{career}</p></div><strong>{fit}%<small>FIT</small></strong></header>
+          <header><div><h2>경험 · 역량 · 진로 분석</h2><p>{career}</p></div></header>
           <div className="pathways-radar-chart">
             <svg viewBox="0 0 360 300" role="img" aria-label="진로 역량 레이더 차트">
               {[20, 40, 60, 80, 100].map((level) => <polygon key={level} points={radarSkills.map((_, index) => radarPoint(level, index)).join(' ')} className="radar-grid" />)}

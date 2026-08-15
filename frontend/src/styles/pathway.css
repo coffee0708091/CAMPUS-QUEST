@@ -25,7 +25,7 @@
 }
 
 .pathway-page__title {
-  transform: translateY(-70px);
+  transform: translateY(-64px);
 }
 
 .pathway-page__title > div {
@@ -35,7 +35,7 @@
 .pathway-page__title p {
   margin-top: 7px;
   color: #74716c;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .pathway-page__icon {
@@ -52,14 +52,14 @@
 
 .pathway-page__header span:not(.pathway-page__icon) {
   color: #8663dc;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 850;
   letter-spacing: 1.7px;
 }
 
 .pathway-page__header h1 {
   overflow: hidden;
-  font-size: 26px;
+  font-size: 29px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -0.65px;
@@ -83,7 +83,7 @@
   padding: 8px 24px;
   border-radius: 9px;
   color: #777d88;
-  font-size: 11px;
+  font-size: 14px;
   font-weight: 800;
   transition: color 160ms ease, background 160ms ease, box-shadow 160ms ease;
 }
@@ -123,7 +123,7 @@
 
 .pathway-kicker {
   color: #8060d7;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
   letter-spacing: 1.5px;
 }
@@ -131,7 +131,7 @@
 .pathway-panel__heading h2,
 .pathway-goal-summary h2 {
   margin-top: 6px;
-  font-size: clamp(19px, 2.2vw, 26px);
+  font-size: clamp(22px, 2.2vw, 29px);
   letter-spacing: -0.7px;
 }
 
@@ -139,7 +139,7 @@
 .pathway-goal-summary p {
   margin-top: 6px;
   color: #777d87;
-  font-size: 10px;
+  font-size: 14px;
   line-height: 1.55;
 }
 
@@ -150,7 +150,7 @@
 .pathway-filters label > span {
   padding-left: 2px;
   color: #8b9099;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -163,7 +163,7 @@
   color: #555b65;
   background: #fff;
   font: inherit;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 700;
 }
 
@@ -197,12 +197,12 @@
   border-radius: 8px;
   color: #7655d2;
   background: #f0ebff;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
 }
 
-.pathway-section-heading h3 { font-size: 14px; }
-.pathway-section-heading small { color: #9499a2; font-size: 8px; }
+.pathway-section-heading h3 { font-size: 17px; }
+.pathway-section-heading small { color: #9499a2; font-size: 12px; }
 
 .pathway-timeline {
   display: grid;
@@ -252,18 +252,18 @@
   flex-direction: column;
   gap: 2px;
   color: #8d929b;
-  font-size: 7px;
+  font-size: 11px;
 }
 
 .pathway-timeline__meta > span { color: #7453cf; font-weight: 800; }
-.pathway-timeline h4 { margin-top: 7px; font-size: 11px; line-height: 1.35; }
+.pathway-timeline h4 { margin-top: 7px; font-size: 14px; line-height: 1.35; }
 
 .pathway-timeline p {
   margin-top: 5px;
   display: -webkit-box;
   overflow: hidden;
   color: #7e848e;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.45;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
@@ -273,7 +273,7 @@
   margin-top: 7px;
   display: block;
   color: #7655d2;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 850;
 }
 
@@ -300,26 +300,26 @@
   color: #8a9099;
 }
 
-.pathway-archive-card__top > span { display: flex; align-items: center; gap: 6px; font-size: 8px; font-weight: 800; }
+.pathway-archive-card__top > span { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; }
 .pathway-archive-card--study .pathway-archive-card__top > span { color: #4c83dc; }
 .pathway-archive-card--play .pathway-archive-card__top > span { color: #e5893f; }
 .pathway-archive-card--community .pathway-archive-card__top > span { color: #4ba587; }
 .pathway-archive-card--project .pathway-archive-card__top > span { color: #7757d0; }
 .pathway-archive-card--career .pathway-archive-card__top > span { color: #c95c82; }
-.pathway-archive-card h4 { margin-top: 16px; font-size: 12px; }
+.pathway-archive-card h4 { margin-top: 16px; font-size: 15px; }
 
 .pathway-archive-card p {
   margin-top: 6px;
   display: -webkit-box;
   overflow: hidden;
   color: #7b818b;
-  font-size: 8px;
+  font-size: 12px;
   line-height: 1.5;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
 }
 
-.pathway-archive-card time { margin-top: auto; padding-top: 12px; color: #a0a4ab; font-size: 7px; }
+.pathway-archive-card time { margin-top: auto; padding-top: 12px; color: #a0a4ab; font-size: 11px; }
 
 .pathway-intelligence__content {
   display: grid;
@@ -340,12 +340,12 @@
   justify-content: center;
   border-radius: 50%;
   color: #fff;
-  font-size: 10px;
+  font-size: 13px;
   font-weight: 750;
   mix-blend-mode: multiply;
 }
 
-.pathway-venn > span strong { margin-top: 3px; font-size: 17px; }
+.pathway-venn > span strong { margin-top: 3px; font-size: 20px; }
 .pathway-venn__study { top: 0; left: 81px; background: rgba(85, 143, 231, 0.77); }
 .pathway-venn__people { bottom: 0; left: 31px; background: rgba(96, 184, 154, 0.77); }
 .pathway-venn__action { right: 31px; bottom: 0; background: rgba(239, 148, 73, 0.77); }
@@ -356,14 +356,14 @@
   top: 94px;
   left: 132px;
   color: #fff;
-  font-size: 11px;
+  font-size: 14px;
   letter-spacing: 0.5px;
 }
 
-.pathway-intelligence__summary h4 { max-width: 470px; margin-top: 8px; font-size: 17px; line-height: 1.45; }
-.pathway-intelligence__summary p { max-width: 520px; margin-top: 8px; color: #747a84; font-size: 9px; line-height: 1.65; }
+.pathway-intelligence__summary h4 { max-width: 470px; margin-top: 8px; font-size: 20px; line-height: 1.45; }
+.pathway-intelligence__summary p { max-width: 520px; margin-top: 8px; color: #747a84; font-size: 13px; line-height: 1.65; }
 .pathway-intelligence__summary ul { margin-top: 14px; display: grid; gap: 7px; list-style: none; }
-.pathway-intelligence__summary li { display: flex; align-items: center; gap: 7px; color: #585e68; font-size: 9px; }
+.pathway-intelligence__summary li { display: flex; align-items: center; gap: 7px; color: #585e68; font-size: 13px; }
 .pathway-intelligence__summary li svg { padding: 2px; border-radius: 50%; color: #fff; background: #7453cf; }
 
 .pathway-empty {
@@ -379,8 +379,8 @@
   background: #fafbfc;
 }
 
-.pathway-empty strong { color: #5e646e; font-size: 11px; }
-.pathway-empty span { font-size: 8px; }
+.pathway-empty strong { color: #5e646e; font-size: 14px; }
+.pathway-empty span { font-size: 11px; }
 
 .pathway-goal-summary {
   min-height: 220px;
@@ -429,10 +429,10 @@
   flex-direction: column;
   align-items: center;
   color: #8b909a;
-  font-size: 8px;
+  font-size: 12px;
 }
 
-.pathway-progress-ring strong { color: #5f3fb6; font-size: 25px; }
+.pathway-progress-ring strong { color: #5f3fb6; font-size: 28px; }
 
 .pathway-goal-summary__score > div:last-child {
   min-width: 86px;
@@ -443,10 +443,10 @@
   justify-content: center;
   border-left: 1px solid #e4dfef;
   color: #858a94;
-  font-size: 8px;
+  font-size: 12px;
 }
 
-.pathway-goal-summary__score > div:last-child strong { color: #262b33; font-size: 22px; }
+.pathway-goal-summary__score > div:last-child strong { color: #262b33; font-size: 25px; }
 
 .pathway-future-grid {
   display: grid;
@@ -456,7 +456,7 @@
 
 .pathway-skill-list { display: grid; gap: 17px; }
 
-.pathway-skill > div:first-child { margin-bottom: 7px; display: flex; justify-content: space-between; gap: 12px; font-size: 9px; }
+.pathway-skill > div:first-child { margin-bottom: 7px; display: flex; justify-content: space-between; gap: 12px; font-size: 12px; }
 .pathway-skill > div:first-child span { color: #858b95; font-weight: 800; }
 .pathway-skill__track { height: 7px; overflow: hidden; border-radius: 99px; background: #edf0f3; }
 .pathway-skill__fill { height: 100%; display: block; border-radius: inherit; }
@@ -477,8 +477,8 @@
 }
 
 .pathway-skill-card__tip p { display: flex; flex-direction: column; gap: 2px; }
-.pathway-skill-card__tip strong { color: #5a3cad; font-size: 9px; }
-.pathway-skill-card__tip span { color: #7c748f; font-size: 8px; }
+.pathway-skill-card__tip strong { color: #5a3cad; font-size: 12px; }
+.pathway-skill-card__tip span { color: #7c748f; font-size: 12px; }
 
 .pathway-activity-list { display: grid; gap: 8px; }
 
@@ -502,13 +502,13 @@
   border-radius: 9px;
   color: #e18439;
   background: #fff0e2;
-  font-size: 8px;
+  font-size: 11px;
   font-weight: 900;
 }
 
 .pathway-activity-list article > div { min-width: 0; }
-.pathway-activity-list strong { display: block; overflow: hidden; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
-.pathway-activity-list p { margin-top: 4px; display: -webkit-box; overflow: hidden; color: #858a94; font-size: 8px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
+.pathway-activity-list strong { display: block; overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
+.pathway-activity-list p { margin-top: 4px; display: -webkit-box; overflow: hidden; color: #858a94; font-size: 12px; line-height: 1.4; -webkit-box-orient: vertical; -webkit-line-clamp: 1; }
 .pathway-activity-list svg { color: #a0a5ae; }
 
 .pathway-outline-action {
@@ -523,7 +523,7 @@
   border-radius: 10px;
   color: #704fca;
   background: #faf8ff;
-  font-size: 9px;
+  font-size: 12px;
   font-weight: 800;
 }
 
@@ -557,7 +557,7 @@
   .pathway-archive-grid { grid-template-columns: 1fr; }
   .pathway-archive-card { min-height: 138px; }
   .pathway-venn { width: 260px; transform: scale(0.9); transform-origin: center; }
-  .pathway-intelligence__summary h4 { font-size: 15px; }
+  .pathway-intelligence__summary h4 { font-size: 18px; }
   .pathway-goal-summary { padding: 22px 18px; grid-template-columns: 1fr; }
   .pathway-goal-summary__score { justify-content: center; }
   .pathway-progress-ring { width: 124px; height: 124px; }
@@ -565,7 +565,7 @@
 }
 
 @media (max-width: 390px) {
-  .pathway-page__header h1 { font-size: 16px; }
+  .pathway-page__header h1 { font-size: 19px; }
   .pathway-page__icon { width: 38px; height: 38px; }
   .pathway-filters { flex-direction: column; }
   .pathway-section-heading { align-items: flex-start; }
@@ -616,7 +616,7 @@
 .pathway-empty--button:focus-visible { outline-color: rgba(62, 109, 181, 0.28); }
 
 .pathway-panel__heading {
-  border: 1px solid #e6ddd3;
+  border: 1px solid #e3ddd5;
   background: linear-gradient(110deg, #edf4fc, #fffcf8 58%, #fff0e7);
 }
 
@@ -685,6 +685,12 @@
   background: transparent;
   box-shadow: none;
   isolation: auto;
+  animation: pathway-tab-enter 180ms ease-out;
+}
+
+@keyframes pathway-tab-enter {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .pathway-tabs {
@@ -707,11 +713,11 @@
 .pathway-tabs button {
   min-height: 38px;
   padding: 7px 14px;
-  border: 1px solid #e3ddd5;
+  border: 1px solid #e6ddd3;
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
-  font-size: 12px;
+  font-size: 17px;
   font-weight: 700;
 }
 
@@ -722,8 +728,42 @@
 }
 
 .pathway-tabs button.is-active {
+  border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
   box-shadow: none;
+}
+
+/* Keep both Pathways tab introductions aligned with Archive's record header. */
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) {
+  width: 100%;
+  min-height: 96px;
+  margin: 0;
+  padding-left: 20px;
+}
+
+.pathway-tabs-shell .pathways-career-head > span,
+.pathway-tabs-shell .pathways-future-head::before {
+  display: block;
+  margin: 0;
+  color: #3e6db5;
+  font-size: 12px;
+  font-weight: 850;
+  letter-spacing: 1.35px;
+}
+
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) h1 {
+  margin-top: 7px;
+  color: #292927;
+  font-size: clamp(26px, 3vw, 33px);
+  line-height: normal;
+  letter-spacing: -.8px;
+}
+
+.pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) p {
+  margin-top: 7px;
+  color: #77716c;
+  font-size: 14px;
+  line-height: 1.6;
 }
 
 @media (max-width: 760px) {
@@ -737,6 +777,7 @@
   }
 
   .pathway-tabs-shell {
+    min-height: 620px;
     margin-top: 40px;
     padding: 12px;
   }
@@ -750,5 +791,9 @@
 
   .pathway-tabs button {
     min-height: 40px;
+  }
+
+  .pathway-tabs-shell :is(.pathways-career-head, .pathways-future-head) {
+    padding-left: 0;
   }
 }

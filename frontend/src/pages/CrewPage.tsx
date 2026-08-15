@@ -52,8 +52,10 @@ export function CrewPage() {
   return (
     <div className="crew-figma">
       <header className="crew-figma__intro">
-        <h1>Crew</h1>
-        <p>관심사를 공유하는 친구들과 함께하세요.</p>
+        <div className="crew-figma__intro-copy">
+          <h1>Crew</h1>
+          <p>관심사를 공유하는 친구들과 함께하세요.</p>
+        </div>
       </header>
 
       <div className="crew-tabs-shell crew-tabs-shell--crews">

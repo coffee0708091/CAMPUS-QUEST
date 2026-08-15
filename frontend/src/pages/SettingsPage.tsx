@@ -59,7 +59,7 @@ export function SettingsPage() {
     document.documentElement.dataset.cqDensity = displayPreferences.density;
     document.documentElement.dataset.cqMotion = displayPreferences.motion;
     document.documentElement.dataset.cqContrast = displayPreferences.contrast;
-  }, []);
+  }, [displayPreferences]);
 
   const update = <K extends keyof UserProfile>(key: K, value: UserProfile[K]) => {
     setProfile((previous) => ({ ...previous, [key]: value }));
@@ -106,8 +106,10 @@ export function SettingsPage() {
   return (
     <div className="settings-page">
       <header className="settings-page-intro">
-        <h1>Settings</h1>
-        <p>프로필과 추천 환경을 관리하세요.</p>
+        <div className="settings-page-intro__copy">
+          <h1>Settings</h1>
+          <p>프로필과 추천 환경을 관리하세요.</p>
+        </div>
       </header>
 
       <section className="settings-page-shell">

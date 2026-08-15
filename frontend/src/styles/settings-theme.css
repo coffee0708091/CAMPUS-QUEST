@@ -1,16 +1,23 @@
 .settings-page {
   width: 100%;
-  padding-bottom: 40px;
+  margin: 0 auto;
+  padding-bottom: 0;
   color: #292927;
 }
 
 .settings-page-intro {
-  margin-top: -56px;
-  margin-left: clamp(12px, 2vw, 32px);
+  width: calc(100% - 40px);
+  min-height: 86px;
+  margin: 0 auto;
+  padding: 8px 6px 16px;
+}
+
+.settings-page-intro__copy {
+  transform: translateY(-64px);
 }
 
 .settings-page-intro h1 {
-  font-size: 26px;
+  font-size: 29px;
   font-weight: 800;
   line-height: 1.15;
   letter-spacing: -.65px;
@@ -19,13 +26,13 @@
 .settings-page-intro p {
   margin-top: 7px;
   color: #74716c;
-  font-size: 12px;
+  font-size: 16px;
 }
 
 .settings-page-shell {
   width: calc(100% - 40px);
-  min-height: 760px;
-  margin: 86px auto 0;
+  min-height: 820px;
+  margin: -4px auto 0;
   padding: 20px;
   position: relative;
   border: 1px solid #e3ddd5;
@@ -37,21 +44,28 @@
 .settings-primary-tabs {
   width: 34%;
   height: 38px;
+  margin: 0;
+  padding: 0;
   position: absolute;
   top: -38px;
   left: 20px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
 }
 
 .settings-primary-tabs button {
   min-width: 0;
   min-height: 38px;
-  border: 1px solid #e3ddd5;
+  padding: 7px 14px;
+  border: 1px solid #e6ddd3;
   border-radius: 13px 13px 0 0;
   color: #74716c;
   background: #fffcf8;
-  font-size: 12px;
+  font-size: 15px;
   font-weight: 700;
 }
 
@@ -62,8 +76,10 @@
 }
 
 .settings-primary-tabs button.is-active {
-  z-index: 1;
+  z-index: 2;
+  border-color: #e3ddd5;
   border-bottom-color: #fffcf8;
+  box-shadow: none;
 }
 
 .settings-page .settings-layout--home-aligned {
@@ -156,7 +172,7 @@
 
 .settings-page .field > span {
   color: #5d5852;
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 750;
 }
 
@@ -341,7 +357,7 @@
 
 .settings-theme-options small {
   color: #8a857e;
-  font-size: 9px;
+  font-size: 10px;
 }
 
 html[data-cq-motion='reduced'] .app-frame *,
@@ -366,16 +382,18 @@ html[data-cq-contrast='high'] .app-frame :is(.record-card, .achievement-showcase
 
 html[data-cq-theme='dark'] {
   color-scheme: dark;
-  background: #151719;
+  background: #151719 !important;
 }
 
 html[data-cq-theme='dark'] body,
 html[data-cq-theme='dark'] #root,
 html[data-cq-theme='dark'] .app-frame,
 html[data-cq-theme='dark'] .app-main,
+html[data-cq-theme='dark'] .page-content,
 html[data-cq-theme='dark'] .app-frame.is-home .app-main {
   color: #eeeae4;
-  background: #17191c;
+  background-color: #17191c !important;
+  background-image: none !important;
 }
 
 html[data-cq-theme='dark'] .app-frame {
@@ -384,6 +402,11 @@ html[data-cq-theme='dark'] .app-frame {
   --page-shell-gutter: #17191c;
   --home-card: rgba(42, 45, 50, .94);
   --home-line: #40444a;
+  --surface: #202327;
+  --surface-alt: #292c31;
+  --line: #3d4147;
+  --ink: #eeeae4;
+  --muted: #aaa6a0;
 }
 
 html[data-cq-theme='dark'] :is(.home-page, .settings-page, .crew-page, .archive-page, .achievement-page, .pathway-page) {
@@ -396,13 +419,13 @@ html[data-cq-theme='dark'] :is(.home-tabs-shell, .settings-page-shell, .archive-
   box-shadow: 0 12px 30px rgba(0, 0, 0, .18);
 }
 
-html[data-cq-theme='dark'] :is(.settings-primary-tabs, .archive-primary-tabs, .crew-subnav, .achievement-primary-tabs, .pathway-primary-tabs) button {
+html[data-cq-theme='dark'] :is(.settings-primary-tabs, .archive-primary-tabs, .crew-subnav, .achievement-primary-tabs, .pathway-tabs) button {
   border-color: #3d4147;
   color: #b7b3ad;
   background: #202327;
 }
 
-html[data-cq-theme='dark'] :is(.settings-primary-tabs, .archive-primary-tabs, .crew-subnav, .achievement-primary-tabs, .pathway-primary-tabs) button:is(:hover, .is-active) {
+html[data-cq-theme='dark'] :is(.settings-primary-tabs, .archive-primary-tabs, .crew-subnav, .achievement-primary-tabs, .pathway-tabs) button:is(:hover, .is-active) {
   color: #ff8659;
   background: #202327;
   border-bottom-color: #202327;
@@ -507,17 +530,23 @@ html[data-cq-theme='dark'] :is(.showcase-count, .recent-achievement-date) {
 
 @media (max-width: 760px) {
   .settings-page {
-    margin-top: 40px;
+    margin-top: 0;
   }
 
   .settings-page-intro {
-    margin: 0 0 28px;
+    width: 100%;
+    margin: 0;
+    padding: 8px 0 16px;
+  }
+
+  .settings-page-intro__copy {
+    transform: none;
   }
 
   .settings-page-shell {
     width: 100%;
-    min-height: 0;
-    margin-top: 0;
+    min-height: 620px;
+    margin-top: 40px;
     padding: 12px;
   }
 
