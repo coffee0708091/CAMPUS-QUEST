@@ -6,6 +6,7 @@ on:
     branches:
       - main
       - 'integration/**'
+      - 'deploy/**'
 
 permissions:
   contents: read
