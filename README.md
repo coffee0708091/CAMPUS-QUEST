@@ -38,7 +38,7 @@ AI 정리까지 실행하려면 `backend/supabase/functions/.env.local`에 `OPEN
 ./scripts/predeploy-check.sh
 ```
 
-이 검증에는 일반 Vite production build와 별도로 ChatGPT Sites용 Worker/SPA 배포 산출물 검사도 포함됩니다. Sites는 프론트 호스트이고 Supabase가 인증·PostgreSQL·Storage·Edge Function을 담당합니다.
+이 검증에는 일반 Vite production build와 별도로 ChatGPT Sites용 Worker/SPA 배포 산출물 검사도 포함됩니다. Sites 산출물 검사는 셸 또는 `frontend/.env.local`의 운영 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`를 요구합니다. Sites는 프론트 호스트이고 Supabase가 인증·PostgreSQL·Storage·Edge Function을 담당합니다.
 
 운영 배포 직전에는 다음이 필요합니다.
 
@@ -48,6 +48,6 @@ AI 정리까지 실행하려면 `backend/supabase/functions/.env.local`에 `OPEN
 4. `organize-experience`, `cleanup-storage-outbox` 배포
 5. Auth Site URL과 Redirect URL을 실제 프론트 도메인으로 설정
 6. Storage cleanup과 AI drain을 호출할 service-role scheduler 구성
-7. 프론트 호스트에 `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` 설정 (`service_role`은 금지)
+7. 프론트 호스트에 HTTPS `VITE_SUPABASE_URL`과 publishable key를 `VITE_SUPABASE_ANON_KEY`로 설정 (`service_role`은 금지)
 
 계약과 신뢰 경계는 [backend/docs/golden-path.md](backend/docs/golden-path.md)를 기준으로 합니다.

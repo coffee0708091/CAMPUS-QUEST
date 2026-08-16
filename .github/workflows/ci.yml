@@ -39,6 +39,9 @@ jobs:
       - run: npm run check:bundle
       - name: Build and inspect ChatGPT Sites artifact
         run: npm run check:sites
+        env:
+          VITE_SUPABASE_URL: https://ci-placeholder.supabase.co
+          VITE_SUPABASE_ANON_KEY: sb_publishable_ci_placeholder_not_a_real_key
       - name: Audit production and build dependencies
         run: npm audit --audit-level=high
 
