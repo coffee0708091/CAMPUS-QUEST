@@ -11,3 +11,4 @@ backend/supabase/.branches/
 frontend/test-results/
 frontend/playwright-report/
 frontend/blob-report/
+frontend/.wrangler/

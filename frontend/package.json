@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
+    "build:sites": "tsc -b && vite build --config vite.sites.config.ts",
+    "check:sites": "npm run build:sites && node scripts/check-sites-build.mjs && npm run check:bundle",
     "check:bundle": "node scripts/check-client-bundle.mjs",
     "preview": "vite preview",
     "lint": "eslint src --max-warnings 0",
@@ -22,7 +24,9 @@
     "react-dom": "latest"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "1.52.1",
     "@eslint/js": "10.0.1",
+    "@openai/sites-vite-plugin": "0.1.0",
     "@playwright/test": "1.62.1",
     "@types/react": "latest",
     "@types/react-dom": "latest",
@@ -34,6 +38,7 @@
     "typescript": "latest",
     "typescript-eslint": "8.67.0",
     "vite": "8.2.1",
-    "vitest": "4.1.10"
+    "vitest": "4.1.10",
+    "wrangler": "4.123.0"
   }
 }

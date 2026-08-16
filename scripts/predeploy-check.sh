@@ -6,6 +6,7 @@ REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO_DIR/frontend"
 npm ci
 npm run check
+npm run check:sites
 npm audit --audit-level=high
 
 cd "$REPO_DIR"

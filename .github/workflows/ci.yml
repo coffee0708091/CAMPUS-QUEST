@@ -36,6 +36,8 @@ jobs:
       - run: npm run test
       - run: npm run build
       - run: npm run check:bundle
+      - name: Build and inspect ChatGPT Sites artifact
+        run: npm run check:sites
       - name: Audit production and build dependencies
         run: npm audit --audit-level=high
 
