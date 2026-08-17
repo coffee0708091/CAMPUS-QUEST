@@ -2,7 +2,7 @@ import { LogOut, MonitorCog, Moon, RotateCcw, Save, SlidersHorizontal, Sun, Targ
 import { useEffect, useState, type FormEvent } from 'react';
 import { Button } from '../components/common/Button';
 import { useApp } from '../contexts/AppContext';
-import { logoutLocalAccount } from '../services/localAuth';
+import { signOut } from '../services/backend';
 import type { UserProfile } from '../types';
 import '../styles/settings-theme.css';
 
@@ -59,15 +59,15 @@ export function SettingsPage() {
     setProfile((previous) => ({ ...previous, [key]: value }));
   };
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
-    updateProfile({ ...profile, hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean) });
+    await updateProfile({ ...profile, hobbies: hobbies.split(',').map((item) => item.trim()).filter(Boolean) });
     setSaved(true);
     window.setTimeout(() => setSaved(false), 1800);
   };
 
-  const logout = () => {
-    logoutLocalAccount();
+  const logout = async () => {
+    await signOut();
     setCurrentPage('login');
   };
 

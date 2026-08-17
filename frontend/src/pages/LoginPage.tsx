@@ -1,7 +1,7 @@
 import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { loginLocalAccount } from '../services/localAuth';
+import { signIn } from '../services/backend';
 import '../styles/signup.css';
 
 export function LoginPage() {
@@ -11,14 +11,16 @@ export function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState('');
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     if (!/^\S+@\S+\.\S+$/.test(email)) return setError('올바른 이메일을 입력해주세요.');
     if (!password) return setError('비밀번호를 입력해주세요.');
-    const result = loginLocalAccount(email, password);
-    if (!result.ok) return setError(result.message);
-    updateProfile(result.account.profile);
-    setCurrentPage('home');
+    try {
+      await signIn(email, password);
+      setCurrentPage('home');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '로그인에 실패했습니다.');
+    }
   };
 
   return (

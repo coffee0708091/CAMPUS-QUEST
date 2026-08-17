@@ -1,31 +1,88 @@
-import{ArrowLeft,ImagePlus,LockKeyhole,Plus,Users}from'lucide-react';
-import{useState,type ChangeEvent,type FormEvent}from'react';
-import{useApp}from'../../contexts/AppContext';
-import type{ActivityCategory,Visibility}from'../../types';
-import{Modal}from'../common/Modal';
-const K={title:'\uACBD\uD5D8 \uAE30\uB85D',desc:'\uC0AC\uC18C\uD55C \uACBD\uD5D8\uC774 \uB098\uC758 \uC131\uC7A5\uC744 \uC99D\uBA85\uD574\uC694.',info:'\uAE30\uBCF8 \uC815\uBCF4',infoDesc:'\uD65C\uB3D9\uC744 \uB5A0\uC62C\uB9B4 \uC218 \uC788\uB3C4\uB85D \uD575\uC2EC \uB0B4\uC6A9\uC744 \uC791\uC131\uD574\uC8FC\uC138\uC694.',name:'\uC81C\uBAA9',kind:'\uD65C\uB3D9 \uC720\uD615',date:'\uD65C\uB3D9 \uB0A0\uC9DC',scope:'\uACF5\uAC1C \uBC94\uC704',detail:'\uACBD\uD5D8 \uB0B4\uC6A9',photo:'\uC0AC\uC9C4 \uCD94\uAC00',photoDesc:'\uD65C\uB3D9 \uC0AC\uC9C4\uC744 \uCD94\uAC00\uD574 \uAE30\uB85D\uC744 \uB354 \uC0DD\uC0DD\uD558\uAC8C \uB0A8\uACA8\uBCF4\uC138\uC694.',pick:'\uC0AC\uC9C4\uC744 \uB4DC\uB798\uADF8\uD558\uAC70\uB098 \uD074\uB9AD\uD574 \uCD94\uAC00',cancel:'\uCDE8\uC18C',save:'\uACBD\uD5D8 \uAE30\uB85D\uD558\uAE30'};
-const categories:Array<{label:string,value:ActivityCategory}>=[['STUDY','study'],['PLAY','play'],['CREW','community'],['PROJECT','project'],['CAREER','career']].map(([label,value])=>({label,value:value as ActivityCategory}));
-const accent:Record<ActivityCategory,string>={study:'blue',play:'orange',community:'amber',project:'indigo',career:'green'};
-export function ExperienceCardModal({open,onClose}:{open:boolean,onClose:()=>void}){
- const{addExperience}=useApp(),[title,setTitle]=useState(''),[category,setCategory]=useState<ActivityCategory>('study'),[date,setDate]=useState(new Date().toISOString().slice(0,10)),[detail,setDetail]=useState(''),[visibility,setVisibility]=useState<Visibility>('private'),[fileName,setFileName]=useState(''),[preview,setPreview]=useState('');
- const pick=(e:ChangeEvent<HTMLInputElement>)=>{const file=e.target.files?.[0];if(!file)return;setFileName(file.name);const reader=new FileReader();reader.onload=()=>setPreview(String(reader.result));reader.readAsDataURL(file)};
- const submit=(e:FormEvent)=>{e.preventDefault();const clean=detail.trim();if(!title.trim()||!clean)return;addExperience({title:title.trim(),category,date,detail:clean,summary:clean.length>72?`${clean.slice(0,72)}...`:clean,evidenceName:fileName||undefined,points:fileName?30:20,visibility,accent:accent[category]});setTitle('');setDetail('');setFileName('');setPreview('');onClose()};
- return <Modal open={open}onClose={onClose}title={K.title}description={K.desc}width='lg'>
-  <form className='experience-entry-form'onSubmit={submit}>
-   <section className='experience-form-card experience-form-main'><div className='experience-form-heading'><h3>{K.info}</h3><p>{K.infoDesc}</p></div>
-    <label className='experience-field'><span>{K.name}</span><input value={title}onChange={e=>setTitle(e.target.value)}placeholder='e.g. Campus design club exhibition'required/></label>
-    <div className='experience-field'><span>{K.kind}</span><div className='experience-category-pills'>{categories.map(item=><button type='button'key={item.value}className={category===item.value?'is-active':''}onClick={()=>setCategory(item.value)}>{item.label}</button>)}</div></div>
-    <div className='experience-field-row'><label className='experience-field'><span>{K.date}</span><input type='date'value={date}onChange={e=>setDate(e.target.value)}required/></label>
-     <div className='experience-field'><span>{K.scope}</span><div className='experience-visibility'><button type='button'className={visibility==='private'?'is-active':''}onClick={()=>setVisibility('private')}><LockKeyhole size={13}/>PRIVATE</button><button type='button'className={visibility==='public'?'is-active':''}onClick={()=>setVisibility('public')}><Users size={13}/>PUBLIC</button></div></div>
-    </div>
-    <label className='experience-field'><span>{K.detail}</span><textarea value={detail}onChange={e=>setDetail(e.target.value)}rows={5}required/></label>
-   </section>
-   <section className='experience-form-card experience-photo-card'><div className='experience-form-heading'><h3>{K.photo}</h3><p>{K.photoDesc}</p></div>
-    <label className={`experience-photo-drop ${preview?'has-preview':''}`}>{preview?<img src={preview}alt='preview'/>:<><ImagePlus size={28}/><strong>{K.pick}</strong></>}<input type='file'accept='image/*'onChange={pick}/></label>
-    {fileName&&<p className='experience-file-name'>{fileName}</p>}
-    <button type='button'className='experience-photo-add'onClick={()=>document.querySelector<HTMLInputElement>('.experience-photo-drop input')?.click()}><Plus size={14}/>{K.photo}</button>
-   </section>
-   <footer className='experience-form-actions'><button type='button'onClick={onClose}><ArrowLeft size={15}/>{K.cancel}</button><button type='submit'>{K.save}</button></footer>
-  </form>
- </Modal>
+import { ArrowLeft, ImagePlus, LockKeyhole, Plus, Sparkles, Users } from 'lucide-react';
+import { useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useApp } from '../../contexts/AppContext';
+import type { ActivityCategory, Visibility } from '../../types';
+import { Modal } from '../common/Modal';
+
+const categories: Array<{ label: string; value: ActivityCategory }> = [
+  { label: 'STUDY', value: 'study' }, { label: 'PLAY', value: 'play' },
+  { label: 'CREW', value: 'community' }, { label: 'PROJECT', value: 'project' },
+  { label: 'CAREER', value: 'career' },
+];
+const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+export function ExperienceCardModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { analyzeExperience } = useApp();
+  const [title, setTitle] = useState('');
+  const [category, setCategory] = useState<ActivityCategory>('study');
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [detail, setDetail] = useState('');
+  const [visibility, setVisibility] = useState<Visibility>('private');
+  const [file, setFile] = useState<File>();
+  const [preview, setPreview] = useState('');
+  const [isAnalyzing, setAnalyzing] = useState(false);
+  const [error, setError] = useState('');
+
+  useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
+
+  const pick = (event: ChangeEvent<HTMLInputElement>) => {
+    const selected = event.target.files?.[0];
+    if (!selected) return;
+    if (!allowedTypes.includes(selected.type)) return setError('JPG, PNG, WebP 이미지만 올릴 수 있습니다.');
+    if (selected.size > 5 * 1024 * 1024) return setError('이미지는 5MB 이하여야 합니다.');
+    setError('');
+    setFile(selected);
+    setPreview(URL.createObjectURL(selected));
+  };
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault();
+    if (!title.trim() || !detail.trim() || isAnalyzing) return;
+    setAnalyzing(true);
+    setError('');
+    const source = [
+      `사용자가 입력한 제목: ${title.trim()}`,
+      `사용자가 선택한 분류: ${category}`,
+      `활동 날짜: ${date}`,
+      `공개 설정: ${visibility}`,
+      `경험 내용: ${detail.trim()}`,
+    ].join('\n');
+    try {
+      await analyzeExperience(source, file);
+      setTitle('');
+      setDetail('');
+      setFile(undefined);
+      setPreview('');
+      onClose();
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : 'AI 분석에 실패했습니다.');
+    } finally {
+      setAnalyzing(false);
+    }
+  };
+
+  return (
+    <Modal open={open} onClose={isAnalyzing ? () => undefined : onClose} title="경험 AI 분석" description="설명과 사진을 AI가 분석해 경험 카드로 정리합니다." width="lg">
+      <form className="experience-entry-form" onSubmit={submit}>
+        <section className="experience-form-card experience-form-main">
+          <div className="experience-form-heading"><h3>기본 정보</h3><p>AI가 참고할 활동 내용을 입력해 주세요.</p></div>
+          <label className="experience-field"><span>제목</span><input value={title} onChange={(event) => setTitle(event.target.value)} placeholder="예: 캠퍼스 디자인 동아리 전시" required disabled={isAnalyzing} /></label>
+          <div className="experience-field"><span>활동 유형</span><div className="experience-category-pills">{categories.map((item) => <button type="button" key={item.value} className={category === item.value ? 'is-active' : ''} onClick={() => setCategory(item.value)} disabled={isAnalyzing}>{item.label}</button>)}</div></div>
+          <div className="experience-field-row">
+            <label className="experience-field"><span>활동 날짜</span><input type="date" value={date} onChange={(event) => setDate(event.target.value)} required disabled={isAnalyzing} /></label>
+            <div className="experience-field"><span>공개 범위</span><div className="experience-visibility"><button type="button" className={visibility === 'private' ? 'is-active' : ''} onClick={() => setVisibility('private')}><LockKeyhole size={13} />PRIVATE</button><button type="button" className={visibility === 'public' ? 'is-active' : ''} onClick={() => setVisibility('public')}><Users size={13} />PUBLIC</button></div></div>
+          </div>
+          <label className="experience-field"><span>경험 내용</span><textarea value={detail} onChange={(event) => setDetail(event.target.value)} rows={5} maxLength={1800} required disabled={isAnalyzing} /></label>
+        </section>
+        <section className="experience-form-card experience-photo-card">
+          <div className="experience-form-heading"><h3>분석할 사진</h3><p>선택 사항 · JPG, PNG, WebP · 최대 5MB</p></div>
+          <label className={`experience-photo-drop ${preview ? 'has-preview' : ''}`}>{preview ? <img src={preview} alt="preview" /> : <><ImagePlus size={28} /><strong>사진을 클릭해 추가</strong></>}<input type="file" accept="image/jpeg,image/png,image/webp" onChange={pick} disabled={isAnalyzing} /></label>
+          {file && <p className="experience-file-name">{file.name}</p>}
+          <button type="button" className="experience-photo-add" disabled={isAnalyzing} onClick={() => document.querySelector<HTMLInputElement>('.experience-photo-drop input')?.click()}><Plus size={14} />사진 추가</button>
+        </section>
+        {error && <p className="signup-error" role="alert">{error}</p>}
+        <footer className="experience-form-actions"><button type="button" onClick={onClose} disabled={isAnalyzing}><ArrowLeft size={15} />취소</button><button type="submit" disabled={isAnalyzing || !title.trim() || !detail.trim()}><Sparkles size={15} />{isAnalyzing ? 'AI가 분석하는 중...' : 'AI로 분석하고 저장'}</button></footer>
+      </form>
+    </Modal>
+  );
 }

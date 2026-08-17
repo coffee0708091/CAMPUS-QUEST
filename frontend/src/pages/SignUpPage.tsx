@@ -1,7 +1,7 @@
 import { ArrowRight, Eye, EyeOff, GraduationCap, Hash, LockKeyhole, Mail, School, UserRound } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useApp } from '../contexts/AppContext';
-import { createLocalAccount } from '../services/localAuth';
+import { signUp } from '../services/backend';
 import '../styles/signup.css';
 
 const STUDY_CAREER_THRESHOLD = 60;
@@ -21,7 +21,7 @@ export function SignUpPage() {
   const [error, setError] = useState('');
   const needsCareerInterest = studyRatio >= STUDY_CAREER_THRESHOLD;
 
-  const submit = (event: FormEvent) => {
+  const submit = async (event: FormEvent) => {
     event.preventDefault();
     const trimmedName = name.trim();
     if (trimmedName.length < 2) return setError('이름을 2자 이상 입력해주세요.');
@@ -41,10 +41,18 @@ export function SignUpPage() {
       studyRatio,
       careerInterest: needsCareerInterest ? careerInterest.trim() : '',
     };
-    const result = createLocalAccount(email, password, profile);
-    if (!result.ok) return setError(result.message);
-    updateProfile(profile);
-    setCurrentPage('home');
+    try {
+      const result = await signUp(email, password, profile);
+      if (result.emailConfirmationRequired) {
+        setError('가입 확인 이메일을 보냈습니다. 이메일 인증 후 로그인해 주세요.');
+        setCurrentPage('login');
+        return;
+      }
+      updateProfile(profile).catch(console.error);
+      setCurrentPage('home');
+    } catch (reason) {
+      setError(reason instanceof Error ? reason.message : '회원가입에 실패했습니다.');
+    }
   };
 
   return (

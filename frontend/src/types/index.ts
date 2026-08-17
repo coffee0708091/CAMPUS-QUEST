@@ -47,6 +47,7 @@ export interface ExperienceCard {
   visibility: Visibility;
   accent: string;
   createdAt: string;
+  version?: number;
 }
 
 export type AchievementTier = 'bronze' | 'silver' | 'gold' | 'platinum';
